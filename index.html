@@ -1,84 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doruk Dumlu | Data Engineer & Optimization Enthusiast</title>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f4; padding: 20px; }
-        h1 { color: #333; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
-        a { color: #0073e6; text-decoration: none; font-weight: bold; }
-        .section { margin-bottom: 20px; text-align: left; }
-        .section h3 { margin-top: 15px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doruk Dumlu</title>
+<meta name="description" content="Turkish speech for voice agents and TTS, and the open-source tools they depend on.">
+<link rel="canonical" href="https://dorukdumlu.github.io/">
+<meta property="og:title" content="Doruk Dumlu">
+<meta property="og:description" content="Turkish speech for voice agents and TTS, and the open-source tools they depend on.">
+<meta property="og:url" content="https://dorukdumlu.github.io/">
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #65615a; --line: #e4e0d8; --link: #1f5fbf; --code: #f1eee8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 700px; margin: 0 auto; padding: 48px 16px 64px; }
+a { color: var(--link); text-underline-offset: 2px; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 1.3rem; margin: 2.2em 0 0.5em; }
+h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
+p, li { margin: 0.6em 0; }
+.muted, .date { color: var(--muted); }
+.date { font-size: 0.9rem; margin-bottom: 2em; }
+nav { font-size: 0.95rem; margin-bottom: 2.5em; }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code);
+  padding: 0.1em 0.3em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; font-size: 0.92rem; min-width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { font-weight: 600; }
+audio { display: block; width: 220px; max-width: 100%; height: 36px; margin-bottom: 4px; }
+ul.plain { list-style: none; padding: 0; }
+ul.plain li { margin: 0.9em 0; }
+footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.9rem; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>👋 Hi, I'm Doruk Dumlu!</h1>
-        <p>🎯 Industrial Engineer & Data Engineer Enthusiast</p>
-        <p>💡 Passionate about Optimization, Data Analytics, and SAP Functional Consulting</p>
-        <p>📊 Exploring Data Science, Heuristics, and Cloud Technologies</p>
-        <p>🔍 Always curious about AI, Psychology, Automation, and Business Intelligence</p>
+<main>
+<h1>Doruk Dumlu</h1>
+<p class="muted">Istanbul · <a href="https://github.com/dorukdumlu">GitHub</a> ·
+<a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a> ·
+<a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></p>
 
-        <div class="section">
-            <h2>🔥 About Me</h2>
-            <p>🎓 Industrial Engineering graduate at Yaşar University, with a Minor in Business Administration.</p>
-            <p>🤾‍♂️ Ex-National handball player for Türkiye and Göztepe SK.</p>
-            <p>🚀 Passionate about solving real-world problems with data and optimization algorithms.</p>
-            <p>📚 Currently learning SAP, SQL, Data Engineering, and Machine Learning.</p>
-            <p>💼 Currently employed as a <strong>Prompt Engineer</strong> at <strong>Outlier AI</strong>.</p>
-        </div>
+<p>I work on Turkish speech: how voice agents and TTS read numbers, dates, amounts and abbreviations, and the
+open-source tools they depend on. I also build and ship mobile apps.</p>
 
-        <div class="section">
-            <h2>🛠 Tech Stack & Tools</h2>
-            <p><strong>Languages:</strong> Python, SQL, VBA, MATLAB, R.</p>
-            <p><strong>Optimization & AI:</strong> CPLEX, Genetic Algorithms, PSO, OR-Tools.</p>
-            <p><strong>Tools:</strong> SAP ERP, Git, Docker.</p>
-            <p><strong>Cloud & Big Data:</strong> Exploring Google Cloud & Azure.</p>
-            <p><strong>Certifications:</strong><br>
-               IBM Data Science, 2021; Neuroscience of Leading Teams, 2024; Effective Problem-Solving, 2024;<br>
-               SAP Fundamentals, 2024; DataCamp SQL Engineer, 2024; IELTS Score 7, 2025.</p>
-        </div>
+<h2>Writing</h2>
+<ul class="plain">
+<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a> <span class="muted">· 2026-12-04</span></li>
+</ul>
 
-        <div class="section">
-            <h2>📌 Featured Projects</h2>
+<h2>Projects</h2>
+<ul class="plain">
+<li><a href="https://github.com/dorukdumlu/tr-voice-eval"><b>tr-voice-eval</b></a>: measurements for Turkish in
+open-source voice tools: espeak-ng and Piper, NeMo text normalization, Home Assistant intents, open LLMs as
+normalizers, and a check that reads the numbers back out of a model's answer.</li>
+<li><a href="https://github.com/dorukdumlu/tr-tts-norm-bench"><b>tr-tts-norm-bench</b></a>: lines a bank or
+insurer would say, through the open-source Turkish normalizers and four ASR models on 8 kHz audio. Two of the
+libraries shipped fixes after it was published.</li>
+<li><b>No Contact Tracker</b>: a breakup app built on the no contact rule.
+<a href="https://apps.apple.com/us/app/id6764056973">App Store</a> ·
+<a href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Google Play</a></li>
+</ul>
 
-            <h3>📊 Mindfulness, Cognitive Functioning, and Academic Achievement Analysis</h3>
-            <p>Conducted EDA and statistical modeling on a public Rowan University dataset to explore links between mindfulness, stress, and academic performance.</p>
-            <p>Applied linear & quadratic regression, mediation/moderation analysis, and K-Means clustering to extract key insights.</p>
-            <p>Visualized results to highlight data-driven recommendations for student well-being.</p>
+<h2>Open source</h2>
+<p>Merged and open pull requests to Pipecat, LiveKit Agents, Wikimedia's sentencex, NVIDIA NeMo-text-processing,
+espeak-ng and others are listed on my <a href="https://github.com/dorukdumlu">GitHub profile</a>.</p>
 
-            <h3>📊 Multi-Modal Dataset Analysis for Mental Disorder Detection</h3>
-            <p>Integrated EEG (resting-state & dot-probe tasks) with behavioral and clinical measures to identify depression markers.</p>
-            <p>Extracted power spectral density, ERPs, and time–frequency features from EEG signals.</p>
-            <p>Analyzed reaction times, accuracy, and questionnaire data with supervised and unsupervised ML techniques.</p>
-            <p>Employed interpretability methods to reveal the most predictive neural and behavioral features.</p>
+<h2>Work</h2>
+<ul>
+<li><b>Ipsos</b>, AI systems engineer (contract), 2025–2026. Sole engineer on an on-prem Turkish telephone-survey
+voice agent: FreeSWITCH SIP at 8 kHz, streaming STT, LLM and TTS, barge-in.</li>
+<li><b>Medvix</b>, co-founder, 2025. Voice agent for fertility clinics on LiveKit over SIP. The company was sold
+in 2025.</li>
+<li><b>MonoApps</b>, engineer, 2025–. Slide AI for iOS: 60K+ monthly active users in its first 3 months.</li>
+<li><b>Outlier AI</b>, data engineer, 2024–2025. Data pipelines behind RLHF training and evaluation.</li>
+</ul>
 
-            <h3>📊 Emotion Recognition Model Analysis (2025)</h3>
-            <p>Developing a state-of-the-art multimodal emotion-recognition system on the CMU-MOSEI dataset using a custom PyTorch pipeline.</p>
-            <p>ASR transcripts are encoded with a RoBERTa backbone; audio Mel-spectrograms are processed through a lightweight 1D‑CNN.</p>
-            <p>Fusion via MulT-inspired cross-modal attention, with AdapterHub’s ConKI contrastive adapters for parameter-efficient tuning.</p>
-            <p>MISA-inspired subspace separation disentangles text- and audio-specific signals; CSKMod gating modules inject external common-sense knowledge.</p>
-            <p>Training stability achieved with masked-token dropout, linear LR warm-up, weight decay, and early stopping.</p>
-            <p>Evaluated end-to-end using MSE and Concordance Correlation Coefficient; already surpassed CCC 0.58, targeting 0.78+ on ongoing iterations.</p>
-        </div>
-
-        <div class="section">
-            <h2>🌍 Connect With Me</h2>
-            <p>Email: <a href="mailto:dorukdumlu@windowslive.com">dorukdumlu@windowslive.com</a></p>
-            <p>LinkedIn: <a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5/" target="_blank">Doruk Dumlu</a></p>
-            <p>GitHub: <a href="https://github.com/dorukdumlu" target="_blank">github.com/dorukdumlu</a></p>
-        </div>
-
-        <div class="section">
-            <h2>🎯 Currently Working On</h2>
-            <ul style="list-style-type: none; padding: 0;">
-                <li>✔ Improving my SQL & Data Engineering skills</li>
-                <li>✔ Exploring large-scale optimization models</li>
-                <li>✔ Building real-world data projects with open-source datasets</li>
-            </ul>
-        </div>
-    </div>
+</main>
 </body>
 </html>

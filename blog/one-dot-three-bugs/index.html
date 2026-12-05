@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</title>
+<meta name="description" content="A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.">
+<link rel="canonical" href="https://dorukdumlu.github.io/blog/one-dot-three-bugs/">
+<meta property="og:title" content="One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;">
+<meta property="og:description" content="A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.">
+<meta property="og:url" content="https://dorukdumlu.github.io/blog/one-dot-three-bugs/">
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #65615a; --line: #e4e0d8; --link: #1f5fbf; --code: #f1eee8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 700px; margin: 0 auto; padding: 48px 16px 64px; }
+a { color: var(--link); text-underline-offset: 2px; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 1.3rem; margin: 2.2em 0 0.5em; }
+h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
+p, li { margin: 0.6em 0; }
+.muted, .date { color: var(--muted); }
+.date { font-size: 0.9rem; margin-bottom: 2em; }
+nav { font-size: 0.95rem; margin-bottom: 2.5em; }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code);
+  padding: 0.1em 0.3em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; font-size: 0.92rem; min-width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { font-weight: 600; }
+audio { display: block; width: 220px; max-width: 100%; height: 36px; margin-bottom: 4px; }
+ul.plain { list-style: none; padding: 0; }
+ul.plain li { margin: 0.9em 0; }
+footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">Doruk Dumlu</a></nav>
+<h1>One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</h1>
+<p class="date">2026-12-04</p>
+<p>Give a Turkish voice agent this line: "Kartınızın 3. taksiti yarın ödenecek." In Turkish, "3. taksit" means <em>the
+third installment</em>. The dot is the ordinal marker, the way "3rd" works in English. Depending on the stack, the agent
+says "Kartınızın üç." ("Your card's three."), stops, and starts a new sentence: "taksiti yarın ödenecek." Or it
+does not stop and says "üç taksit", <em>three installments</em>, which is a different amount of money.</p>
+<p>The same dot was misread three times, by three different pieces of the pipeline. This post is about where each one
+breaks, what I measured, what I sent upstream, and the parts I could not fix.</p>
+<p>It is not only a Turkish problem. German, Danish, Norwegian, Finnish, Czech and Hungarian also write ordinals with a
+dot ("am 3. Oktober"). If your agent speaks one of them, the same three places are worth checking.</p>
+<h2>The pipeline</h2>
+<p>A streaming voice agent does roughly this with the text an LLM writes:</p>
+<ol>
+<li><strong>Sentence splitter.</strong> The LLM streams tokens. The framework cuts the stream into sentences and sends each one
+   to TTS as soon as it is complete, so the first audio starts before the reply is finished.</li>
+<li><strong>Text normalizer.</strong> Digits become words: "3" becomes "üç" or "üçüncü".</li>
+<li><strong>Phonemizer and TTS.</strong> Words become sounds. Open-source voices such as Piper use espeak-ng for this step, and
+   espeak-ng has its own number reader.</li>
+</ol>
+<p>Each step sees "3." and has to decide what the dot means: the end of a sentence, a cardinal, or an ordinal. Each
+of them got it wrong in its own way.</p>
+<h2>Bug 1: the sentence splitter ends the sentence at the ordinal</h2>
+<p>Pipecat splits the stream with <a href="https://github.com/wikimedia/sentencex">sentencex</a>, Wikimedia's sentence segmenter.
+Up to 1.0.34 it had no Turkish rules, so a dot after a number ended the sentence:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>segment("tr", …)</code></th>
+<th>1.0.34</th>
+<th>1.0.37</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Kartınızın 3. taksiti yarın ödenecek.</code></td>
+<td><code>Kartınızın 3.</code> / <code>taksiti yarın ödenecek.</code></td>
+<td>one sentence</td>
+</tr>
+<tr>
+<td><code>Randevunuz Doç. Dr. Ayşe Kaya ile yarın.</code></td>
+<td><code>Randevunuz Doç.</code> / <code>Dr. Ayşe Kaya ile yarın.</code></td>
+<td>one sentence</td>
+</tr>
+<tr>
+<td><code>Kartınız Bağdat Cad. No: 12 adresine gönderildi.</code></td>
+<td><code>Kartınız Bağdat Cad.</code> / <code>No: 12 adresine gönderildi.</code></td>
+<td>one sentence</td>
+</tr>
+</tbody>
+</table></div>
+<p>A split sentence is not only a pause. TTS gets "Kartınızın 3." as a complete sentence that ends on a number, and
+"taksiti yarın ödenecek." arrives as a separate one.</p>
+<p>I added Turkish rules to sentencex: ordinals and a list of abbreviations that come before a name, a street or a
+number do not end a sentence (<a href="https://github.com/wikimedia/sentencex/pull/90">#90</a>,
+<a href="https://github.com/wikimedia/sentencex/pull/91">#91</a>). The library is written in Rust and ships to PyPI, npm, NuGet
+and crates.io, so one change reached every binding. Then I bumped it in Pipecat
+(<a href="https://github.com/pipecat-ai/pipecat/pull/7154">#7154</a>, merged), with tests that fail on the old version.</p>
+<p>LiveKit Agents uses a different splitter, blingfire, and it has the same problem with abbreviations: "Bağdat Cad.
+No: 12" becomes two sentences. My fix keeps a short, measured list of those abbreviations and costs 53 → 66 µs per
+call on a 453-character reply (<a href="https://github.com/livekit/agents/pull/8932">livekit/agents#8932</a>, in review).</p>
+<p><strong>What to check in your language:</strong> run ten real sentences from your domain through your framework's splitter
+and print the pieces. It takes five minutes.</p>
+<pre><code class="language-python">from sentencex import segment
+for s in segment(&quot;tr&quot;, &quot;Kartınızın 3. taksiti yarın ödenecek. Teşekkürler.&quot;):
+    print(repr(s))
+</code></pre>
+<h2>Bug 2: the normalizer does not know it is an ordinal</h2>
+<p>If digits are turned into words before TTS, the normalizer has to know that "3." is an ordinal. A general number
+library will not guess it: <code>num2words(3, lang="tr")</code> is "üç", and you only get "üçüncü" if you ask for
+<code>to="ordinal"</code>. Something has to read the dot and the word after it.</p>
+<p>I wrote a Turkish grammar for NVIDIA's rule-based normalizer, NeMo-text-processing
+(<a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">#547</a>, in review), which reads ordinals along with
+money, dates and times. I also measured what happens without rules. On 102 formats a bank's voice agent produces,
+num2words reads 10 right. Qwen 2.5 7B gets 17 and Qwen 2.5 72B gets 43. All the numbers are in
+<a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>.</p>
+<p><strong>What to check:</strong> score your normalizer on the formats your own agent writes, not on a public benchmark. The
+formats come from your templates and your backend, and there are fewer of them than you think.</p>
+<h2>Bug 3: the phonemizer reads a cardinal</h2>
+<p>Say the text reaches espeak-ng with the digits still in it. espeak-ng reads "3. taksit" as "üç taksit". It already
+has a switch for languages that write ordinals with a dot, <code>NUM_ORDINAL_DOT</code>, used by German and Hungarian; Turkish
+did not set it.</p>
+<p><a href="https://github.com/espeak-ng/espeak-ng/pull/2724">espeak-ng#2724</a> (in review) sets it for Turkish and adds the
+ordinal word forms. To measure it I took every "number, dot, lower-case word" from 12,000 Turkish Wikipedia articles
+and all of Turkish Wikinews: 6,154 occurrences.</p>
+<ul>
+<li>Of the 6,131 that are ordinals, the upstream build reads none as an ordinal; with the change, 6,129. The two
+  left are "0.".</li>
+<li>The other 23 are not ordinals. They are page numbers and years at the end of a reference, followed by a
+  lower-case word: "21–49. internet üzerinden", "1990. s. 110". Upstream read them right, as plain numbers. With the
+  change they are read as ordinals.</li>
+</ul>
+<p>That second point is not in my first description of the PR. I had counted every one of the 6,154 as an ordinal. I
+found the 23 a few days later, while looking at a different bug. I corrected the PR description and said so in a
+comment, because a reviewer who finds a wrong number on their own stops trusting the others. For a voice agent the
+23 do not matter: nobody asks it to read a bibliography. For a screen reader on Wikipedia they do.</p>
+<h3>Before a capital letter it is harder</h3>
+<p>Lower case was the easy half. Before a capital letter, espeak-ng ends the sentence: "3. Lig" (<em>the third league</em>)
+comes out as "üç." and a new sentence "Lig". That is 37% of all "number, dot, word" cases in the corpus: "2. Dünya
+Savaşı", "9. Ordu", "1. Lig'e yükseldi".</p>
+<p>The difficulty is that a capital after a number is often a real sentence end: "Yıl 2020. Sonra…" or "Academic Press,
+2003. ISBN …". I wrote a rule: read an ordinal, unless the number looks like the end of a sentence or a reference.
+That means a year from 1000 to 2099, a leading zero, the end of a range, or digits glued to the word before them.</p>
+<p>I labelled two random samples of 300 capitalised cases. I wrote the rule against the first sample and kept the
+second aside:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>held-out sample</th>
+<th>before</th>
+<th>with the rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ordinals (272)</td>
+<td>0 read as ordinals</td>
+<td>270</td>
+</tr>
+<tr>
+<td>not ordinals (19)</td>
+<td>19 read as plain numbers</td>
+<td>13</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rule broke 6 cases. I looked at all 9 failures across both samples. Five had a pattern I could use:</p>
+<ul>
+<li>a page number before <code>ISBN</code>, <code>ISSN</code>, <code>Bibcode</code>;</li>
+<li>a day before a month name, "27. Aralık 1912", German-style date writing that Turkish reads as "yirmi yedi Aralık".</li>
+</ul>
+<p>espeak-ng already has a mechanism for this in Hungarian, where month names carry a flag in the dictionary. I gave
+the Turkish month names and reference identifiers the same flag. Results:</p>
+<ul>
+<li>Both samples: the non-ordinals went from 16 to 18 of 19 and from 13 to 16 of 19.</li>
+<li>No ordinal was lost.</li>
+<li>On all 3,714 capitalised cases in the corpus, 17 readings changed, and every one of them was right.</li>
+</ul>
+<p>The other four need to know what the text means: "ben de 44. Çocuk istemediğini söyledi" (an age, then a new
+sentence), "28. Mehmet Çelebi" (part of a name), a volume number before a city, a film title. A phonemizer does not
+have that information, and a rule written to catch them would break real ordinals. I left them.</p>
+<h3>The bug the tests did not catch</h3>
+<p>My first version of that last fix looked up the next word with <code>TranslateWord()</code>, the function espeak-ng uses to
+translate a word. All 34 test suites passed. Then I ran every capitalised case in the corpus through the old and
+the new build and compared the phonemes. 377 readings had changed, where I expected about a dozen.</p>
+<p>The change was a pause. <code>TranslateWord()</code> left state behind, and ordinals before a word with an apostrophe suffix
+("3. Lig'e", "9. Ordu'nun") got a short break after the number. You would hear it as a hesitation, and no test looks for
+that. A dictionary-only lookup fixed it, and the diff went down to the 17 intended changes.</p>
+<p>That full-corpus diff is now the step I trust most. Tests check the cases I thought of. The diff checks the ones I
+did not think of.</p>
+<p>Here is what the three changes sound like. Each sentence is read by Piper's Turkish voice (<code>tr_TR-dfki-medium</code>),
+once with espeak-ng as it ships and once with my branch, with noise off so that only the phonemes differ:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>text</th>
+<th>espeak-ng today</th>
+<th>with the changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kartınızın 3. taksiti yarın ödenecek.</td>
+<td><audio controls src="audio/taksit-upstream.wav"></audio> "üç taksiti"</td>
+<td><audio controls src="audio/taksit-new.wav"></audio> "üçüncü taksiti"</td>
+</tr>
+<tr>
+<td>Takım geçen sezon 3. Lig'e düştü.</td>
+<td><audio controls src="audio/lig-upstream.wav"></audio> "üç." then a new sentence</td>
+<td><audio controls src="audio/lig-new.wav"></audio> "üçüncü Lig'e"</td>
+</tr>
+<tr>
+<td>Doğum tarihi: 27. Aralık 1912.</td>
+<td><audio controls src="audio/aralik-upstream.wav"></audio> "yirmi yedi." then a new sentence</td>
+<td><audio controls src="audio/aralik-new.wav"></audio> "yirmi yedi Aralık"</td>
+</tr>
+</tbody>
+</table></div>
+<h2>What I took from it</h2>
+<ol>
+<li><strong>Fix it where it is first misread.</strong> The voice paused because a sentence splitter, two steps before TTS,
+   decided the dot ended a sentence. Tuning the TTS would not have fixed it.</li>
+<li><strong>Measure on text you did not write the rule against, and say what broke.</strong> Every result above has a "broken"
+   column. The one time I did not have it, the number was wrong.</li>
+<li><strong>Diff the whole corpus, not only the test cases.</strong> It is a short script, and it found the bug the 34 test
+   suites missed.</li>
+</ol>
+<h2>Where each fix is</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>layer</th>
+<th>project</th>
+<th>change</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sentence splitter</td>
+<td>sentencex</td>
+<td>Turkish rules (<a href="https://github.com/wikimedia/sentencex/pull/90">#90</a>, <a href="https://github.com/wikimedia/sentencex/pull/91">#91</a>)</td>
+<td>merged, released in 1.0.37</td>
+</tr>
+<tr>
+<td>sentence splitter</td>
+<td>Pipecat</td>
+<td>sentencex 1.0.37 (<a href="https://github.com/pipecat-ai/pipecat/pull/7154">#7154</a>)</td>
+<td>merged</td>
+</tr>
+<tr>
+<td>sentence splitter</td>
+<td>LiveKit Agents</td>
+<td>abbreviations for blingfire (<a href="https://github.com/livekit/agents/pull/8932">#8932</a>)</td>
+<td>in review</td>
+</tr>
+<tr>
+<td>normalizer</td>
+<td>NeMo-text-processing</td>
+<td>Turkish grammar (<a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">#547</a>)</td>
+<td>in review</td>
+</tr>
+<tr>
+<td>phonemizer</td>
+<td>espeak-ng</td>
+<td>ordinals before a lower-case word (<a href="https://github.com/espeak-ng/espeak-ng/pull/2724">#2724</a>)</td>
+<td>in review</td>
+</tr>
+<tr>
+<td>phonemizer</td>
+<td>espeak-ng</td>
+<td>ordinals before a capital, month and reference exceptions</td>
+<td><a href="https://github.com/dorukdumlu/espeak-ng/tree/tr-ordinal-capital">branch</a>, to be sent after #2724</td>
+</tr>
+</tbody>
+</table></div>
+<p>The data, the scoring scripts and every result are in
+<a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>. If you build voice agents in a language that writes
+ordinals with a dot, I would like to know what your pipeline does with "3.".</p>
+<footer><a href="/">Doruk Dumlu</a> · <a href="https://github.com/dorukdumlu">GitHub</a></footer>
+</main>
+</body>
+</html>
