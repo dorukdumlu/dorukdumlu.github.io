@@ -1,0 +1,101 @@
+# Phrases scripts/lint_prose.py flags. One per line, matched case-insensitively on word boundaries.
+# `re:` lines are Python regular expressions (case-insensitive). Text after "  # " is the reason
+# printed with the finding. Edit freely; the lint reads this file on every run.
+# To allow a phrase once, put `<!-- lint: allow banned -- reason -->` on the line above the paragraph.
+
+# AI-writing vocabulary
+delve  # filler verb; say what you looked at
+delves  # filler verb
+delving  # filler verb
+crucial  # say why it matters, with the number
+crucially  # say why it matters
+landscape  # vague; name the tools or the market
+tapestry  # decoration
+robust  # say what it survived, and how often
+robustly  # say what it survived
+seamless  # nothing is seamless; say what you checked
+seamlessly  # say what you checked
+leverage  # say "use"
+leverages  # say "uses"
+leveraging  # say "using"
+leveraged  # say "used"
+game-changer  # hype
+game changer  # hype
+game-changing  # hype
+groundbreaking  # hype
+revolutionize  # hype
+revolutionary  # hype
+cutting-edge  # hype
+pivotal  # hype
+paramount  # hype
+realm  # decoration
+testament  # decoration
+showcase  # say "show"
+showcases  # say "shows"
+underscore  # say "show"
+underscores  # say "shows"
+holistic  # vague
+myriad  # say how many
+plethora  # say how many
+ever-evolving  # filler
+unlock  # marketing verb
+unleash  # marketing verb
+empower  # marketing verb
+elevate  # marketing verb
+harness  # say "use"
+foster  # vague verb
+in today's  # filler opener
+moreover  # connective filler; start a new sentence
+furthermore  # connective filler
+additionally  # connective filler
+notably  # tell the reader why, or drop it
+importantly  # tell the reader why, or drop it
+interestingly  # let the reader decide
+it's worth noting  # just say it
+it is worth noting  # just say it
+worth mentioning  # just say it
+needless to say  # then do not say it
+
+# Signposting and summaries
+in conclusion  # the post ends; no need to announce it
+to conclude  # announce nothing
+in summary  # do not repeat the post
+to sum up  # do not repeat the post
+let's  # signposting
+let us  # signposting
+dive into  # signposting
+deep dive  # signposting
+without further ado  # signposting
+here's the thing  # signposting
+here's what  # signposting
+buckle up  # signposting
+spoiler  # signposting
+stay tuned  # no promises about future posts
+the key takeaway  # summary paragraph
+key takeaways  # summary paragraph
+at the end of the day  # generic closing
+re:\bin this (post|article|piece),? (i|we)('ll| will| am going to)\b  # signposting
+re:^(two|three|four|five|six|seven) (things|findings|lessons|takeaways|reasons|points|ways)\b  # signposting a list
+
+# Hedges and over-claims
+arguably  # hedge; give the number or drop the claim
+a judgement call  # hedge
+a judgment call  # hedge
+it could be argued  # hedge
+to some extent  # hedge; say which extent
+clearly  # over-claim; the data shows it or it does not
+obviously  # over-claim
+undoubtedly  # over-claim
+proves  # a sample rarely proves; say "shows" and give the count
+proven  # over-claim
+
+# Unearned social lines and self-reference
+thank you  # unearned social line
+re:^thanks\b  # unearned social line
+happy to help  # unearned social line
+hope this helps  # unearned social line
+feel free  # unearned social line
+i hope  # say what you know instead
+a native turkish speaker  # third-person self-reference; write "I"
+the author  # third-person self-reference; write "I"
+this author  # third-person self-reference; write "I"
