@@ -33,6 +33,8 @@ from postlib import parse_front_matter  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 BANNED_FILE = Path(__file__).resolve().parent / "banned_phrases.txt"
 
+NOT_POSTS = {"readme.md", "plan.md"}  # skipped by the default targets; pass the path to lint them anyway
+
 MAX_SENTENCE_WORDS = 30
 MAX_PARAGRAPH_SENTENCES = 6
 
@@ -407,7 +409,7 @@ def default_targets():
     out = []
     for d in ("drafts", "posts"):
         out += sorted((ROOT / d).rglob("*.md"))
-    return [p for p in out if p.name.lower() != "readme.md"]
+    return [p for p in out if p.name.lower() not in NOT_POSTS]
 
 
 def main(argv=None) -> int:
