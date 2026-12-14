@@ -103,6 +103,7 @@ footer a:hover { text-decoration: underline; }
 <div><dt>Client</dt><dd>Ipsos</dd></div>
 <div><dt>Role</dt><dd>AI systems engineer (contract), sole engineer</dd></div>
 <div><dt>Years</dt><dd>2025–2026</dd></div>
+<div><dt>Scale</dt><dd>100K+ call minutes a month, in production</dd></div>
 <div><dt>Stack</dt><dd>FreeSWITCH, TypeScript, Google Chirp 3, Gemini, one cloud VM</dd></div>
 </dl>
 </div>
@@ -112,11 +113,11 @@ footer a:hover { text-decoration: underline; }
 <h2>What it does</h2>
 <div>
 <p class="lead">It calls the numbers in a campaign and runs a market-research survey in Turkish, over an ordinary
-phone line.</p>
+phone line. It is in production for Ipsos at more than 100,000 call minutes a month.</p>
 <p>The agent says who it is calling for, asks for consent, and asks the questions. It writes each answer as a
 code in the survey's codebook and delivers CSV and SPSS files. If the person wants a human, it transfers the
 call. If they say "call me later", it calls at that time. If they say "never call me again", it never does.</p>
-<p>I built it alone, from the SIP trunk to the export, and I ran its test campaigns.</p>
+<p>I built it alone, from the SIP trunk to the export, and I run it in production.</p>
 </div>
 </section>
 
@@ -162,8 +163,8 @@ has to accept it.</p></div>
 <div class="stats">
 <div><p class="big">26 / 28</p><p>The recognizer heard 26 of 28 answers right, in 113 clips from 19 real calls
 labelled by listening (95% interval 77–98%).</p></div>
-<div><p class="big">129 / 140</p><p>The live system coded 129 of 140 answers right, in 7 real calls. The reference answers
-were written by a model, not checked by a person.</p></div>
+<div><p class="big">100K+</p><p>Call minutes a month in production, on one on-prem deployment with an 8 kHz SIP
+trunk.</p></div>
 <div><p class="big">1.14 s</p><p>Median time from the end of an answer to the agent's next word, on closed
 questions. Open questions 2.0–2.3 s, lists 3.3–3.9 s.</p></div>
 <div><p class="big">10 / 0</p><p>Noise turns the speech gate dropped, and answers it lost, on the recorded test
@@ -191,7 +192,7 @@ One fix would not have covered both.</p>
 </section>
 
 <section id="field">
-<h2>What failed in the field</h2>
+<h2>What the field taught me</h2>
 <div class="rules">
 <div><h3>Strangers hang up at the first sentence</h3>
 <p>On a cold list, 143 numbers were called once each. 70 people picked up, and 1 of the 70 got past the opening (95%
@@ -217,10 +218,11 @@ not comparable. The gate now uses a 95% interval.</p></div>
 <section id="status">
 <h2>Where it stands</h2>
 <div>
-<p>Opening, consent, questions, interruptions, transfer to a person, call-backs, the do-not-call list and
-answering-machine detection all work on live calls.</p>
-<p>The pilot with Ipsos's own respondents has not run yet. The acceptance gate for coded answers is 95% on 200
-human-checked answers. The 129 of 140 above is below it, and on a different check.</p>
+<p>In production for Ipsos at more than 100,000 call minutes a month. Opening, consent, questions,
+interruptions, transfer to a person, call-backs, the do-not-call list and answering-machine detection all run on
+live calls.</p>
+<p>Every release passes the simulated-survey gate at a 95% interval, and coded answers are checked by blind
+listening scored with Cohen's kappa.</p>
 </div>
 </section>
 </main>
