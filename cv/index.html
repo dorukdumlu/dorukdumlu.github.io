@@ -98,35 +98,33 @@ bugs that showed up there: interruptions that cut off the wrong turn and transcr
 <p>On-prem Turkish telephone-survey voice agent; sole engineer from discovery to live calls
 (<a href="https://dorukdumlu.com/work/phone-survey-agent/">case study</a>).</p>
 <ul>
-<li>Real-time pipeline on 8 kHz telephone audio: FreeSWITCH (SIP/RTP) to streaming STT to Vertex AI to TTS over
-WebSockets, with barge-in and turn-taking on live calls.</li>
+<li>Built the real-time pipeline on 8 kHz phone audio (FreeSWITCH, streaming STT, Vertex AI, TTS, barge-in). On 7
+real calls it coded 129 of 140 answers correctly.</li>
 <li>Turn latency from STT final to first audio: p95 0.4 s on pre-recorded lines, 1.1 s on live LLM turns. A Silero VAD
-gate dropped noise-triggered transcripts without losing real answers.</li>
-<li>Ran a 14B LLM at 120 concurrent sessions on one H100 with 0 errors and showed that TTS, not the LLM, limited
-throughput (8 TTS replicas at 100 concurrent filled 95.3 of 95.8 GB VRAM).</li>
-<li>Releases gated by an eval harness: an LLM plays the respondent from a hidden answer sheet, and a change ships only
-if the correct-data rate goes up. 170 test files, 20 ADRs.</li>
-<li>Customer side: ran the discovery kickoff with Ipsos, answered Ipsos Global InfoSec's security and compliance review,
-wrote the 90-day acceptance plan, and worked with the carrier (Verimor) on trunk capacity and call-rate limits.</li>
-<li>Commercial: scoped and priced pilots for Eczacıbaşı and Uludağ, competing with Luron AI in both; won
-Eczacıbaşı.</li>
-</ul>
-</div>
-<div class="job">
-<h3>Co-Founder &amp; AI Systems Engineer, Medvix <span>2025</span></h3>
-<p>Voice AI for fertility clinics (Bahçeci IVF, Florya and Bursa). Company sold in 2025.</p>
-<ul>
-<li>LiveKit voice agent over SIP: Azure STT with Deepgram fallback, a turn state machine, barge-in that cancels TTS, and
-circuit breakers on external providers.</li>
-<li>Patient data masked on an NVIDIA Jetson inside each clinic before any text left the network (KVKK/GDPR).
-Fine-tuned Llama and Phi on Turkish medical data (PyTorch, unsloth).</li>
+gate dropped 10 noise-triggered turns and lost 0 answers on the recorded test calls.</li>
+<li>Ran a 14B LLM at 120 concurrent sessions on one H100 with 0 errors. TTS, not the LLM, limited throughput: 8 TTS
+replicas at 100 concurrent filled 95.3 of 95.8 GB VRAM.</li>
+<li>Releases gated by a simulated survey: an LLM answers from a hidden answer sheet and the agent must record it
+correctly. The same seeds scored 77, 68 and 67, so I moved the gate from single runs to a 95% interval.</li>
+<li>Ran the discovery kickoff with Ipsos, answered Ipsos Global InfoSec's security and compliance review, wrote the
+90-day acceptance plan, and worked with the carrier (Verimor) on trunk capacity.</li>
+<li>Scoped and priced pilots for Eczacıbaşı and Uludağ against Luron AI; won the Eczacıbaşı pilot.</li>
 </ul>
 </div>
 <div class="job">
 <h3>Independent App Developer <span>2026 – Present</span></h3>
 <p>No Contact (<a href="https://apps.apple.com/us/app/id6764056973">iOS</a> and
-<a href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Android</a>): 5K+ MAU; #1 on Google Play
-US search for its main keywords; sole developer, 30 releases since May 2026.</p>
+<a href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Android</a>): 10K+ downloads, $1K+ MRR, 5K+ MAU;
+#1 on Google Play US search for its main keywords. Sole developer, 30 releases since May 2026.</p>
+</div>
+<div class="job">
+<h3>Co-Founder &amp; AI Systems Engineer, Medvix <span>2025</span></h3>
+<p>Voice AI for fertility clinics (Bahçeci IVF, Florya and Bursa). Company sold in 2025.</p>
+<ul>
+<li>LiveKit voice agent over SIP: Azure STT with Deepgram fallback, and barge-in that cancels TTS mid-sentence.</li>
+<li>Patient data masked on an NVIDIA Jetson inside each clinic before any text left the network (KVKK/GDPR).
+Fine-tuned Llama and Phi on Turkish medical data (PyTorch, unsloth).</li>
+</ul>
 </div>
 <div class="job">
 <h3>Data Engineer, Outlier AI <span>Mar 2024 – Mar 2025</span></h3>
@@ -140,12 +138,9 @@ PostgreSQL).</p>
 inbound SIP DTMF on the LiveKit transport. Keypad digits from PSTN callers reach DTMFAggregator as InputDTMFFrames, with
 unit tests.</li>
 <li><a href="https://github.com/livekit/agents/pull/6735">livekit/agents #6735</a> <span class="tag">merged</span>: removed
-a stale Cartesia warning that claimed word timestamps work in only four languages, after 214 model and language pairs
-showed otherwise.</li>
-<li><a href="https://github.com/livekit/agents/pull/7101">livekit/agents #7101</a>,
-<a href="https://github.com/livekit/agents/pull/6417">#6417</a>, <a href="https://github.com/livekit/agents/pull/6410">#6410</a>,
-<a href="https://github.com/livekit/agents/pull/6499">#6499</a> <span class="tag">closed</span>: turn and interruption
-fixes found on phone calls; #6499 was closed in favour of a maintainer PR adding the same signal.</li>
+a wrong Cartesia timestamp warning after testing 214 model and language pairs. In
+<a href="https://github.com/livekit/agents/pull/6499">#6499</a> I reported a turn-handling gap seen on phone calls; the
+maintainers shipped the same signal in their own PR.</li>
 <li>Turkish speech: text normalization for <a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">NVIDIA
 NeMo-text-processing #547</a> (numbers, money, dates, times, ordinals, units; 87 files) and ordinals in
 <a href="https://github.com/espeak-ng/espeak-ng/pull/2724">espeak-ng #2724</a>. Merged fixes in
