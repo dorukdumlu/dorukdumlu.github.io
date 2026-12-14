@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CV · Doruk Dumlu</title>
-<meta name="description" content="Doruk Dumlu, voice agents engineer: real-time voice, turn-taking, agent frameworks, Turkish speech.">
+<meta name="description" content="Doruk Dumlu, Voice AI Engineer: real-time voice, turn-taking, agent frameworks, Turkish speech.">
 <meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/cv/">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="CV · Doruk Dumlu">
-<meta property="og:description" content="Voice agents engineer: real-time voice, turn-taking, agent frameworks, Turkish speech.">
+<meta property="og:description" content="Voice AI Engineer: real-time voice, turn-taking, agent frameworks, Turkish speech.">
 <meta property="og:url" content="https://dorukdumlu.com/cv/">
 <meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,7 +57,7 @@ li { margin: 0 0 4px; }
 @page { size: A4; margin: 9mm 12mm; }
 @media print {
   :root { --ink: #1d1c1a; --violet: #3a10d8; --muted: #57534c; --rule: #d9d3ff; }
-  body { background: none; font-size: 8.8pt; line-height: 1.29; }
+  body { background: none; font-size: 9.2pt; line-height: 1.3; }
   p, li { orphans: 1; widows: 1; }
   .bar { display: none; }
   main { padding: 0; max-width: none; }
@@ -82,54 +82,51 @@ li { margin: 0 0 4px; }
 <a class="dl" href="/cv/Doruk_Dumlu_CV.pdf" download>Download PDF</a></div>
 <main>
 <h1>Doruk Dumlu</h1>
-<p class="role">Voice agents engineer: real-time voice, turn-taking, agent frameworks</p>
+<p class="role">Voice AI Engineer: real-time voice, turn-taking, agent frameworks</p>
 <p class="contact">Istanbul · <a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a> ·
 <a href="https://dorukdumlu.com">dorukdumlu.com</a> · <a href="https://github.com/dorukdumlu">github.com/dorukdumlu</a> ·
 <a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></p>
 
 <h2>Summary</h2>
-<p>I build voice agents that run on real phone lines, and fix the frameworks they run on. Sole engineer of an on-prem
-Turkish telephone agent for Ipsos, from discovery to live operations; my framework fixes come from what broke on its calls.</p>
+<p>I build voice agents that run on real phone lines, and fix the frameworks they run on. Sole engineer of Ipsos's
+Turkish telephone survey agent (100K+ call minutes a month in production) and co-founder of Medvix (25K+ minutes a
+month at Bahçeci IVF).</p>
 
 <h2>Experience</h2>
 <div class="job">
 <h3>AI Systems Engineer (Contract), Ipsos <span>Oct 2025 – Sep 2026</span></h3>
-<p>Designed, built and ran Ipsos's on-prem Turkish phone-survey voice agent end to end as the sole engineer: telephony,
-call engine, dialer, operator console, data delivery and live operations
-(<a href="https://dorukdumlu.com/work/phone-survey-agent/">case study</a>).</p>
+<p>Designed, built and run Ipsos's on-prem Turkish phone-survey voice agent as the sole engineer; in production at
+100K+ call minutes a month (<a href="https://dorukdumlu.com/work/phone-survey-agent/">case study</a>).</p>
 <ul>
-<li>Shipped a full product, not a demo: it dials campaign lists, takes consent, transfers to a human, keeps callback
-promises, honours do-not-call, and delivers coded answers as codebook, CSV and SPSS via Firestore, BigQuery and webhooks.</li>
-<li>Real-time pipeline on 8 kHz phone audio: FreeSWITCH (SIP/RTP), streaming STT, Vertex AI and TTS, with barge-in and a
-single acceptance gate for every transcript and keypress. On 7 real calls it coded 129 of 140 answers correctly; p95
-turn latency 0.4 s on banked lines, 1.1 s on live LLM turns.</li>
-<li>No hallucinated speech: every fixed line plays from a 172-clip audio bank checked by ear; live synthesis runs only on
-a separate, opt-in agentic arm.</li>
-<li>Load-tested a 14B LLM at 120 concurrent sessions on one H100 with 0 errors, proved TTS was the real bottleneck (95.3
-of 95.8 GB VRAM at 100 concurrent) and sized the hardware for 1,000 concurrent calls.</li>
-<li>Ran it like production: 104 changes shipped under a code freeze through a deploy gate of 5,800+ tests, GCP alerting,
-an emergency stop, and a circuit breaker that halts the dialer when STT fails.</li>
-<li>Measured, not guessed: a simulated-survey release gate (moved to 95% intervals after identical seeds scored 77, 68
-and 67), blind listening checks scored with Cohen's kappa, and confidence intervals on every number shown to the client.</li>
-<li>Owned the client side: ran discovery, passed Ipsos Global InfoSec's security review, wrote the 90-day acceptance plan
-and worked with the carrier on trunk capacity. Scoped and priced pilots for Eczacıbaşı and Uludağ against Luron AI;
-won Eczacıbaşı.</li>
+<li>Built the call engine on 8 kHz phone audio: FreeSWITCH (SIP/RTP), streaming STT, Vertex AI and TTS, with barge-in
+and one acceptance gate for every transcript and keypress. p95 turn latency 0.4 s on banked lines, 1.1 s on live LLM
+turns. Fixed lines play from a 172-clip audio bank checked by ear, so the agent never improvises a question.</li>
+<li>Built the survey product around it: dialer and campaign console, consent, transfer to a human, callback promises,
+do-not-call, and coded answers delivered as codebook, CSV and SPSS via Firestore, BigQuery and webhooks.</li>
+<li>Load-tested a 14B LLM at 120 concurrent sessions on one H100 with 0 errors, found TTS was the bottleneck (95.3 of
+95.8 GB VRAM at 100 concurrent) and built the capacity model to 1,000 concurrent calls.</li>
+<li>Gated releases on a simulated survey in which an LLM answers from a hidden sheet. Identical seeds scored 77, 68 and
+67, so I moved the gate to 95% intervals; blind listening checks are scored with Cohen's kappa.</li>
+<li>Ran discovery with Ipsos, passed Ipsos Global InfoSec's security review, wrote the 90-day acceptance plan and worked
+with the carrier on trunk capacity. Scoped and priced pilots for Eczacıbaşı and Uludağ against Luron AI; won
+Eczacıbaşı.</li>
 </ul>
 </div>
 <div class="job">
 <h3>Independent App Developer <span>2026 – Present</span></h3>
 <p>No Contact (<a href="https://apps.apple.com/us/app/id6764056973">iOS</a> and
-<a href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Android</a>): 10K+ MAU, $1K+ MRR;
-#1 on Google Play US search for its main keywords. Sole developer, 30 releases since May 2026.</p>
+<a href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Android</a>): 10K+ MAU, $1K+ MRR,
+#1 on Google Play. Sole developer, 30 releases since May 2026.</p>
 </div>
 <div class="job">
 <h3>Co-Founder &amp; AI Systems Engineer, Medvix <span>2025</span></h3>
-<p>Voice and chat AI for fertility clinics, live at Bahçeci IVF (Florya and Bursa). Company sold in 2025.</p>
+<p>Voice and chat AI for fertility clinics. In production at Bahçeci IVF (Florya and Bursa): 25K+ call minutes a month
+and patient messages across WhatsApp, web and social channels. Company sold in 2025.</p>
 <ul>
-<li>Built the platform end to end: LiveKit voice agent over SIP (Azure STT, Deepgram fallback, barge-in that cancels TTS),
-WhatsApp and web chat, clinic dashboard; monitored with Prometheus, Grafana and Sentry.</li>
-<li>Privacy by design for KVKK/GDPR: layered patient-data defence (Presidio masking, constrained decoding, output
-validation) and an NVIDIA Jetson gateway in each clinic, so no unmasked patient data left the building.</li>
+<li>LiveKit voice agent over SIP (Azure STT, Deepgram fallback, barge-in that cancels TTS), WhatsApp, web and social
+chat, and a clinic dashboard; monitored with Prometheus, Grafana and Sentry.</li>
+<li>Layered patient-data defence for KVKK/GDPR (Presidio masking, constrained decoding, output validation) and an
+NVIDIA Jetson gateway in each clinic, so no unmasked patient data left the building.</li>
 <li>Fine-tuned Llama 3.2 and Phi on Turkish medical data with LoRA (PyTorch, unsloth): curated datasets, hard negatives,
 augmentation and ablations.</li>
 </ul>
@@ -149,15 +146,15 @@ a wrong Cartesia timestamp warning after testing 214 model and language pairs. I
 <a href="https://github.com/livekit/agents/pull/6499">#6499</a> I reported a turn-handling gap seen on phone calls; the
 maintainers shipped the same signal in their own PR.</li>
 <li>Turkish speech: text normalization for <a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">NVIDIA
-NeMo-text-processing #547</a> (numbers, money, dates, times, ordinals, units; 87 files) and ordinals in
-<a href="https://github.com/espeak-ng/espeak-ng/pull/2724">espeak-ng #2724</a>. Merged fixes in
+NeMo-text-processing #547</a> <span class="tag">open</span> (numbers, money, dates, times, ordinals, units; 87 files) and ordinals in
+<a href="https://github.com/espeak-ng/espeak-ng/pull/2724">espeak-ng #2724</a> <span class="tag">open</span>. Merged fixes in
 <a href="https://github.com/idiap/coqui-ai-TTS/pull/626">coqui-ai-TTS</a> and
 <a href="https://github.com/wikimedia/sentencex/pull/90">Wikimedia sentencex</a>.</li>
 <li><a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>: 67 banking and insurance lines
 through 7 Turkish normalizers; two of them shipped fixes after it was published.</li>
 <li><b>Voice agent with service-side rules (2026).</b> An agent rebooks failed card deliveries for a bank through
 an API I wrote that enforces identity checks and capacity. The LLM judge passed a call where the agent invented a slot;
-the API rejected it, so I score the database state, not the judge.</li>
+the API rejected it, so the main metric became the database state.</li>
 </ul>
 
 <h2>Skills</h2>
