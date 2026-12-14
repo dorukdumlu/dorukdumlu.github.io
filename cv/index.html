@@ -95,7 +95,7 @@ month at Bahçeci IVF).</p>
 <h2>Experience</h2>
 <div class="job">
 <h3>AI Systems Engineer (Contract), Ipsos <span>Oct 2025 – Sep 2026</span></h3>
-<p>Designed and built Ipsos's on-prem Turkish phone-survey voice agent as the sole engineer and took it to production,
+<p>Designed and built Ipsos's Turkish phone-survey voice agent as the sole engineer and took it to production,
 where it still runs at 100K+ call minutes a month (<a href="https://dorukdumlu.com/work/phone-survey-agent/">case study</a>).</p>
 <ul>
 <li>Built the call engine on 8 kHz phone audio: FreeSWITCH (SIP/RTP), streaming STT, Vertex AI and TTS, with barge-in
@@ -103,7 +103,7 @@ and one acceptance gate for every transcript and keypress. p95 turn latency 0.4 
 turns. Fixed lines play from a 172-clip audio bank checked by ear, so the agent never improvises a question.</li>
 <li>Built the survey product around it: dialer and campaign console, consent, transfer to a human, callback promises,
 do-not-call, and coded answers delivered as codebook, CSV and SPSS via Firestore, BigQuery and webhooks.</li>
-<li>Load-tested a 14B LLM at 120 concurrent sessions on one H100 with 0 errors, found TTS was the bottleneck (95.3 of
+<li>In a parallel on-prem GPU track, load-tested a 14B LLM at 120 concurrent sessions on one H100 with 0 errors, found TTS was the bottleneck (95.3 of
 95.8 GB VRAM at 100 concurrent) and built the capacity model to 1,000 concurrent calls.</li>
 <li>Gated releases on a simulated survey in which an LLM answers from a hidden sheet. Identical seeds scored 77, 68 and
 67, so I moved the gate to 95% intervals; blind listening checks are scored with Cohen's kappa.</li>
