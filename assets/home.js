@@ -1,0 +1,317 @@
+// Home page: scroll progress, section label, menu, link wipe, and a particle field that changes shape
+// with the section in view. Plain WebGL 1, no libraries. Without WebGL the page is the same minus the field.
+(() => {
+  "use strict";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll("[data-shape]"));
+  const label = document.getElementById("section-label");
+  const progress = document.getElementById("progress");
+  const menuBtn = document.getElementById("menu-btn");
+  const menu = document.getElementById("menu");
+
+  // ---- menu ----
+  function setMenu(open) {
+    menu.classList.toggle("open", open);
+    document.body.classList.toggle("menu-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+  }
+  menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+  // ---- wipe into a post ----
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="/blog/"]');
+    if (!a || reduce || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const d = document.createElement("div");
+    d.className = "wipe";
+    d.style.left = e.clientX + "px";
+    d.style.top = e.clientY + "px";
+    document.body.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("go")));
+    setTimeout(() => { location.href = a.href; }, 480);
+  });
+  addEventListener("pageshow", () => document.querySelectorAll(".wipe").forEach((w) => w.remove()));
+
+  // ---- scroll state shared by the chrome and the field ----
+  let anchors = []; // scrollY at which each section is centred
+  function measure() {
+    anchors = sections.map((s) => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2);
+  }
+  function position() {
+    // Returns {i, t}: between section i and i+1, t in [0,1] after easing.
+    const y = scrollY;
+    if (y <= anchors[0]) return { i: 0, t: 0 };
+    const last = anchors.length - 1;
+    if (y >= anchors[last]) return { i: last, t: 0 };
+    let i = 0;
+    while (i < last && y >= anchors[i + 1]) i++;
+    const f = (y - anchors[i]) / (anchors[i + 1] - anchors[i]);
+    const e = Math.min(1, Math.max(0, (f - 0.3) / 0.4));
+    return { i, t: e * e * (3 - 2 * e) };
+  }
+  function chrome() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    const { i, t } = position();
+    const cur = sections[t > 0.5 ? i + 1 : i];
+    if (label.textContent !== cur.dataset.label) label.textContent = cur.dataset.label;
+    // header colour follows the band under it
+    const under = sections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
+    document.body.classList.toggle("on-dark", !!under && under.classList.contains("night"));
+  }
+  measure();
+  chrome();
+  addEventListener("scroll", chrome, { passive: true });
+  addEventListener("resize", () => { measure(); chrome(); });
+  if (document.fonts) document.fonts.ready.then(() => { measure(); chrome(); });
+
+  // ---- particle field ----
+  const canvas = document.getElementById("field");
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
+  if (!gl) { canvas.remove(); return; }
+
+  const small = () => innerWidth <= 760;
+  const N = small() ? 5000 : 12000;
+
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  function sphere(seed) {
+    const r = rng(seed), out = new Float32Array(N * 3), g = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (2 * (i + 0.5)) / N, rad = Math.sqrt(1 - y * y), th = g * i, k = 1 + (r() - 0.5) * 0.05;
+      out[i * 3] = Math.cos(th) * rad * k;
+      out[i * 3 + 1] = y * k;
+      out[i * 3 + 2] = Math.sin(th) * rad * k;
+    }
+    return out;
+  }
+
+  // Draw something black on a small 2D canvas, then scatter the particles over its filled pixels.
+  function fromDrawing(seed, draw, depth = 0.12) {
+    const S = 256, c = document.createElement("canvas");
+    c.width = c.height = S;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.fillStyle = x.strokeStyle = "#000";
+    draw(x, S);
+    const d = x.getImageData(0, 0, S, S).data, px = [];
+    let x0 = S, x1 = 0, y0 = S, y1 = 0;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      if (d[(j * S + i) * 4 + 3] > 128) {
+        px.push(i, j);
+        if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j;
+      }
+    }
+    if (!px.length) return sphere(seed);
+    const r = rng(seed), out = new Float32Array(N * 3);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sc = 2 / Math.max(x1 - x0, y1 - y0, 1);
+    const n = px.length / 2;
+    for (let k = 0; k < N; k++) {
+      const p = Math.floor(r() * n) * 2;
+      out[k * 3] = (px[p] - cx + r() - 0.5) * sc;
+      out[k * 3 + 1] = -(px[p + 1] - cy + r() - 0.5) * sc;
+      out[k * 3 + 2] = (r() - 0.5) * 2 * depth;
+    }
+    return out;
+  }
+
+  function text(str, weight = 600) {
+    return (x, S) => {
+      let size = S * 0.7;
+      x.font = `${weight} ${size}px Syne, sans-serif`;
+      const w = x.measureText(str).width;
+      if (w > S * 0.92) { size *= (S * 0.92) / w; x.font = `${weight} ${size}px Syne, sans-serif`; }
+      x.textAlign = "center";
+      x.textBaseline = "middle";
+      x.fillText(str, S / 2, S / 2);
+    };
+  }
+
+  const drawings = {
+    ordinal: text("3."),
+    letters: text("Aa"),
+    at: text("@", 500),
+    bars: (x, S) => {
+      const h = [0.34, 0.62, 0.46, 0.88, 0.7], w = S * 0.12, gap = S * 0.055, base = S * 0.88;
+      const left = (S - (h.length * w + (h.length - 1) * gap)) / 2;
+      h.forEach((v, i) => x.fillRect(left + i * (w + gap), base - v * S * 0.72, w, v * S * 0.72));
+      x.fillRect(left - gap, base + S * 0.03, h.length * (w + gap) + gap, S * 0.02);
+    },
+    branch: (x, S) => {
+      x.lineWidth = S * 0.05; x.lineCap = "round";
+      const a = S * 0.36, b = S * 0.66;
+      x.beginPath(); x.moveTo(a, S * 0.08); x.lineTo(a, S * 0.92); x.stroke();
+      x.beginPath(); x.moveTo(a, S * 0.74); x.bezierCurveTo(a, S * 0.62, b, S * 0.66, b, S * 0.52);
+      x.lineTo(b, S * 0.42); x.bezierCurveTo(b, S * 0.3, a, S * 0.32, a, S * 0.22); x.stroke();
+      for (const [cx, cy] of [[a, S * 0.86], [a, S * 0.5], [b, S * 0.47], [a, S * 0.14]]) {
+        x.beginPath(); x.arc(cx, cy, S * 0.065, 0, Math.PI * 2); x.fill();
+      }
+    },
+    wave: (x, S) => {
+      const bars = 44, w = (S * 0.9) / bars;
+      for (let i = 0; i < bars; i++) {
+        const env = Math.abs(Math.sin(i * 0.33) * Math.sin(i * 0.11 + 1.1)) * 0.8 + 0.08;
+        const h = env * S * 0.8;
+        x.fillRect(S * 0.05 + i * w, S / 2 - h / 2, w * 0.55, h);
+      }
+    },
+  };
+
+  let shapes = [];
+  function buildShapes() {
+    shapes = sections.map((s, k) => {
+      const name = s.dataset.shape;
+      if (name === "sphere" || !drawings[name]) return sphere(k + 1);
+      return fromDrawing(k + 1, drawings[name], name === "wave" ? 0.25 : 0.12);
+    });
+  }
+
+  // ---- GL setup ----
+  const vs = `
+    attribute vec3 aPos; attribute float aSeed;
+    uniform float uTime, uRot, uScale, uAspect, uSize; uniform vec2 uOffset;
+    varying float vA;
+    void main() {
+      vec3 p = aPos;
+      float s = aSeed * 6.2831;
+      p += 0.012 * vec3(sin(uTime * 1.1 + s), cos(uTime * 0.9 + s * 1.3), sin(uTime * 0.7 + s * 0.7));
+      float c = cos(uRot), n = sin(uRot);
+      p = vec3(c * p.x + n * p.z, p.y, -n * p.x + c * p.z);
+      float k = 1.0 / (1.0 + p.z * 0.35);
+      vec2 xy = p.xy * k * uScale;
+      xy.x /= uAspect;
+      gl_Position = vec4(xy + uOffset, 0.0, 1.0);
+      gl_PointSize = uSize * k;
+      vA = clamp(0.35 + 0.6 * k, 0.0, 1.0);
+    }`;
+  const fs = `
+    precision mediump float;
+    uniform vec3 uColor; varying float vA;
+    void main() {
+      vec2 d = gl_PointCoord - 0.5;
+      if (dot(d, d) > 0.25) discard;
+      gl_FragColor = vec4(uColor, vA * 0.9);
+    }`;
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  let prog;
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  } catch (err) {
+    canvas.remove();
+    return;
+  }
+  gl.useProgram(prog);
+  const U = {};
+  for (const n of ["uTime", "uRot", "uScale", "uAspect", "uSize", "uOffset", "uColor"]) U[n] = gl.getUniformLocation(prog, n);
+
+  const pos = new Float32Array(N * 3);
+  const posBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+  const seeds = new Float32Array(N), r = rng(99);
+  for (let i = 0; i < N; i++) seeds[i] = r();
+  const seedBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  const aSeed = gl.getAttribLocation(prog, "aSeed");
+  gl.enableVertexAttribArray(aSeed);
+  gl.vertexAttribPointer(aSeed, 1, gl.FLOAT, false, 0, 0);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0, 0, 0, 0);
+
+  function hex(v) {
+    const m = /#?([0-9a-f]{6})/i.exec(v.trim());
+    const n = m ? parseInt(m[1], 16) : 0x4318ff;
+    return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  let colLight, colDark;
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    colLight = hex(cs.getPropertyValue("--dot-light"));
+    colDark = hex(cs.getPropertyValue("--dot-dark"));
+  }
+  readColors();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); dirty = true; });
+
+  let dpr = 1, aspect = 1, dirty = true;
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    aspect = innerWidth / innerHeight;
+    dirty = true;
+  }
+  resize();
+  addEventListener("resize", resize);
+  addEventListener("scroll", () => { dirty = true; }, { passive: true });
+
+  // Where each section wants its shape: on the side away from the text.
+  function placement(s) {
+    if (small()) return s.classList.contains("night") ? [0, 0.42] : [0, 0.5];
+    if (s.classList.contains("night")) return [0.42, 0.02];
+    return s.dataset.side === "right" ? [-0.42, 0] : [0.42, 0];
+  }
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  function frame(now) {
+    const time = reduce ? 0 : now / 1000;
+    const { i, t } = position();
+    const j = Math.min(i + 1, shapes.length - 1);
+    const A = shapes[i], B = shapes[j];
+    for (let k = 0; k < pos.length; k++) pos[k] = A[k] + (B[k] - A[k]) * t;
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+
+    const pa = placement(sections[i]), pb = placement(sections[j]);
+    const rotOf = (s) => reduce ? 0 : (s.dataset.shape === "sphere" ? time * 0.18 : Math.sin(time * 0.45) * 0.35);
+    const darkA = sections[i].classList.contains("night") ? 1 : 0, darkB = sections[j].classList.contains("night") ? 1 : 0;
+    const dk = mix(darkA, darkB, t);
+    // Keep wide shapes ("Aa", "@") inside a narrow phone screen, with room for the sway.
+    const scale = small() ? Math.min(0.42, 0.68 * aspect) : Math.min(0.6, 0.62 * aspect);
+
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.uTime, time);
+    gl.uniform1f(U.uRot, mix(rotOf(sections[i]), rotOf(sections[j]), t));
+    gl.uniform1f(U.uScale, scale);
+    gl.uniform1f(U.uAspect, aspect);
+    gl.uniform1f(U.uSize, (small() ? 1.6 : 1.8) * dpr);
+    gl.uniform2f(U.uOffset, mix(pa[0], pb[0], t), mix(pa[1], pb[1], t));
+    gl.uniform3f(U.uColor, mix(colLight[0], colDark[0], dk), mix(colLight[1], colDark[1], dk), mix(colLight[2], colDark[2], dk));
+    gl.drawArrays(gl.POINTS, 0, N);
+    dirty = false;
+  }
+
+  let lastY = -1;
+  function loop(now) {
+    // A scroll event can arrive late (or not at all for some programmatic jumps); catch up here.
+    if (scrollY !== lastY) { lastY = scrollY; chrome(); dirty = true; }
+    if (!reduce || dirty) frame(now);
+    requestAnimationFrame(loop);
+  }
+
+  const start = () => { buildShapes(); requestAnimationFrame(loop); };
+  // Glyph shapes need the web font; do not wait more than a second for it.
+  if (document.fonts) Promise.race([document.fonts.load("600 100px Syne"), new Promise((ok) => setTimeout(ok, 1000))]).then(start, start);
+  else start();
+})();
