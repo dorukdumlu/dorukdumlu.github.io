@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&quot;Onu&quot; is not 10: Turkish number words that are not numbers</title>
+<meta name="description" content="In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.">
+<link rel="canonical" href="https://dorukdumlu.github.io/blog/turkish-number-words/">
+<meta property="og:title" content="&quot;Onu&quot; is not 10: Turkish number words that are not numbers">
+<meta property="og:description" content="In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.">
+<meta property="og:url" content="https://dorukdumlu.github.io/blog/turkish-number-words/">
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #65615a; --line: #e4e0d8; --link: #1f5fbf; --code: #f1eee8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 700px; margin: 0 auto; padding: 48px 16px 64px; }
+a { color: var(--link); text-underline-offset: 2px; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 1.3rem; margin: 2.2em 0 0.5em; }
+h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
+p, li { margin: 0.6em 0; }
+.muted, .date { color: var(--muted); }
+.date { font-size: 0.9rem; margin-bottom: 2em; }
+nav { font-size: 0.95rem; margin-bottom: 2.5em; }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code);
+  padding: 0.1em 0.3em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; font-size: 0.92rem; min-width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { font-weight: 600; }
+audio { display: block; width: 220px; max-width: 100%; height: 36px; margin-bottom: 4px; }
+ul.plain { list-style: none; padding: 0; }
+ul.plain li { margin: 0.9em 0; }
+footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">Doruk Dumlu</a></nav>
+<h1>&quot;Onu&quot; is not 10: Turkish number words that are not numbers</h1>
+<p class="date">2026-12-14</p>
+<p>A voice agent hears "onu da kapatmak istiyorum" (<em>I want to close that one too</em>). Some recognisers write
+numbers in words: models trained on spoken-form transcripts, which is common for CTC and transducer
+models. The step after them, inverse text normalization, turns those words into digits. If
+that step reads "onu" as "on" (<em>ten</em>) with a suffix, the customer just asked to close 10. Whisper and the
+large cloud APIs write digits themselves, so this post is about the first kind of stack.</p>
+<p>An LLM reading the transcript understands "on beş bin" as well as "15000". Digits still matter for the
+code around it: slot values that are checked without a model, logs and analytics, captions. And the two
+mistakes an inverse normalizer can make do not cost the same. A number left in words is still read
+correctly downstream. A word turned into a number changes what the customer said. Every rule below trades
+the first mistake for fewer of the second.</p>
+<p>I am writing a Turkish inverse normalization grammar, built by inverting the Turkish number grammar in
+NVIDIA/NeMo-text-processing#547. Inverting it is the easy part. The hard part is that many Turkish words
+look like number words and are not. Before choosing rules I wanted to know how often that happens.</p>
+<h2>How often a number word is not a number</h2>
+<p>Common Voice publishes the Turkish sentences that its volunteers read aloud. Digits are not allowed in
+them, so every number is written in words. I used the three files in the Common Voice repository: 401,351
+lines, most of them from Wikipedia.</p>
+<p>I counted every token that the inverted grammar could read as a number of 10 or more. These are the bare
+words ("on", "yirmi", "yüz", "bin", "milyon"), and the same words with any suffix the grammar accepts
+("onu", "yüzünden", "binden"). There are 33,098 such tokens.</p>
+<p>Numbers below ten are left out. NeMo keeps them as words when they stand alone in its other languages too
+(English keeps 0 to 12). In Turkish they also hold the worst homographs: "bir" (<em>one</em>, and the article
+<em>a</em>), "altı" (<em>six</em>, and <em>under</em>), "yedi" (<em>seven</em>, and <em>ate</em>). Inside a longer number ("yirmi altı") the
+grammar still reads them, and I did not measure that case here.</p>
+<p>I drew a fixed random sample of 440 of the 33,098, 20 to 40 from each word, and labelled each one in its
+sentence:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>word</th>
+<th>tokens</th>
+<th>not a number, in the sample</th>
+<th>95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"on"</td>
+<td>10,490</td>
+<td>0 of 30</td>
+<td>0–11%</td>
+</tr>
+<tr>
+<td>"on" with a suffix ("onu", "onun", "ona")</td>
+<td>8,443</td>
+<td>29 of 30</td>
+<td>83–99%</td>
+</tr>
+<tr>
+<td>"yirmi"</td>
+<td>4,496</td>
+<td>0 of 20</td>
+<td>0–16%</td>
+</tr>
+<tr>
+<td>"yüz" with a suffix ("yüzünden", "bu yüzden", "yüzü")</td>
+<td>2,624</td>
+<td>28 of 30</td>
+<td>79–98%</td>
+</tr>
+<tr>
+<td>"yüz"</td>
+<td>1,202</td>
+<td>3 of 30</td>
+<td>3–26%</td>
+</tr>
+<tr>
+<td>"bin"</td>
+<td>933</td>
+<td>9 of 30</td>
+<td>17–48%</td>
+</tr>
+<tr>
+<td>"bin" with a suffix ("binden", "biner", "bindi")</td>
+<td>214</td>
+<td>8 of 30</td>
+<td>14–44%</td>
+</tr>
+<tr>
+<td>the other tens, "milyon", "milyar", bare or with a suffix</td>
+<td>4,696</td>
+<td>1 of 240</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Weighting each word by its count, about 11,100 of the 33,098 tokens are not numbers: 34%, with a 95%
+interval of 31% to 37%.</p>
+<p>That third is mostly one word. "On" with a suffix is the pronoun "o" ("onu", "onun", "ona", "onlar") and
+makes up about 8,200 of the 11,100. "Yüz" with a suffix, the face or the postposition "yüzünden" (<em>because of</em>),
+makes up most of the rest. "Bin" is the verb <em>to get on</em> ("otobüse bindi") and, in Wikipedia, the Arabic
+patronym ("Abdullah bin Mesud"). The tens are safe: 0 of 20 for each of "yirmi" to "doksan".</p>
+<p>22 of the 440 are numbers that Turkish writes in words. They are names ("On Dört Madde", "Otuzlar"), a
+proverb ("yetmiş kazaya uğrar"), "binde üç" (<em>three per thousand</em>), "onluk sistem" (<em>decimal system</em>) and
+vague amounts ("birkaç bin", "yarım milyar").
+Writing them in digits keeps the value but not the way anyone writes them.</p>
+<h2>Rules, and what they cost</h2>
+<p>The grammar has one rule for each of the large groups above:</p>
+<ul>
+<li>"on" with a suffix is never the last word of a number: "otuz bin onu" is 30000 and "onu", not 30010;</li>
+<li>"yüz" with a suffix is a word after "bin" or "milyon", and "yüzde" and "binde" are always words;</li>
+<li>bare "yüz" and "bin" are words;</li>
+<li>a short list of inflected forms that are usually other words: "birim" (<em>unit</em>), "birlikte"
+  (<em>together</em>), "yedim" (<em>I ate</em>).</li>
+</ul>
+<p>I ran the grammar on the 440 sampled sentences, lower-cased and without punctuation, as a recogniser
+gives them. I also ran the same grammar with these rules removed, which is what inverting the number
+grammar gives you:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>label</th>
+<th>sampled</th>
+<th>turned into digits, no rules</th>
+<th>turned into digits, with rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>not a number</td>
+<td>78</td>
+<td>78</td>
+<td>1</td>
+</tr>
+<tr>
+<td>number written in words</td>
+<td>22</td>
+<td>18</td>
+<td>8</td>
+</tr>
+<tr>
+<td>number</td>
+<td>340</td>
+<td>319</td>
+<td>303</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without the rules, all 78 non-numbers became digits: "otobüse beyaz bir erkek 1000'di", "Abdullah 1000
+Mesud", "10'u tanımıyorsunuz". The rules remove 77 of those 78 and cost 16 numbers, 319 against 303.</p>
+<p>With the rules, the one word it got wrong is "sağ ellidir" (<em>is right-handed</em>), read as <code>50'dir</code>. The 8
+are names, the proverb and "altmışlık sayılar" (<em>sexagesimal numbers</em>).</p>
+<p>For the 319 sentences that came out with digits, I also read the digits back into words with the Turkish
+number grammar. All 319 matched the input apart from apostrophes. This shows that no number was split or
+read with the wrong value. It cannot show that a word should not have been a number: <code>50'dir</code> reads back
+as "ellidir". The labels are the only check for that.</p>
+<p>The 37 numbers it left as words have three causes:</p>
+<ul>
+<li>16 are ordinals and decimals ("on dokuzuncu yüzyıl", "dört virgül altı milyar"), which this grammar
+  does not read yet;</li>
+<li>12 are bare "yüz": "yüz metre", "yüz kopya". "Yüz" alone was a face in only 3 of 30 sampled
+  sentences, so this rule is wrong more often than it is right;</li>
+<li>9 are ranges ("yirmi otuz adım"), "bin" alone ("bin sterlin") and "yüzde" (<em>percent</em>), which this
+  grammar does not read yet.</li>
+</ul>
+<p>On a separate held-out set, 185 checked Wikipedia and Wikinews sentences, the same grammar wrote 233 of
+239 numbers as in the original. 4 of the 6 it missed were bare "yüz".</p>
+<h2>What Wikipedia does not contain</h2>
+<p>The rule for "on" was measured on encyclopedia text, and encyclopedia text has almost no clock times.
+"Saat" followed by "on" in any form occurs 5 times in the 401,351 lines. A voice agent that books
+appointments hears it all day, and there "onda" and "ona" are 10:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>input</th>
+<th>output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>saat onda gelebilir misiniz</td>
+<td>saat onda gelebilir misiniz</td>
+</tr>
+<tr>
+<td>yarın saat ona kadar açığız</td>
+<td>yarın saat ona kadar açığız</td>
+</tr>
+<tr>
+<td>saat onu çeyrek geçe arayın</td>
+<td>saat onu çeyrek geçe arayın</td>
+</tr>
+<tr>
+<td>saat on birde görüşelim</td>
+<td>saat 11'de görüşelim</td>
+</tr>
+<tr>
+<td>onu da kapatmak istiyorum</td>
+<td>onu da kapatmak istiyorum</td>
+</tr>
+</tbody>
+</table></div>
+<p>I wrote these sentences to show the behaviour; they are not a sample. Each miss is the cheap kind of
+mistake, but a booking agent would meet it in most calls. "Saat" before the number is the context a rule
+can use. "Ondan sonra arayın" (<em>call after that</em>, or <em>call after ten</em>) has no such context, and I would
+leave it as words.</p>
+<h2>What I would do now</h2>
+<p>Read "on" with a suffix as 10 after "saat". Read bare "yüz" as 100 when a counted noun or a unit follows
+it ("metre", "kişi", "kopya"). In this sample the 3 faces were in phrases such a rule does not match:
+"yüz kasları" (<em>facial muscles</em>), "dış yüz" (<em>outer face</em>), "eğimli yüz şeklinde". Both rules come from
+this sample, so they need a new sample drawn after they are written.</p>
+<p>If you convert Turkish recogniser output to digits, count how often your converter touches "onu", "ona",
+"onun" and "yüzünden". In this sample they occurred 7, 5, 12 and 12 times, and none of them was a number.</p>
+<h2>Limits</h2>
+<ul>
+<li>Common Voice sentences are written text, mostly Wikipedia, read aloud. Call speech has more pronouns,
+  more clock times and fewer patronyms. I did not measure call speech.</li>
+<li>440 labels. The per-word intervals are wide for the rare words, and the 1 of 240 for the other tens is a
+  count, not a rate. The interval for the weighted share draws each word's share from its Jeffreys
+  posterior and weights it by the word's count.</li>
+<li>The labels were drafted with an AI assistant. A second labelling, by a different model that saw only
+  the token and its sentence, agreed on 432 of 440 (Cohen's kappa 0.95). Only 1 of the 8 differences
+  moved a token between number and not a number: "yüzde altılık" (<em>six percent</em>), now a number. I checked
+  the 8 differences, the 9 rows the second labeller marked as unsure and 20 random rows where both
+  agreed, and changed none. The other 383 rows rest on the two labellings agreeing.</li>
+<li>The grammar was run on the same 440 sentences that were labelled. Its rules were written before I drew
+  this sample, from four rounds of adversarial test sentences and the held-out set above.</li>
+<li>"Turned into digits" is decided by whether the token is still in the output. I read all 46 cases where
+  that disagreed with the label; the list is in the repository.</li>
+<li>Clock times are shown with five sentences I wrote, not measured.</li>
+</ul>
+<h2>Reproduce</h2>
+<p>The sample, both labellings, the grammar outputs and the scripts are in
+<a href="https://github.com/dorukdumlu/tr-voice-eval/tree/43367e0/data/number-words">tr-voice-eval</a>, commit <code>43367e0</code>,
+under <code>data/number-words</code>; its README lists the commands. The grammar is branch
+<a href="https://github.com/dorukdumlu/NeMo-text-processing/tree/tr-itn"><code>tr-itn</code></a> of my NeMo-text-processing fork, commit
+<code>831d9d42</code>. The Common Voice files are not copied; download them at the commit given in the README.</p>
+<footer><a href="/">Doruk Dumlu</a> · <a href="https://github.com/dorukdumlu">GitHub</a></footer>
+</main>
+</body>
+</html>
