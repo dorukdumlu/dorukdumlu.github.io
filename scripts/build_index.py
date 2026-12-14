@@ -23,7 +23,7 @@ ANALYTICS = (
     '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
     "data-cf-beacon='{\"token\": \"3a0946388c7f445d8ddcd58e72b1080e\"}'></script>"
 )
-PAGES = ["/", "/work/phone-survey-agent/", "/blog/"]  # non-post pages for the sitemap
+PAGES = ["/", "/work/phone-survey-agent/", "/cv/", "/blog/"]  # non-post pages for the sitemap
 
 
 @dataclass
@@ -82,9 +82,8 @@ def blog_index(entries: list[Entry]) -> str:
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap">
+<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/syne.css">
 <link rel="stylesheet" href="/assets/post.css">
 </head>
 <body>

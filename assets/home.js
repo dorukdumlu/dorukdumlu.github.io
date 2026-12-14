@@ -76,6 +76,7 @@
   wide.addEventListener("change", () => { setMode(); measure(); chrome(); });
 
   function goTo(k) {
+    root.classList.add("moved"); // from now on the hero animates like the other panels
     if (stage) scrollTo(0, k * innerHeight);
     else sections[k].scrollIntoView();
   }
@@ -93,7 +94,9 @@
     const now = performance.now();
     if (now - lastWheel > 200) acc = 0;
     lastWheel = now;
-    if (now < lock) return;
+    // A trackpad keeps sending a tail of small deltas for up to a second after the swipe. While the
+    // stream continues, the lock stays on, so one swipe moves one panel however long its tail is.
+    if (now < lock) { lock = Math.max(lock, now + 160); return; }
     acc += e.deltaY;
     if (Math.abs(acc) < 40) return;
     lock = now + 850;
@@ -170,6 +173,7 @@
   measure();
   chrome();
   addEventListener("scroll", chrome, { passive: true });
+  addEventListener("scroll", () => { if (scrollY > 0) root.classList.add("moved"); }, { passive: true });
   addEventListener("resize", () => { measure(); chrome(); });
   if (document.fonts) document.fonts.ready.then(() => { measure(); chrome(); });
 

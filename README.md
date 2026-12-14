@@ -51,5 +51,13 @@ Drafts and the post backlog (`PLAN.md`) live in a separate private repo, cloned 
 Posts, the blog index and `404.html` share `assets/post.css`. The share image `assets/og.png` is
 rendered from `templates/og.html` (the render command is in that file).
 
+The CV is one source, `cv/index.html`, which is both the web page and the print layout. After an edit,
+serve the site on port 8137 (`python -m http.server 8137`) and print it to PDF with headless Edge:
+
+    msedge --headless=new --no-pdf-header-footer --virtual-time-budget=5000 \
+           --print-to-pdf=cv/Doruk_Dumlu_CV.pdf http://localhost:8137/cv/
+
+It must stay one A4 page.
+
 Tests: `python -m unittest discover -s scripts -v`.
 
