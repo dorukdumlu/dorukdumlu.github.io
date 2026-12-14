@@ -57,7 +57,8 @@ serve the site on port 8137 (`python -m http.server 8137`) and print it to PDF w
     msedge --headless=new --no-pdf-header-footer --virtual-time-budget=5000 \
            --print-to-pdf=cv/Doruk_Dumlu_CV.pdf http://localhost:8137/cv/
 
-It must stay one A4 page.
+Use a fresh `--user-data-dir` (or a `?t=<random>` query) so Edge does not print a cached copy. It must stay
+one A4 page.
 
 Tests: `python -m unittest discover -s scripts -v`.
 

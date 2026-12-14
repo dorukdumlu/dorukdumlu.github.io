@@ -54,15 +54,16 @@ ul { margin: 0; padding-left: 18px; }
 li { margin: 0 0 4px; }
 .oss li { list-style: none; margin-left: -18px; }
 .tag { font-size: 12px; color: var(--muted); }
-@page { size: A4; margin: 11mm 13mm; }
+@page { size: A4; margin: 9mm 12mm; }
 @media print {
   :root { --ink: #1d1c1a; --violet: #3a10d8; --muted: #57534c; --rule: #d9d3ff; }
-  body { background: none; font-size: 9.2pt; line-height: 1.33; }
+  body { background: none; font-size: 9pt; line-height: 1.3; }
+  p, li { orphans: 1; widows: 1; }
   .bar { display: none; }
   main { padding: 0; max-width: none; }
   h1 { font-size: 22pt; }
   .role { font-size: 12pt; margin: 3pt 0 4pt; }
-  h2 { font-size: 8.3pt; margin: 9pt 0 4pt; padding-bottom: 2pt; }
+  h2 { font-size: 8.3pt; margin: 8pt 0 4pt; padding-bottom: 2pt; }
   .job { margin-bottom: 7pt; }
   .job h3 { font-size: 9.8pt; margin-bottom: 2pt; }
   li { margin-bottom: 1.5pt; }
@@ -89,23 +90,26 @@ li { margin: 0 0 4px; }
 <h2>Summary</h2>
 <p>I build voice agents that run on real phone lines and fix the frameworks they run on. I was the sole engineer on an
 on-prem Turkish telephone agent for Ipsos (8 kHz SIP, streaming STT, LLM, TTS). Most of my open-source work is on the
-bugs that showed up there: interruptions that cut off the wrong turn, transcripts that arrive out of order, audio sent at
-the wrong sample rate.</p>
+bugs that showed up there: interruptions that cut off the wrong turn and transcripts that arrive out of order.</p>
 
 <h2>Experience</h2>
 <div class="job">
 <h3>AI Systems Engineer (Contract), Ipsos <span>Oct 2025 – Sep 2026</span></h3>
-<p>On-prem Turkish telephone-survey voice agent. Sole engineer, from discovery and the client's security review to live
-calls. <a href="https://dorukdumlu.com/work/phone-survey-agent/">Case study</a></p>
+<p>On-prem Turkish telephone-survey voice agent; sole engineer from discovery to live calls
+(<a href="https://dorukdumlu.com/work/phone-survey-agent/">case study</a>).</p>
 <ul>
 <li>Real-time pipeline on 8 kHz telephone audio: FreeSWITCH (SIP/RTP) to streaming STT to Vertex AI to TTS over
 WebSockets, with barge-in and turn-taking on live calls.</li>
 <li>Turn latency from STT final to first audio: p95 0.4 s on pre-recorded lines, 1.1 s on live LLM turns. A Silero VAD
 gate dropped noise-triggered transcripts without losing real answers.</li>
 <li>Ran a 14B LLM at 120 concurrent sessions on one H100 with 0 errors and showed that TTS, not the LLM, limited
-throughput; built the hardware model up to 1,000 concurrent calls.</li>
+throughput (8 TTS replicas at 100 concurrent filled 95.3 of 95.8 GB VRAM).</li>
 <li>Releases gated by an eval harness: an LLM plays the respondent from a hidden answer sheet, and a change ships only
 if the correct-data rate goes up. 170 test files, 20 ADRs.</li>
+<li>Customer side: ran the discovery kickoff with Ipsos, answered Ipsos Global InfoSec's security and compliance review,
+wrote the 90-day acceptance plan, and worked with the carrier (Verimor) on trunk capacity and call-rate limits.</li>
+<li>Commercial: scoped and priced pilots for Eczacıbaşı and Uludağ, competing with Luron AI in both; won
+Eczacıbaşı.</li>
 </ul>
 </div>
 <div class="job">
@@ -114,10 +118,15 @@ if the correct-data rate goes up. 170 test files, 20 ADRs.</li>
 <ul>
 <li>LiveKit voice agent over SIP: Azure STT with Deepgram fallback, a turn state machine, barge-in that cancels TTS, and
 circuit breakers on external providers.</li>
-<li>Patient data masked on an NVIDIA Jetson inside each clinic before any text left the network (KVKK/GDPR).</li>
-<li>Fine-tuned LLMs (Llama, Phi) on Turkish medical data with PyTorch and unsloth: tiered datasets, hard negatives,
-safety augmentation, ablations.</li>
+<li>Patient data masked on an NVIDIA Jetson inside each clinic before any text left the network (KVKK/GDPR).
+Fine-tuned Llama and Phi on Turkish medical data (PyTorch, unsloth).</li>
 </ul>
+</div>
+<div class="job">
+<h3>Independent App Developer <span>2026 – Present</span></h3>
+<p>No Contact (<a href="https://apps.apple.com/us/app/id6764056973">iOS</a> and
+<a href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Android</a>): 5K+ MAU; #1 on Google Play
+US search for its main keywords; sole developer, 30 releases since May 2026.</p>
 </div>
 <div class="job">
 <h3>Data Engineer, Outlier AI <span>Mar 2024 – Mar 2025</span></h3>
@@ -125,7 +134,7 @@ safety augmentation, ablations.</li>
 PostgreSQL).</p>
 </div>
 
-<h2>Open source</h2>
+<h2>Open source and projects</h2>
 <ul class="oss">
 <li><a href="https://github.com/pipecat-ai/pipecat/pull/5097">pipecat-ai/pipecat #5097</a> <span class="tag">merged</span>:
 inbound SIP DTMF on the LiveKit transport. Keypad digits from PSTN callers reach DTMFAggregator as InputDTMFFrames, with
@@ -135,32 +144,30 @@ a stale Cartesia warning that claimed word timestamps work in only four language
 showed otherwise.</li>
 <li><a href="https://github.com/livekit/agents/pull/7101">livekit/agents #7101</a>,
 <a href="https://github.com/livekit/agents/pull/6417">#6417</a>, <a href="https://github.com/livekit/agents/pull/6410">#6410</a>,
-<a href="https://github.com/livekit/agents/pull/6499">#6499</a>: turn and interruption fixes on phone calls (a false
-interruption that left a dead turn, min_duration bypassed by STT transcripts, fade-out on interruption, an away-timeout
-re-armed by line noise). #6499 was closed in favour of a maintainer PR adding the same signal.</li>
+<a href="https://github.com/livekit/agents/pull/6499">#6499</a> <span class="tag">closed</span>: turn and interruption
+fixes found on phone calls; #6499 was closed in favour of a maintainer PR adding the same signal.</li>
 <li>Turkish speech: text normalization for <a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">NVIDIA
 NeMo-text-processing #547</a> (numbers, money, dates, times, ordinals, units; 87 files) and ordinals in
 <a href="https://github.com/espeak-ng/espeak-ng/pull/2724">espeak-ng #2724</a>. Merged fixes in
 <a href="https://github.com/idiap/coqui-ai-TTS/pull/626">coqui-ai-TTS</a> and
 <a href="https://github.com/wikimedia/sentencex/pull/90">Wikimedia sentencex</a>.</li>
 <li><a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>: 67 banking and insurance lines
-through 7 Turkish normalizers and 4 ASR models on 8 kHz audio. Two of the libraries shipped fixes after it was
-published.</li>
+through 7 Turkish normalizers; two of them shipped fixes after it was published.</li>
+<li><b>Voice agent with service-side rules (2026).</b> An agent rebooks failed card deliveries for a bank through
+function calls to an API I wrote, which enforces identity checks and slot capacity. The LLM judge passed a
+conversation in which the agent invented a slot; the API rejected it, so the main metric became the database state.</li>
 </ul>
 
 <h2>Skills</h2>
-<p><b>Voice:</b> LiveKit Agents, Pipecat, WebRTC, SIP/RTP, FreeSWITCH, 8 kHz telephony, VAD, turn detection, barge-in,
-streaming STT/TTS (Deepgram, Azure, Google, Whisper, Cartesia, ElevenLabs), Turkish text normalization.</p>
-<p><b>Engineering:</b> Python (asyncio), TypeScript, Swift, pytest, Docker, Linux, GCP (Vertex AI), PostgreSQL, vLLM on
-H100/L40S, PyTorch, eval harnesses for LLM agents.</p>
+<p><b>Voice:</b> LiveKit Agents, Pipecat, SIP/RTP, FreeSWITCH, 8 kHz telephony, VAD, turn detection, barge-in, streaming
+STT/TTS (Deepgram, Azure, Google, Whisper, Cartesia, ElevenLabs). <b>Engineering:</b> Python (asyncio), TypeScript,
+Swift, Docker, GCP (Vertex AI), PostgreSQL, vLLM on H100/L40S, PyTorch, eval harnesses for LLM agents.</p>
 
-<h2>Education and publications</h2>
+<h2>Education</h2>
 <p>B.Sc. Industrial Engineering, Yasar University (2020–2024). Full merit scholarship, ranked 1st in department
-admission. Erasmus at Hochschule Heilbronn, Germany. Turkish (native), English C1 (IELTS 7.0).</p>
-<p><a href="https://doi.org/10.5281/zenodo.17347994">Extraction and Analysis of a Multi-modal Dataset for Mental Disorder
-Detection</a>. Zenodo, 2025. <a href="https://doi.org/10.1007/978-3-031-83611-4_37">Scheduling for Parallel Plastic
-Injection Machines: A Sustainable Approach Using Goal Programming</a>. Lecture Notes in Mechanical Engineering,
-Springer, 2025.</p>
+admission. Erasmus at Hochschule Heilbronn, Germany. Turkish (native), English C1 (IELTS 7.0). Publications: <a href="https://doi.org/10.1007/978-3-031-83611-4_37">Springer LNME (2025, scheduling
+optimisation)</a>; <a href="https://doi.org/10.5281/zenodo.17347994">Zenodo (2025, multimodal mental-disorder
+detection)</a>.</p>
 </main>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
