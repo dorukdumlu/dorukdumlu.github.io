@@ -14,16 +14,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..700&display=swap">
 <style>
 :root {
-  --paper: #f7f6f3; --ink: #1d1c1a; --night: #1d1c1a; --night-ink: #f4f2ee;
-  --violet: #4318ff; --violet-soft: #b5a6ff; --muted: #6a6560;
-  --dot-light: #4318ff; --dot-dark: #b5a6ff;
-  --grid: rgba(29, 28, 26, 0.07);
+  --paper: #f9f9f9; --ink: #2e2b27; --night: #2e2b27; --night-ink: #f9f9f9;
+  --violet: #4314ff; --dot-light: #4314ff; --dot-dark: #ddd5ff;
+  --grid: rgba(46, 43, 39, 0.06); --edge: 80px;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #161514; --ink: #e9e6e0; --violet: #a596ff; --muted: #a29d94;
-    --dot-light: #8c7bff; --grid: rgba(233, 230, 224, 0.06);
-  }
+  :root { --paper: #171614; --ink: #ece9e3; --violet: #a797ff; --dot-light: #8f7dff;
+    --grid: rgba(236, 233, 227, 0.05); }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -31,95 +28,130 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0; color: var(--violet); background-color: var(--paper);
   background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0);
-  background-size: 16px 16px;
-  font: 16px/1.6 "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background-size: 15px 15px; transition: background-color .5s;
+  font: 400 16px/24px "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
-a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
-/* The particle field sits above section backgrounds and below the text. */
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-/* Top bar */
-#progress { position: fixed; top: 0; left: 0; height: 4px; width: 100%; z-index: 30;
-  background: currentColor; transform-origin: 0 50%; transform: scaleX(0); color: var(--ink); }
+/* Chrome */
+#progress { position: fixed; top: 0; left: 0; height: 6px; width: 100%; z-index: 30; background: currentColor;
+  transform-origin: 0 50%; transform: scaleX(0); color: var(--ink); }
 header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center;
-  justify-content: space-between; padding: 20px 32px; color: var(--ink); transition: color .3s, background-color .3s;
-  background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  justify-content: space-between; padding: 32px; color: var(--ink); transition: color .4s; }
 body.on-dark header.top, body.on-dark #progress { color: var(--night-ink); }
-body.on-dark header.top { background: color-mix(in srgb, var(--night) 82%, transparent); }
-body.menu-open header.top { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.mark { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.mark svg { width: 30px; height: 30px; display: block; }
-#section-label { font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.menu-btn { width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer;
-  display: grid; place-content: center; gap: 6px; padding: 0; }
-.menu-btn span { display: block; width: 24px; height: 2px; background: currentColor; transition: transform .25s; }
-.menu-btn[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
-.menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
+.mark { display: flex; align-items: center; gap: 12px; }
+.mark:hover { text-decoration: none; }
+.mark svg { width: 48px; height: 48px; display: block; }
+#section-label { font-weight: 500; text-transform: uppercase; }
+.menu-btn { width: 48px; height: 48px; border: 0; background: none; color: inherit; cursor: pointer;
+  display: grid; place-content: center; gap: 7px; padding: 0; }
+.menu-btn span { display: block; width: 28px; height: 2px; background: currentColor; transition: transform .25s; }
+.menu-btn[aria-expanded="true"] span:first-child { transform: translateY(4.5px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-4.5px) rotate(-45deg); }
+#hint { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 5; font-weight: 500;
+  text-transform: uppercase; transition: opacity .3s, color .4s; white-space: nowrap; }
+body.on-dark #hint { color: var(--night-ink); }
+body.at-end #hint { opacity: 0; pointer-events: none; }
 
-/* Full-screen menu */
+/* Menu */
 #menu { position: fixed; inset: 0; z-index: 15; background: var(--paper); color: var(--ink);
-  display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 96px 8vw;
-  opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+  display: grid; grid-template-columns: 1fr 384px; align-items: center; padding: 120px var(--edge);
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
 #menu.open { opacity: 1; visibility: visible; }
 #menu ul { list-style: none; margin: 0; padding: 0; }
-#menu li a { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.15; font-weight: 500; text-decoration: none; }
-#menu li a:hover { color: var(--violet); }
-#menu .side { text-align: right; font-size: 15px; }
-#menu .side p { margin: .4em 0; }
+#menu li a { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; }
+#menu li a:hover { color: var(--violet); text-decoration: none; }
+#menu .side h2 { font-size: 48px; line-height: 48px; margin: 0 0 16px; color: var(--violet); }
+#menu .side p { margin: 0 0 8px; }
 body.menu-open header.top { color: var(--ink); }
 
-/* Sections */
-.panel { position: relative; min-height: 100svh; display: grid; grid-template-columns: repeat(12, 1fr);
-  column-gap: 24px; align-items: center; padding: 112px 6vw 96px; }
-.panel .copy { position: relative; z-index: 2; grid-column: 1 / span 5; }
-.panel[data-side="right"] .copy { grid-column: 8 / span 5; }
-.panel.night { background: var(--night); color: var(--night-ink); }
-.panel.night .copy { grid-column: 1 / span 8; }
-h1 { font-size: clamp(2.8rem, 7.4vw, 7rem); line-height: 1; font-weight: 500; letter-spacing: -0.02em;
-  margin: 0 0 32px; }
-h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.05; font-weight: 500; letter-spacing: -0.01em;
-  margin: 0 0 20px; }
-h3 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 28px 0 8px; }
-p { margin: 0 0 14px; }
-.lead { font-size: 17px; max-width: 34em; }
-.panel.night .lead { margin-left: auto; max-width: 26em; }
-.meta { font-size: 14px; margin-top: 28px; }
+/* Type */
+h1, h2 { font-weight: 500; margin: 0; }
+h1 { font-size: clamp(48px, 8vw, 116px); line-height: 1; letter-spacing: -0.03em; }
+h2 { font-size: 48px; line-height: 48px; letter-spacing: -0.01em; margin-bottom: 16px; }
+h2.say { margin-bottom: 0; }
+p { margin: 0 0 16px; }
+p:last-child { margin-bottom: 0; }
+.star { display: inline-block; width: .62em; height: .62em; margin-right: .16em; vertical-align: -0.02em; }
 ul.plain { list-style: none; padding: 0; margin: 0; }
-ul.plain li { margin: 0 0 12px; }
-.muted { opacity: .7; }
-.hint { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2;
-  font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
-footer.end { position: relative; z-index: 2; grid-column: 1 / -1; align-self: end; font-size: 13px;
-  color: var(--muted); padding-top: 48px; }
+ul.plain li { margin: 0 0 16px; }
+ul.plain li:last-child { margin-bottom: 0; }
+ul.plain b { font-weight: 600; }
+#writing ul.plain a { font-weight: 500; }
+#writing ul.plain .muted { white-space: nowrap; }
+.muted { opacity: .6; }
+.nb { white-space: nowrap; }
+a.ext::after { content: " \2197"; }
+a.in { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.big { font-size: 24px; line-height: 32px; font-weight: 500; }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.w > span { display: inline-block; }
+
+/* Panels: plain flow by default (phones, no JS). */
+.panel { position: relative; padding: 52svh 24px 72px; }
+.panel .a, .panel .b, .end { position: relative; z-index: 2; }
+.panel.night { background: var(--night); color: var(--night-ink); padding-top: 38svh; min-height: 100svh; }
+.panel .b { margin-top: 32px; }
+.panel .a, .panel .b { max-width: 384px; }
+.panel.night .a { max-width: none; }
+.end { margin-top: 48px; color: var(--ink); opacity: .6; }
+
+/* Stage: one full-screen panel at a time, the page scroll only drives which one. */
+html.stage { scroll-snap-type: y proximity; }
+html.stage .snap { height: 100vh; scroll-snap-align: start; }
+html.stage body.on-dark { background-color: var(--night); }
+html.stage .panel { position: fixed; inset: 0; z-index: 2; padding: 0 var(--edge); min-height: 0; background: none;
+  display: grid; grid-template-columns: minmax(0, 1fr) 384px; column-gap: 48px; align-items: center;
+  visibility: hidden; pointer-events: none; transition: visibility 0s .45s; }
+html.stage .panel.on { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+html.stage .panel .a { max-width: 620px; }
+html.stage .panel.cols .a { max-width: 384px; }
+html.stage .panel.cols { align-items: start; padding-top: 40vh; }
+html.stage .panel.night .a { max-width: none; grid-column: 1 / -1; }
+html.stage .panel.night .b { position: absolute; right: var(--edge); bottom: 120px; width: 384px; margin: 0; }
+html.stage .panel .b { margin-top: 0; }
+html.stage .end { position: absolute; left: var(--edge); bottom: 32px; margin: 0; }
+html.stage .w > span { transform: translateY(110%); transition: transform .35s cubic-bezier(.5, 0, .75, 0); }
+html.stage .on .w > span { transform: none;
+  transition: transform .8s cubic-bezier(.16, 1, .3, 1) calc(.25s + var(--i) * 35ms); }
+html.stage .fade { opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .3s; }
+html.stage .on .fade { opacity: 1; transform: none;
+  transition: opacity .8s .55s, transform .8s cubic-bezier(.16, 1, .3, 1) .55s; }
+@media (prefers-reduced-motion: reduce) {
+  html.stage .w > span, html.stage .fade { transition: none !important; }
+}
 
 /* Click-through wipe to a post */
 .wipe { position: fixed; z-index: 50; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
-  background: var(--violet); transform: scale(0); transition: transform .5s cubic-bezier(.6, 0, .3, 1); }
-.wipe.go { transform: scale(160); }
+  background: var(--violet); transform: scale(0); transition: transform .55s cubic-bezier(.6, 0, .3, 1); }
+.wipe.go { transform: scale(170); }
 
 @media (max-width: 760px) {
+  :root { --edge: 24px; }
   header.top { padding: 16px 20px; }
-  .panel { display: block; min-height: 100svh; padding: 52svh 20px 64px; }
-  .panel.night { padding-top: 34svh; }
-  .panel .copy { background: color-mix(in srgb, var(--paper) 88%, transparent); padding: 16px;
-    margin: 0 -16px; border-radius: 8px; }
-  .panel.night .copy { background: none; padding: 0; margin: 0; }
-  .panel.night .lead { margin-left: 0; }
+  .mark svg { width: 36px; height: 36px; }
+  h2 { font-size: 36px; line-height: 38px; }
   #menu { grid-template-columns: 1fr; align-content: center; gap: 48px; }
-  #menu .side { text-align: left; }
+  html:not(.stage) header.top { background: color-mix(in srgb, var(--paper) 85%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  html:not(.stage) body.on-dark header.top { background: color-mix(in srgb, var(--night) 85%, transparent); }
+  body.menu-open header.top { background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html:not(.stage) .panel:not(.night) .a, html:not(.stage) .panel:not(.night) .b { max-width: none; }
 }
 </style>
 </head>
 <body class="on-dark">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" fill="none" stroke="currentColor" stroke-width="4.2"/></symbol></svg>
 <canvas id="field" aria-hidden="true"></canvas>
 <div id="progress" aria-hidden="true"></div>
 
 <header class="top">
 <a class="mark" href="#top" aria-label="Doruk Dumlu, back to top">
-<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="15" cy="15" r="3" fill="currentColor"/></svg>
+<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a18 18 0 1 0 0 36" fill="none" stroke="currentColor" stroke-width="9"/><circle cx="33" cy="24" r="6" fill="currentColor"/></svg>
 <span id="section-label">Doruk Dumlu</span>
 </a>
 <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
@@ -128,88 +160,83 @@ footer.end { position: relative; z-index: 2; grid-column: 1 / -1; align-self: en
 <nav id="menu" aria-label="Site">
 <ul>
 <li><a href="#top">Home</a></li>
-<li><a href="#work-on">What I work on</a></li>
+<li><a href="#about">About</a></li>
 <li><a href="#measurements">Measurements</a></li>
 <li><a href="#open-source">Open source</a></li>
 <li><a href="#writing">Writing</a></li>
-<li><a href="#contact">Contact</a></li>
+<li><a href="#work">Work</a></li>
 </ul>
 <div class="side">
+<h2>Say hello</h2>
 <p><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></p>
 <p><a href="https://github.com/dorukdumlu">GitHub</a> · <a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></p>
 <p class="muted">Istanbul</p>
 </div>
 </nav>
 
+<a id="hint" href="#about">↘&nbsp; Scroll down</a>
+
 <main>
-<section class="panel night" id="top" data-shape="sphere" data-side="left" data-label="Doruk Dumlu">
-<div class="copy">
-<h1>Turkish speech for voice agents</h1>
-<p class="lead">I make voice agents and TTS read Turkish numbers, dates, amounts and abbreviations the way a
-person says them, and I fix the open-source tools that get them wrong.</p>
-</div>
-<a class="hint" href="#work-on">↘ Scroll down</a>
+<section class="panel night" id="top" data-shape="sphere" data-label="Doruk Dumlu">
+<div class="a"><h1 class="split">Turkish speech<br>for voice agents</h1></div>
+<div class="b fade"><p>I'm Doruk Dumlu, an engineer in Istanbul. I work on how voice agents and TTS read
+Turkish out loud.</p></div>
 </section>
 
-<section class="panel" id="work-on" data-shape="ordinal" data-side="left" data-label="What I work on">
-<div class="copy">
-<h2>Text that has to be spoken</h2>
+<section class="panel" id="about" data-shape="ordinal" data-label="About">
+<div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>making machines read Turkish numbers the way a person says them</h2></div>
+<div class="b fade">
 <p>A voice agent reads out what an LLM wrote. &quot;3. taksit&quot;, &quot;₺10,7 milyon&quot; and &quot;7/24&quot;
-each have one right reading and several wrong ones, and a TTS model does not know which.</p>
+each have one right reading and several wrong ones.</p>
 <p>I write the step that picks the reading, test it on 8 kHz phone audio, and send the fixes upstream.</p>
 </div>
 </section>
 
-<section class="panel" id="measurements" data-shape="bars" data-side="right" data-label="Measurements">
-<div class="copy">
-<h2>Measurements</h2>
-<ul class="plain">
-<li><a href="https://github.com/dorukdumlu/tr-voice-eval"><b>tr-voice-eval</b></a>: how open-source
-voice tools handle Turkish: espeak-ng and Piper, NeMo text normalization, Home Assistant intents and open LLMs
-as normalizers. A separate check reads the numbers back out of a model's answer.</li>
-<li><a href="https://github.com/dorukdumlu/tr-tts-norm-bench"><b>tr-tts-norm-bench</b></a>: lines a bank or
-insurer would say, through the open-source Turkish normalizers and four ASR models on 8 kHz audio. Two of the
-libraries shipped fixes after it was published.</li>
-</ul>
+<section class="panel cols" id="measurements" data-shape="bars" data-label="Measurements">
+<div class="a">
+<h2 class="split">tr-voice-eval</h2>
+<p class="fade">How open-source voice tools handle Turkish: <span class="nb">espeak-ng</span>, Piper, NeMo, Home Assistant intents and
+open LLMs as normalizers.</p>
+<p class="fade"><a class="ext" href="https://github.com/dorukdumlu/tr-voice-eval">View on GitHub</a></p>
+</div>
+<div class="b">
+<h2 class="split">tr-tts-norm-bench</h2>
+<p class="fade">Lines a bank or insurer would say, through the open-source Turkish normalizers and four ASR
+models on 8 kHz audio. Two of the libraries shipped fixes after it came out.</p>
+<p class="fade"><a class="ext" href="https://github.com/dorukdumlu/tr-tts-norm-bench">View on GitHub</a></p>
 </div>
 </section>
 
-<section class="panel" id="open-source" data-shape="branch" data-side="left" data-label="Open source">
-<div class="copy">
-<h2>Open source</h2>
-<h3>Merged</h3>
-<ul class="plain">
-<li><a href="https://github.com/idiap/coqui-ai-TTS/pull/626">coqui-ai-TTS</a>: XTTS reads a Turkish
+<section class="panel cols" id="open-source" data-shape="branch" data-label="Open source">
+<div class="a">
+<h2 class="split">Merged</h2>
+<ul class="plain fade">
+<li><a href="https://github.com/idiap/coqui-ai-TTS/pull/626"><b>coqui-ai-TTS</b></a><br>XTTS reads a Turkish
 &quot;I&quot; as dotless &quot;ı&quot;.</li>
-<li><a href="https://github.com/wikimedia/sentencex/pull/90">Wikimedia sentencex</a>: Turkish ordinals and
-abbreviations no longer end a sentence; <a href="https://github.com/wikimedia/sentencex/pull/91">tr-TR</a>
-resolves to Turkish. <a href="https://github.com/pipecat-ai/pipecat/pull/7154">Pipecat</a> ships it.</li>
-<li><a href="https://github.com/KoljaB/stream2sentence/pull/31">stream2sentence</a>: Turkish company names
-stay in one sentence.</li>
-<li><a href="https://github.com/seslen-tr/turkce-normalize/pulls?q=is%3Apr+author%3Adorukdumlu">turkce-normalize</a>:
-amounts, percentages, slashes and expiry dates (5 pull requests).</li>
+<li><a href="https://github.com/wikimedia/sentencex/pull/90"><b>Wikimedia sentencex</b></a><br>Ordinals and
+abbreviations no longer end a sentence. Pipecat ships it.</li>
+<li><a href="https://github.com/KoljaB/stream2sentence/pull/31"><b>stream2sentence</b></a><br>Turkish company
+names stay in one sentence.</li>
 </ul>
-<h3>Open</h3>
-<ul class="plain">
-<li><a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">NVIDIA NeMo-text-processing</a>:
-Turkish text normalization.</li>
-<li><a href="https://github.com/espeak-ng/espeak-ng/pull/2724">espeak-ng</a>: &quot;3. taksit&quot; reads as
-&quot;üçüncü taksit&quot;.</li>
-<li>LiveKit Agents (<a href="https://github.com/livekit/agents/pull/8932">1</a>,
-<a href="https://github.com/livekit/agents/pull/9088">2</a>), Pipecat
-(<a href="https://github.com/pipecat-ai/pipecat/pull/7258">1</a>,
-<a href="https://github.com/pipecat-ai/pipecat/pull/7264">2</a>),
-<a href="https://github.com/huggingface/speech-to-speech/pull/963">Hugging Face speech-to-speech</a>,
-Home Assistant intents (<a href="https://github.com/OHF-Voice/intents/pull/4378">1</a>,
-<a href="https://github.com/OHF-Voice/intents/pull/4383">2</a>),
-<a href="https://github.com/gradio-app/fastrtc/pull/455">FastRTC</a>.</li>
+</div>
+<div class="b">
+<h2 class="split">In review</h2>
+<ul class="plain fade">
+<li><a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547"><b>NVIDIA NeMo</b></a><br>Turkish text
+normalization.</li>
+<li><a href="https://github.com/espeak-ng/espeak-ng/pull/2724"><b>espeak-ng</b></a><br>&quot;3. taksit&quot;
+reads as &quot;üçüncü taksit&quot;.</li>
+<li><a href="https://github.com/livekit/agents/pull/8932"><b>LiveKit Agents</b></a><br>Sentence splitting
+and currency in Turkish. Also open at <a class="in" href="https://github.com/pipecat-ai/pipecat/pull/7258">Pipecat</a>,
+<a class="in" href="https://github.com/huggingface/speech-to-speech/pull/963">Hugging Face</a> and
+<a class="in" href="https://github.com/OHF-Voice/intents/pull/4378">Home Assistant</a>.</li>
 </ul>
 </div>
 </section>
 
-<section class="panel" id="writing" data-shape="letters" data-side="right" data-label="Writing">
-<div class="copy">
-<h2>Writing</h2>
+<section class="panel" id="writing" data-shape="letters" data-label="Writing">
+<div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>what I learn from the bugs, written down</h2></div>
+<div class="b fade">
 <ul class="plain">
 <li><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a> <span class="muted">· 2026-12-14</span></li>
 <li><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a> <span class="muted">· 2026-12-08</span></li>
@@ -218,31 +245,34 @@ Home Assistant intents (<a href="https://github.com/OHF-Voice/intents/pull/4378"
 </div>
 </section>
 
-<section class="panel" id="work" data-shape="wave" data-side="left" data-label="Work">
-<div class="copy">
-<h2>Work</h2>
-<ul class="plain">
-<li><b>Ipsos</b>, AI systems engineer (contract), 2025–2026. Sole engineer on an on-prem Turkish
-telephone-survey voice agent: FreeSWITCH SIP at 8 kHz, streaming STT, LLM and TTS, barge-in.</li>
-<li><b>Medvix</b>, co-founder, 2025. Voice agent for fertility clinics on LiveKit over SIP. The company was
-sold in 2025.</li>
-<li><b>MonoApps</b>, engineer, 2025–. Slide AI for iOS: 60K+ monthly active users in its first 3 months.</li>
-<li><b>Outlier AI</b>, data engineer, 2024–2025. Data pipelines behind RLHF training and evaluation.</li>
-<li><b>No Contact Tracker</b>, a mobile app I build
-(<a href="https://apps.apple.com/us/app/id6764056973">App Store</a>,
-<a href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Google Play</a>).</li>
+<section class="panel cols" id="work" data-shape="wave" data-label="Work">
+<div class="a">
+<h2 class="split">Voice</h2>
+<ul class="plain fade">
+<li><b>Ipsos</b> <span class="muted">· 2025–2026</span><br>Sole engineer on an on-prem Turkish phone-survey
+voice agent: FreeSWITCH SIP at 8 kHz, streaming STT, LLM and TTS.</li>
+<li><b>Medvix</b> <span class="muted">· co-founder, 2025</span><br>Voice agent for fertility clinics on LiveKit
+over SIP. Sold in 2025.</li>
+</ul>
+</div>
+<div class="b">
+<h2 class="split">Apps</h2>
+<ul class="plain fade">
+<li><b>MonoApps</b> <span class="muted">· 2025–</span><br>Slide AI for iOS: 60K+ monthly active users in its
+first 3 months.</li>
+<li><b>No Contact Tracker</b><br><a class="ext" href="https://apps.apple.com/us/app/id6764056973">App Store</a> ·
+<a class="ext" href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Google Play</a></li>
 </ul>
 </div>
 </section>
 
-<section class="panel" id="contact" data-shape="at" data-side="right" data-label="Contact">
-<div class="copy">
-<h2>Contact</h2>
-<p>If your voice agent speaks Turkish and reads something wrong, send me the sentence.</p>
-<p><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></p>
-<p><a href="https://github.com/dorukdumlu">GitHub</a> · <a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a> · Istanbul</p>
+<section class="panel" id="contact" data-shape="at" data-label="Contact">
+<div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>if your voice agent reads Turkish wrong, send me the sentence</h2></div>
+<div class="b fade">
+<p class="big"><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></p>
+<p><a class="ext" href="https://github.com/dorukdumlu">GitHub</a> · <a class="ext" href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></p>
 </div>
-<footer class="end">© 2026 Doruk Dumlu</footer>
+<p class="end">© 2026 Doruk Dumlu · Istanbul</p>
 </section>
 </main>
 

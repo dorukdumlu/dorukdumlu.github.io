@@ -35,9 +35,64 @@
   addEventListener("pageshow", () => document.querySelectorAll(".wipe").forEach((w) => w.remove()));
 
   // ---- scroll state shared by the chrome and the field ----
+  // Headings come up word by word: wrap each word of a .split heading in a clipping span.
+  document.querySelectorAll(".split").forEach((h) => {
+    let i = 0;
+    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    texts.forEach((node) => {
+      const frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+        const outer = document.createElement("span"), inner = document.createElement("span");
+        outer.className = "w";
+        inner.textContent = part;
+        inner.style.setProperty("--i", i++);
+        outer.appendChild(inner);
+        frag.appendChild(outer);
+      });
+      node.replaceWith(frag);
+    });
+  });
+
+  // Stage mode (wide screens): panels are fixed and stacked, and a track of empty blocks gives the page
+  // its scroll length. Flow mode (phones): panels are ordinary sections.
+  const root = document.documentElement;
+  const wide = matchMedia("(min-width: 761px) and (min-height: 560px)");
+  const track = document.createElement("div");
+  sections.forEach(() => { const d = document.createElement("div"); d.className = "snap"; track.appendChild(d); });
+  let stage = false;
+  function setMode() {
+    const frac = stage ? scrollY / innerHeight : 0;
+    stage = wide.matches;
+    root.classList.toggle("stage", stage);
+    if (stage && !track.parentNode) document.body.insertBefore(track, document.querySelector("main"));
+    if (!stage && track.parentNode) track.remove();
+    if (stage && frac) scrollTo(0, frac * innerHeight);
+  }
+  setMode();
+  wide.addEventListener("change", () => { setMode(); measure(); chrome(); });
+
+  function goTo(k) {
+    if (stage) scrollTo(0, k * innerHeight);
+    else sections[k].scrollIntoView();
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const k = sections.findIndex((s) => "#" + s.id === a.getAttribute("href"));
+    if (k < 0) return;
+    e.preventDefault();
+    goTo(k);
+  });
+
   let anchors = []; // scrollY at which each section is centred
   function measure() {
-    anchors = sections.map((s) => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2);
+    anchors = stage
+      ? sections.map((s, k) => k * innerHeight)
+      : sections.map((s) => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2);
   }
   function position() {
     // Returns {i, t}: between section i and i+1, t in [0,1] after easing.
@@ -55,12 +110,26 @@
     const max = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
     const { i, t } = position();
-    const cur = sections[t > 0.5 ? i + 1 : i];
+    const k = t > 0.5 ? i + 1 : i, cur = sections[k];
     if (label.textContent !== cur.dataset.label) label.textContent = cur.dataset.label;
-    // header colour follows the band under it
-    const under = sections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
+    sections.forEach((s, n) => s.classList.toggle("on", n === k));
+    document.body.classList.toggle("at-end", stage ? k === sections.length - 1 : scrollY > 40);
+    // header colour follows the panel on stage, or the band under the header in flow mode
+    const under = stage ? cur : sections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
     document.body.classList.toggle("on-dark", !!under && under.classList.contains("night"));
   }
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  function jumpToHash() {
+    const k = sections.findIndex((s) => "#" + s.id === location.hash);
+    if (k < 0 || !stage) return;
+    root.style.scrollBehavior = "auto";
+    scrollTo(0, k * innerHeight);
+    root.style.scrollBehavior = "";
+  }
+  // The browser's own jump to a fixed panel lands at the top, so repeat ours after it.
+  jumpToHash();
+  addEventListener("load", () => requestAnimationFrame(jumpToHash));
+  addEventListener("hashchange", jumpToHash);
   measure();
   chrome();
   addEventListener("scroll", chrome, { passive: true });
@@ -73,7 +142,7 @@
   if (!gl) { canvas.remove(); return; }
 
   const small = () => innerWidth <= 760;
-  const N = small() ? 5000 : 12000;
+  const N = small() ? 12000 : 46000;
 
   function rng(seed) {
     let s = seed >>> 0;
@@ -186,7 +255,7 @@
       xy.x /= uAspect;
       gl_Position = vec4(xy + uOffset, 0.0, 1.0);
       gl_PointSize = uSize * k;
-      vA = clamp(0.35 + 0.6 * k, 0.0, 1.0);
+      vA = clamp(0.2 + 0.7 * k, 0.0, 1.0);
     }`;
   const fs = `
     precision mediump float;
@@ -194,7 +263,7 @@
     void main() {
       vec2 d = gl_PointCoord - 0.5;
       if (dot(d, d) > 0.25) discard;
-      gl_FragColor = vec4(uColor, vA * 0.9);
+      gl_FragColor = vec4(uColor, vA * 0.8);
     }`;
   function compile(type, src) {
     const sh = gl.createShader(type);
@@ -268,9 +337,8 @@
 
   // Where each section wants its shape: on the side away from the text.
   function placement(s) {
-    if (small()) return s.classList.contains("night") ? [0, 0.42] : [0, 0.5];
-    if (s.classList.contains("night")) return [0.42, 0.02];
-    return s.dataset.side === "right" ? [-0.42, 0] : [0.42, 0];
+    if (stage) return [0, 0]; // centred, the text sits on both sides of it
+    return s.classList.contains("night") ? [0, 0.42] : [0, 0.5];
   }
   const mix = (a, b, t) => a + (b - a) * t;
 
@@ -288,14 +356,15 @@
     const darkA = sections[i].classList.contains("night") ? 1 : 0, darkB = sections[j].classList.contains("night") ? 1 : 0;
     const dk = mix(darkA, darkB, t);
     // Keep wide shapes ("Aa", "@") inside a narrow phone screen, with room for the sway.
-    const scale = small() ? Math.min(0.42, 0.68 * aspect) : Math.min(0.6, 0.62 * aspect);
+    const sz = (s) => (s.dataset.shape === "sphere" ? 0.62 : 0.5); // flat shapes stay clear of the side columns
+    const scale = stage ? Math.min(mix(sz(sections[i]), sz(sections[j]), t), 0.4 * aspect) : Math.min(0.42, 0.68 * aspect);
 
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(U.uTime, time);
     gl.uniform1f(U.uRot, mix(rotOf(sections[i]), rotOf(sections[j]), t));
     gl.uniform1f(U.uScale, scale);
     gl.uniform1f(U.uAspect, aspect);
-    gl.uniform1f(U.uSize, (small() ? 1.6 : 1.8) * dpr);
+    gl.uniform1f(U.uSize, Math.max(1.5, dpr));
     gl.uniform2f(U.uOffset, mix(pa[0], pb[0], t), mix(pa[1], pb[1], t));
     gl.uniform3f(U.uColor, mix(colLight[0], colDark[0], dk), mix(colLight[1], colDark[1], dk), mix(colLight[2], colDark[2], dk));
     gl.drawArrays(gl.POINTS, 0, N);
