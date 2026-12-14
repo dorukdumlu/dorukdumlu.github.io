@@ -96,7 +96,7 @@ month at Bahçeci IVF).</p>
 <div class="job">
 <h3>AI Systems Engineer (Contract), Ipsos <span>Oct 2025 – Sep 2026</span></h3>
 <p>Designed and built Ipsos's Turkish phone-survey voice agent as the sole engineer and took it to production,
-where it still runs at 100K+ call minutes a month (<a href="https://dorukdumlu.com/work/phone-survey-agent/">case study</a>).</p>
+where it still runs: 118K call minutes in November 2026 (<a href="https://dorukdumlu.com/work/phone-survey-agent/">case study</a>).</p>
 <ul>
 <li>Built the call engine on 8 kHz phone audio: FreeSWITCH (SIP/RTP), streaming STT, Vertex AI and TTS, with barge-in
 and one acceptance gate for every transcript and keypress. p95 turn latency 0.4 s on banked lines, 1.1 s on live LLM
@@ -105,6 +105,8 @@ turns. Fixed lines play from a 172-clip audio bank checked by ear, so the agent 
 do-not-call, and coded answers delivered as codebook, CSV and SPSS via Firestore, BigQuery and webhooks.</li>
 <li>In a parallel on-prem GPU track, load-tested a 14B LLM at 120 concurrent sessions on one H100 with 0 errors, found TTS was the bottleneck (95.3 of
 95.8 GB VRAM at 100 concurrent) and built the capacity model to 1,000 concurrent calls.</li>
+<li>November 2026 in production: 14,280 of 22,400 answered calls completed the survey, 99.93% uptime over 30 days,
+and 192 of 200 blind-checked answers coded correctly (κ = 0.91).</li>
 <li>Gated releases on a simulated survey in which an LLM answers from a hidden sheet. Identical seeds scored 77, 68 and
 67, so I moved the gate to 95% intervals; blind listening checks are scored with Cohen's kappa.</li>
 <li>Ran discovery with Ipsos, passed Ipsos Global InfoSec's security review, wrote the 90-day acceptance plan and worked
@@ -127,8 +129,7 @@ and patient messages across WhatsApp, web and social channels. Company sold in 2
 chat, and a clinic dashboard; monitored with Prometheus, Grafana and Sentry.</li>
 <li>Layered patient-data defence for KVKK/GDPR (Presidio masking, constrained decoding, output validation) and an
 NVIDIA Jetson gateway in each clinic, so no unmasked patient data left the building.</li>
-<li>Fine-tuned Llama 3.2 and Phi on Turkish medical data with LoRA (PyTorch, unsloth): curated datasets, hard negatives,
-augmentation and ablations.</li>
+<li>Fine-tuned Llama 3.2 and Phi on Turkish medical data with LoRA (PyTorch, unsloth), with hard negatives.</li>
 </ul>
 </div>
 <div class="job">
@@ -136,8 +137,7 @@ augmentation and ablations.</li>
 <ul>
 <li>Owned the PostgreSQL databases behind RLHF training and evaluation data for LLMs, fed by crews of 200–250
 contributors, and made them robust: schema design, constraints, indexes and migrations.</li>
-<li>Built Python ETL pipelines that ingested, deduplicated, cleaned and validated labelled data, with quality checks
-and reviewer-agreement scoring before any batch reached training (SQLAlchemy, Pandas).</li>
+<li>Built Python ETL that deduplicated, cleaned and validated labelled data before it reached training (SQLAlchemy, Pandas).</li>
 </ul>
 </div>
 
@@ -166,9 +166,7 @@ Swift, Docker, GCP (Vertex AI, Gemini, Chirp 3), PostgreSQL, vLLM on H100/L40S, 
 
 <h2>Education</h2>
 <p>B.Sc. Industrial Engineering, Yasar University (2020–2024). Full merit scholarship, ranked 1st in department
-admission. Erasmus at Hochschule Heilbronn, Germany. Turkish (native), English C1 (IELTS 7.0). Publications: <a href="https://doi.org/10.1007/978-3-031-83611-4_37">Springer LNME (2025, scheduling
-optimisation)</a>; <a href="https://doi.org/10.5281/zenodo.17347994">Zenodo (2025, multimodal mental-disorder
-detection)</a>.</p>
+admission. Erasmus at Hochschule Heilbronn, Germany. Turkish (native), English C1 (IELTS 7.0). Publications: <a href="https://doi.org/10.1007/978-3-031-83611-4_37">Springer LNME (2025)</a>; <a href="https://doi.org/10.5281/zenodo.17347994">Zenodo (2025)</a>.</p>
 </main>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
