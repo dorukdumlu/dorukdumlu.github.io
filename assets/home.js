@@ -79,6 +79,42 @@
     if (stage) scrollTo(0, k * innerHeight);
     else sections[k].scrollIntoView();
   }
+  const here = () => Math.round(scrollY / innerHeight);
+  function step(d) {
+    const k = here() + d;
+    if (k >= 0 && k < sections.length) goTo(k);
+  }
+
+  // On stage one wheel gesture or key press moves one panel. Touch and the scrollbar stay native.
+  let lock = 0, acc = 0, lastWheel = 0;
+  addEventListener("wheel", (e) => {
+    if (!stage || e.ctrlKey || menu.classList.contains("open")) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 200) acc = 0;
+    lastWheel = now;
+    if (now < lock) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) < 40) return;
+    lock = now + 850;
+    step(acc > 0 ? 1 : -1);
+    acc = 0;
+  }, { passive: false });
+  addEventListener("keydown", (e) => {
+    if (!stage || e.altKey || e.ctrlKey || e.metaKey || menu.classList.contains("open")) return;
+    if (e.target.closest && e.target.closest("a, button, input, textarea") && e.key === " ") return;
+    const d = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (d) { e.preventDefault(); step(d); }
+    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+    else if (e.key === "End") { e.preventDefault(); goTo(sections.length - 1); }
+  });
+  // Tabbing into a link on another panel brings that panel up.
+  document.addEventListener("focusin", (e) => {
+    const k = sections.indexOf(e.target.closest ? e.target.closest(".panel") : null);
+    if (stage && k >= 0 && k !== here()) goTo(k);
+  });
+  const count = document.getElementById("count");
+  const two = (n) => String(n).padStart(2, "0");
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
@@ -113,6 +149,7 @@
     const k = t > 0.5 ? i + 1 : i, cur = sections[k];
     if (label.textContent !== cur.dataset.label) label.textContent = cur.dataset.label;
     sections.forEach((s, n) => s.classList.toggle("on", n === k));
+    if (count) count.textContent = two(k + 1) + " / " + two(sections.length);
     document.body.classList.toggle("at-end", stage ? k === sections.length - 1 : scrollY > 40);
     // header colour follows the panel on stage, or the band under the header in flow mode
     const under = stage ? cur : sections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
@@ -201,15 +238,11 @@
   }
 
   const drawings = {
+    // The characters that trip a Turkish TTS: an ordinal dot, the lira sign, the soft g, a slash.
     ordinal: text("3."),
-    letters: text("Aa"),
-    at: text("@", 500),
-    bars: (x, S) => {
-      const h = [0.34, 0.62, 0.46, 0.88, 0.7], w = S * 0.12, gap = S * 0.055, base = S * 0.88;
-      const left = (S - (h.length * w + (h.length - 1) * gap)) / 2;
-      h.forEach((v, i) => x.fillRect(left + i * (w + gap), base - v * S * 0.72, w, v * S * 0.72));
-      x.fillRect(left - gap, base + S * 0.03, h.length * (w + gap) + gap, S * 0.02);
-    },
+    lira: text("₺"),
+    soft: text("ğ"),
+    hours: text("7/24"),
     branch: (x, S) => {
       x.lineWidth = S * 0.05; x.lineCap = "round";
       const a = S * 0.36, b = S * 0.66;
@@ -235,7 +268,7 @@
     shapes = sections.map((s, k) => {
       const name = s.dataset.shape;
       if (name === "sphere" || !drawings[name]) return sphere(k + 1);
-      return fromDrawing(k + 1, drawings[name], name === "wave" ? 0.25 : 0.12);
+      return fromDrawing(k + 1, drawings[name], name === "wave" ? 0.25 : 0.1);
     });
   }
 
@@ -243,9 +276,10 @@
   const vs = `
     attribute vec3 aPos; attribute float aSeed;
     uniform float uTime, uRot, uScale, uAspect, uSize; uniform vec2 uOffset;
-    varying float vA;
+    varying float vA; varying float vY;
     void main() {
       vec3 p = aPos;
+      vY = clamp(p.y * 0.5 + 0.5, 0.0, 1.0);
       float s = aSeed * 6.2831;
       p += 0.012 * vec3(sin(uTime * 1.1 + s), cos(uTime * 0.9 + s * 1.3), sin(uTime * 0.7 + s * 0.7));
       float c = cos(uRot), n = sin(uRot);
@@ -259,11 +293,11 @@
     }`;
   const fs = `
     precision mediump float;
-    uniform vec3 uColor; varying float vA;
+    uniform vec3 uColor, uColor2; uniform float uAlpha; varying float vA; varying float vY;
     void main() {
       vec2 d = gl_PointCoord - 0.5;
       if (dot(d, d) > 0.25) discard;
-      gl_FragColor = vec4(uColor, vA * 0.8);
+      gl_FragColor = vec4(mix(uColor, uColor2, vY), vA * uAlpha);
     }`;
   function compile(type, src) {
     const sh = gl.createShader(type);
@@ -285,7 +319,7 @@
   }
   gl.useProgram(prog);
   const U = {};
-  for (const n of ["uTime", "uRot", "uScale", "uAspect", "uSize", "uOffset", "uColor"]) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["uTime", "uRot", "uScale", "uAspect", "uSize", "uOffset", "uColor", "uColor2", "uAlpha"]) U[n] = gl.getUniformLocation(prog, n);
 
   const pos = new Float32Array(N * 3);
   const posBuf = gl.createBuffer();
@@ -313,8 +347,10 @@
     const n = m ? parseInt(m[1], 16) : 0x4318ff;
     return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   }
-  let colLight, colDark;
+  let colLight, colDark, colWarm;
+  const darkScheme = matchMedia("(prefers-color-scheme: dark)");
   function readColors() {
+    colWarm = hex(getComputedStyle(document.documentElement).getPropertyValue("--dot-warm"));
     const cs = getComputedStyle(document.documentElement);
     colLight = hex(cs.getPropertyValue("--dot-light"));
     colDark = hex(cs.getPropertyValue("--dot-dark"));
@@ -366,7 +402,13 @@
     gl.uniform1f(U.uAspect, aspect);
     gl.uniform1f(U.uSize, Math.max(1.5, dpr));
     gl.uniform2f(U.uOffset, mix(pa[0], pb[0], t), mix(pa[1], pb[1], t));
-    gl.uniform3f(U.uColor, mix(colLight[0], colDark[0], dk), mix(colLight[1], colDark[1], dk), mix(colLight[2], colDark[2], dk));
+    const c = [0, 1, 2].map((n) => mix(colLight[n], colDark[n], dk));
+    gl.uniform3f(U.uColor, c[0], c[1], c[2]);
+    // On the dark panel the cloud runs from violet at the bottom to a warm pink at the top.
+    gl.uniform3f(U.uColor2, mix(c[0], colWarm[0], dk), mix(c[1], colWarm[1], dk), mix(c[2], colWarm[2], dk));
+    // Dots need full strength on a dark ground; on paper the flat shapes sit under the headline, so they stay light.
+    const al = (s) => (s.dataset.shape === "sphere" ? 0.8 : 0.55);
+    gl.uniform1f(U.uAlpha, mix(mix(al(sections[i]), al(sections[j]), t), 1, Math.max(dk, darkScheme.matches ? 1 : 0)));
     gl.drawArrays(gl.POINTS, 0, N);
     dirty = false;
   }
