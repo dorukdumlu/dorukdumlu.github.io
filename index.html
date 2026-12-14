@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doruk Dumlu</title>
-<meta name="description" content="Turkish speech for voice agents and TTS, and the open-source tools they depend on.">
+<meta name="description" content="I build Turkish voice agents end to end, from the phone line to how &quot;3.&quot; is read, and fix the open-source tools they run on.">
 <link rel="canonical" href="https://dorukdumlu.com/">
 <meta property="og:title" content="Doruk Dumlu">
-<meta property="og:description" content="Turkish speech for voice agents and TTS, and the open-source tools they depend on.">
+<meta property="og:description" content="I build Turkish voice agents end to end, from the phone line to how &quot;3.&quot; is read, and fix the open-source tools they run on.">
 <meta property="og:url" content="https://dorukdumlu.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234314ff'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='30' fill='%23fff'%3EDD%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap">
@@ -220,19 +225,18 @@ it alone, from the SIP trunk to the SPSS file.</p>
 </section>
 
 <section class="panel" id="about" data-shape="ordinal" data-label="About">
-<div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>one dot read wrong, and the customer hears the wrong debt</h2></div>
+<div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>I work on the whole call, because the bugs sit between the parts</h2></div>
 <div class="b fade">
+<p>A phone call passes through the line, a speech gate, the recognizer, turn-taking, the model, the number reader
+and the voice. On a Turkish call the worst bugs sit where two of them meet. Here the model writes the amount
+right and the number reader turns it into a different debt:</p>
 <dl class="ex">
 <dt>2450.75 TL</dt>
 <dd><s>iki yüz kırk beş bin yetmiş beş</s> (245,075)</dd>
 <dd>iki bin dört yüz elli lira yetmiş beş kuruş</dd>
 </dl>
-<dl class="ex">
-<dt>3. taksit</dt>
-<dd><s>üç. taksit</s></dd>
-<dd>üçüncü taksit</dd>
-</dl>
-<p>I write the step that picks the reading, test it on 8 kHz phone audio, and send the fix upstream.</p>
+<p>I find these on real 8 kHz calls, measure how often they happen, and fix them. When the bug is in a shared
+library, the fix goes upstream.</p>
 </div>
 </section>
 
@@ -293,6 +297,7 @@ reads as &quot;üçüncü taksit&quot;.</li>
 <li><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a> <span class="muted">· 2026-12-08</span></li>
 <li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a> <span class="muted">· 2026-12-04</span></li>
 </ul>
+<p><a href="/blog/">All posts</a> · <a href="/feed.xml">RSS</a></p>
 </div>
 </section>
 

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Doruk Dumlu</title>
+<link>https://dorukdumlu.com/</link>
+<atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
+<description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
+<language>en</language>
+<lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>"Onu" is not 10: Turkish number words that are not numbers</title>
+<link>https://dorukdumlu.com/blog/turkish-number-words/</link>
+<guid>https://dorukdumlu.com/blog/turkish-number-words/</guid>
+<pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+<description>In Common Voice's Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are "onu", "onun", "ona" and "yüzünden". Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.</description>
+</item>
+<item>
+<title>Two Whisper models agreeing is not a label on phone audio</title>
+<link>https://dorukdumlu.com/blog/phone-asr-agreement/</link>
+<guid>https://dorukdumlu.com/blog/phone-asr-agreement/</guid>
+<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+<description>I labelled Turkish phone-call answers where two Whisper models agreed. In a random check of 30 of those labels, 3 were clips where I could not tell what the caller said. A wav2vec2 model agreed with none of those 3.</description>
+</item>
+<item>
+<title>One dot, three bugs: how a Turkish voice agent says "3."</title>
+<link>https://dorukdumlu.com/blog/one-dot-three-bugs/</link>
+<guid>https://dorukdumlu.com/blog/one-dot-three-bugs/</guid>
+<pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+<description>A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.</description>
+</item>
+</channel>
+</rss>

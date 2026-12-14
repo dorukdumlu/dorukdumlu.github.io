@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing · Doruk Dumlu</title>
+<meta name="description" content="Write-ups of Turkish voice-agent bugs I found and fixed, with the measurements behind them.">
+<link rel="canonical" href="https://dorukdumlu.com/blog/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="Writing · Doruk Dumlu">
+<meta property="og:description" content="Write-ups of Turkish voice-agent bugs I found and fixed, with the measurements behind them.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/post.css">
+</head>
+<body>
+<header class="top">
+<a class="mark" href="/" aria-label="Doruk Dumlu, home"><span class="dd" aria-hidden="true">DD</span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/feed.xml">RSS</a>
+</header>
+<div class="hero">
+<p class="kicker">3 posts</p>
+<h1>Every fix gets a write-up, with the numbers behind it</h1>
+</div>
+<main class="post">
+<ol class="posts">
+<li><time datetime="2026-12-14">2026-12-14</time><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a><p>In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.</p></li>
+<li><time datetime="2026-12-08">2026-12-08</time><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a><p>I labelled Turkish phone-call answers where two Whisper models agreed. In a random check of 30 of those labels, 3 were clips where I could not tell what the caller said. A wav2vec2 model agreed with none of those 3.</p></li>
+<li><time datetime="2026-12-04">2026-12-04</time><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a><p>A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.</p></li>
+</ol>
+</main>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+</body>
+</html>

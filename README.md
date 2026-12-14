@@ -45,5 +45,11 @@ Drafts and the post backlog (`PLAN.md`) live in a separate private repo, cloned 
    `python scripts/build_post.py posts/<slug>.md`. It refuses drafts, blocked posts and lint failures,
    writes `blog/<slug>/index.html`, and prints the line to add to the Writing list in `index.html`.
 
+5. Rebuild the index, feed and sitemap: `python scripts/build_index.py`. It reads every
+   `blog/<slug>/index.html` and writes `blog/index.html`, `feed.xml` and `sitemap.xml`.
+
+Posts, the blog index and `404.html` share `assets/post.css`. The share image `assets/og.png` is
+rendered from `templates/og.html` (the render command is in that file).
+
 Tests: `python -m unittest discover -s scripts -v`.
 

@@ -3,58 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</title>
+<title>One dot, three bugs: how a Turkish voice agent says &quot;3.&quot; · Doruk Dumlu</title>
 <meta name="description" content="A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.">
+<meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/one-dot-three-bugs/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;">
 <meta property="og:description" content="A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/one-dot-three-bugs/">
-<style>
-:root {
-  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #65615a; --line: #e4e0d8; --link: #1f5fbf; --code: #f1eee8;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--bg); color: var(--fg);
-  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-main { max-width: 700px; margin: 0 auto; padding: 48px 16px 64px; }
-a { color: var(--link); text-underline-offset: 2px; }
-h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
-h2 { font-size: 1.3rem; margin: 2.2em 0 0.5em; }
-h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
-p, li { margin: 0.6em 0; }
-.muted, .date { color: var(--muted); }
-.date { font-size: 0.9rem; margin-bottom: 2em; }
-nav { font-size: 0.95rem; margin-bottom: 2.5em; }
-code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code);
-  padding: 0.1em 0.3em; border-radius: 4px; }
-pre { background: var(--code); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
-pre code { padding: 0; background: none; }
-.table { overflow-x: auto; margin: 1em 0; }
-table { border-collapse: collapse; font-size: 0.92rem; min-width: 100%; }
-th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-th { font-weight: 600; }
-audio { display: block; width: 220px; max-width: 100%; height: 36px; margin-bottom: 4px; }
-ul.plain { list-style: none; padding: 0; }
-ul.plain li { margin: 0.9em 0; }
-footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.9rem; }
-</style>
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="article:published_time" content="2026-12-04">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/post.css">
 </head>
 <body>
-<main>
-<nav><a href="/">Doruk Dumlu</a></nav>
+<header class="top">
+<a class="mark" href="/" aria-label="Doruk Dumlu, home"><span class="dd" aria-hidden="true">DD</span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/blog/">All posts</a>
+</header>
+<div class="hero">
+<p class="kicker"><time datetime="2026-12-04">2026-12-04</time></p>
 <h1>One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</h1>
-<p class="date">2026-12-04</p>
+<p class="sub">A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.</p>
+</div>
+<main class="post">
 <p>Give a Turkish voice agent this line: "Kartınızın 3. taksiti yarın ödenecek." In Turkish, "3. taksit" means <em>the
 third installment</em>. The dot is the ordinal marker, the way "3rd" works in English. Depending on the stack, the agent
 says "Kartınızın üç." ("Your card's three."), stops, and starts a new sentence: "taksiti yarın ödenecek." Or it
@@ -291,7 +269,7 @@ once with espeak-ng as it ships and once with my branch, with noise off so that 
 <p>The data, the scoring scripts and every result are in
 <a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>. If you build voice agents in a language that writes
 ordinals with a dot, I would like to know what your pipeline does with "3.".</p>
-<footer><a href="/">Doruk Dumlu</a> · <a href="https://github.com/dorukdumlu">GitHub</a></footer>
 </main>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
 </body>
 </html>

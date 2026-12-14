@@ -3,58 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>&quot;Onu&quot; is not 10: Turkish number words that are not numbers</title>
+<title>&quot;Onu&quot; is not 10: Turkish number words that are not numbers · Doruk Dumlu</title>
 <meta name="description" content="In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.">
+<meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/turkish-number-words/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="&quot;Onu&quot; is not 10: Turkish number words that are not numbers">
 <meta property="og:description" content="In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/turkish-number-words/">
-<style>
-:root {
-  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #65615a; --line: #e4e0d8; --link: #1f5fbf; --code: #f1eee8;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #161514; --fg: #e9e6e0; --muted: #a29d94; --line: #34312d; --link: #8ab4f8; --code: #24221f;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--bg); color: var(--fg);
-  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-main { max-width: 700px; margin: 0 auto; padding: 48px 16px 64px; }
-a { color: var(--link); text-underline-offset: 2px; }
-h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
-h2 { font-size: 1.3rem; margin: 2.2em 0 0.5em; }
-h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
-p, li { margin: 0.6em 0; }
-.muted, .date { color: var(--muted); }
-.date { font-size: 0.9rem; margin-bottom: 2em; }
-nav { font-size: 0.95rem; margin-bottom: 2.5em; }
-code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code);
-  padding: 0.1em 0.3em; border-radius: 4px; }
-pre { background: var(--code); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
-pre code { padding: 0; background: none; }
-.table { overflow-x: auto; margin: 1em 0; }
-table { border-collapse: collapse; font-size: 0.92rem; min-width: 100%; }
-th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-th { font-weight: 600; }
-audio { display: block; width: 220px; max-width: 100%; height: 36px; margin-bottom: 4px; }
-ul.plain { list-style: none; padding: 0; }
-ul.plain li { margin: 0.9em 0; }
-footer { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.9rem; }
-</style>
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="article:published_time" content="2026-12-14">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/post.css">
 </head>
 <body>
-<main>
-<nav><a href="/">Doruk Dumlu</a></nav>
+<header class="top">
+<a class="mark" href="/" aria-label="Doruk Dumlu, home"><span class="dd" aria-hidden="true">DD</span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/blog/">All posts</a>
+</header>
+<div class="hero">
+<p class="kicker"><time datetime="2026-12-14">2026-12-14</time></p>
 <h1>&quot;Onu&quot; is not 10: Turkish number words that are not numbers</h1>
-<p class="date">2026-12-14</p>
+<p class="sub">In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.</p>
+</div>
+<main class="post">
 <p>A voice agent hears "onu da kapatmak istiyorum" (<em>I want to close that one too</em>). Some recognisers write
 numbers in words: models trained on spoken-form transcripts, which is common for CTC and transducer
 models. The step after them, inverse text normalization, turns those words into digits. If
@@ -281,7 +259,7 @@ this sample, so they need a new sample drawn after they are written.</p>
 under <code>data/number-words</code>; its README lists the commands. The grammar is branch
 <a href="https://github.com/dorukdumlu/NeMo-text-processing/tree/tr-itn"><code>tr-itn</code></a> of my NeMo-text-processing fork, commit
 <code>831d9d42</code>. The Common Voice files are not copied; download them at the commit given in the README.</p>
-<footer><a href="/">Doruk Dumlu</a> · <a href="https://github.com/dorukdumlu">GitHub</a></footer>
 </main>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
 </body>
 </html>

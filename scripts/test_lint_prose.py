@@ -160,12 +160,13 @@ class Html(unittest.TestCase):
 
 
 class Build(unittest.TestCase):
-    def test_template_style_matches_existing_post(self):
+    def test_every_post_uses_the_shared_stylesheet(self):
         tpl = (ROOT / "templates" / "post.html").read_text(encoding="utf-8")
-        post = (ROOT / "blog" / "one-dot-three-bugs" / "index.html").read_text(encoding="utf-8")
-        post = post.replace("\r\n", "\n")
-        style = post[post.index("<style>") : post.index("</style>")]
-        self.assertIn(style, tpl)
+        self.assertIn('<link rel="stylesheet" href="/assets/post.css">', tpl)
+        for page in (ROOT / "blog").glob("*/index.html"):
+            text = page.read_text(encoding="utf-8")
+            self.assertIn('<link rel="stylesheet" href="/assets/post.css">', text, page)
+            self.assertNotIn("<style>", text, page)
 
     def test_render_wraps_tables_and_escapes_title(self):
         with tempfile.TemporaryDirectory() as d:
@@ -177,7 +178,7 @@ class Build(unittest.TestCase):
             )
             page = build_post.render(read_post(p))
         self.assertIn('<div class="table"><table>', page)
-        self.assertIn("<title>Says &quot;3.&quot;</title>", page)
+        self.assertIn("<title>Says &quot;3.&quot; · Doruk Dumlu</title>", page)
         self.assertIn('<link rel="canonical" href="https://dorukdumlu.com/blog/test-post/">', page)
         self.assertNotIn("lint:", page)
 
