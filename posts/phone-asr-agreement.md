@@ -19,7 +19,8 @@ numbers and yes/no, over a G.711 line at 8 kHz. Public Turkish speech data (Comm
 read speech recorded on microphones. It says little about how a recogniser handles "yetmiş beş" on a
 bad mobile connection.
 
-The source was test calls that volunteers made to a voice survey agent between July and December 2026.
+The source was test calls that volunteers made to a voice survey agent between July and December 2026,
+recorded for evaluation alongside its production traffic.
 I transcribed the caller side locally with two models, faster-whisper large-v3-turbo and
 faster-whisper medium. Of 833 caller segments, 420 had no number or yes/no answer and were set aside.
 For the rest I labelled automatically where I could:

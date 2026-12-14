@@ -218,16 +218,17 @@ to how &quot;3.&quot; is read. My fixes are merged in Pipecat, LiveKit Agents, C
 <section class="panel cols" id="built" data-shape="alo" data-label="Built">
 <div class="a">
 <h2 class="split">Phone surveys for Ipsos</h2>
-<p class="big fade">A voice agent that calls, asks for consent, runs the survey and codes each answer. I built
-it alone, from the SIP trunk to the SPSS file, and it runs in production at 100K+ call minutes a month.</p>
+<p class="big fade">The voice agent behind Ipsos's Turkish phone surveys. It dials, asks for consent, runs the
+whole survey and codes every answer. I built it alone, from the SIP trunk to the SPSS file, took it to production,
+and it now carries 100K+ call minutes a month.</p>
 <p class="fade"><a class="ext" href="/work/phone-survey-agent/">Read the case study</a></p>
 </div>
 <div class="b">
-<h2 class="split">What the calls showed</h2>
+<h2 class="split">In production</h2>
 <ul class="plain fade">
-<li><b>26 of 28</b><br>answers heard right, in 113 clips from 19 real calls.</li>
+<li><b>100K+</b><br>call minutes a month, one engineer.</li>
 <li><b>1.14 s</b><br>median time to the next word after a yes-or-no answer.</li>
-<li><b>100K+</b><br>call minutes a month in production.</li>
+<li><b>26 of 28</b><br>answers heard right on real 8 kHz calls, labelled by listening.</li>
 </ul>
 </div>
 </section>
@@ -260,8 +261,7 @@ went from 0 of 25 Turkish time questions to 25.</p>
 <div class="b">
 <h2 class="split">tr-tts-norm-bench</h2>
 <p class="big fade">67 lines a bank would say. The open-source normalizers get between 27 and 65 right.</p>
-<p class="fade">Two of the libraries shipped fixes after it came out. Four ASR models heard the same lines on
-8 kHz audio.</p>
+<p class="fade">Two of the libraries shipped fixes after it came out.</p>
 <p class="fade"><a class="ext" href="https://github.com/dorukdumlu/tr-tts-norm-bench">View on GitHub</a></p>
 </div>
 </section>
@@ -289,10 +289,6 @@ name stays in one sentence.</li>
 normalization for Turkish, which it did not have.</li>
 <li><a href="https://github.com/espeak-ng/espeak-ng/pull/2724"><b>espeak-ng</b></a><br>&quot;3. taksit&quot;
 reads as &quot;üçüncü taksit&quot;.</li>
-<li><b>Also open</b><br><a class="in" href="https://github.com/livekit/agents/pull/8932">LiveKit Agents</a>,
-<a class="in" href="https://github.com/pipecat-ai/pipecat/pull/7258">Pipecat</a>,
-<a class="in" href="https://github.com/huggingface/speech-to-speech/pull/963">Hugging Face</a> and
-<a class="in" href="https://github.com/OHF-Voice/intents/pull/4378">Home Assistant</a>.</li>
 </ul>
 </div>
 </section>
@@ -314,16 +310,16 @@ reads as &quot;üçüncü taksit&quot;.</li>
 <h2 class="split">Voice</h2>
 <ul class="plain fade">
 <li><a href="/work/phone-survey-agent/"><b>Ipsos</b></a> <span class="muted">· contract, 2025–2026</span><br>AI systems
-engineer. Sole engineer on a Turkish phone-survey voice agent.</li>
-<li><b>Medvix</b> <span class="muted">· co-founder, 2025</span><br>A voice agent for fertility clinics. Sold the
-same year.</li>
+engineer. Built and shipped Ipsos's Turkish phone-survey agent alone; it runs at 100K+ call minutes a month.</li>
+<li><b>Medvix</b> <span class="muted">· co-founder, 2025</span><br>Voice and chat agents for fertility
+clinics: 25K+ call minutes a month at Bahçeci IVF, plus WhatsApp, web and social. Sold the same year.</li>
 </ul>
 </div>
 <div class="b">
 <h2 class="split">Elsewhere</h2>
 <ul class="plain fade">
-<li><b>Outlier AI</b> <span class="muted">· 2024–2025</span><br>Data engineer on the pipelines behind RLHF
-training and evaluation.</li>
+<li><b>Outlier AI</b> <span class="muted">· 2024–2025</span><br>Data engineer. Owned the PostgreSQL
+databases and ETL behind RLHF training and evaluation data, fed by 200–250 contributors.</li>
 <li><b>No Contact Tracker</b> <span class="muted">· iOS and Android</span><br>Helps people keep no contact after
 a breakup: a day streak, an SOS button and an AI coach. Data stays on the phone. 10K+ monthly users, $1K+ MRR.<br><a class="ext" href="https://apps.apple.com/us/app/id6764056973">App Store</a> ·
 <a class="ext" href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Google Play</a></li>

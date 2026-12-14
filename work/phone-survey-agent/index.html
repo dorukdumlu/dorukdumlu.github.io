@@ -98,13 +98,13 @@ footer a:hover { text-decoration: underline; }
 
 <div class="hero">
 <p class="kicker">Case study</p>
-<h1>A phone-survey voice agent, end to end</h1>
+<h1>A phone-survey voice agent, from the SIP trunk to production</h1>
 <dl class="meta">
 <div><dt>Client</dt><dd>Ipsos</dd></div>
 <div><dt>Role</dt><dd>AI systems engineer (contract), sole engineer</dd></div>
 <div><dt>Years</dt><dd>2025–2026</dd></div>
 <div><dt>Scale</dt><dd>100K+ call minutes a month, in production</dd></div>
-<div><dt>Stack</dt><dd>FreeSWITCH, TypeScript, Google Chirp 3, Gemini, one cloud VM</dd></div>
+<div><dt>Stack</dt><dd>FreeSWITCH, TypeScript, Google Chirp 3, Gemini, one dedicated VM</dd></div>
 </dl>
 </div>
 
@@ -132,7 +132,8 @@ a websocket.</span></li>
 any text exists.</span></li>
 <li><span><b>Recognizer.</b> Google Chirp 3, streaming.</span></li>
 <li><span><b>Admission.</b> One rule turns a final transcript, a stable partial or a keypad press into a turn.</span></li>
-<li><span><b>Engine.</b> Reads what kind of reply it is, then the survey flow decides the next line.</span></li>
+<li><span><b>Engine.</b> Classifies the reply (an answer, a question back, a refusal, a call-back request), then the
+survey flow picks the next line.</span></li>
 <li><span><b>Voice.</b> A line from the recorded bank, or live synthesis on campaigns that allow it.</span></li>
 <li><span><b>Outcome.</b> Written once per call, then sent to the dialer, the campaign counters, Firestore,
 BigQuery and a webhook.</span></li>
@@ -161,10 +162,10 @@ has to accept it.</p></div>
 <section id="measured">
 <h2>What I measured</h2>
 <div class="stats">
+<div><p class="big">100K+</p><p>Call minutes a month in production, on one dedicated deployment with an 8 kHz
+SIP trunk, built and run by one engineer.</p></div>
 <div><p class="big">26 / 28</p><p>The recognizer heard 26 of 28 answers right, in 113 clips from 19 real calls
 labelled by listening (95% interval 77–98%).</p></div>
-<div><p class="big">100K+</p><p>Call minutes a month in production, on one on-prem deployment with an 8 kHz SIP
-trunk.</p></div>
 <div><p class="big">1.14 s</p><p>Median time from the end of an answer to the agent's next word, on closed
 questions. Open questions 2.0–2.3 s, lists 3.3–3.9 s.</p></div>
 <div><p class="big">10 / 0</p><p>Noise turns the speech gate dropped, and answers it lost, on the recorded test
