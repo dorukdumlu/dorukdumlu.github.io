@@ -18,6 +18,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://dorukdumlu.com"
+# Cloudflare Web Analytics beacon; the token is public (it ships in every page).
+ANALYTICS = (
+    '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+    "data-cf-beacon='{\"token\": \"3a0946388c7f445d8ddcd58e72b1080e\"}'></script>"
+)
 PAGES = ["/", "/work/phone-survey-agent/", "/blog/"]  # non-post pages for the sitemap
 
 
@@ -97,6 +102,7 @@ def blog_index(entries: list[Entry]) -> str:
 </ol>
 </main>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+{ANALYTICS}
 </body>
 </html>
 """
