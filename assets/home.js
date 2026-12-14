@@ -243,6 +243,7 @@
     lira: text("₺"),
     soft: text("ğ"),
     hours: text("7/24"),
+    alo: text("Alo"), // how Turks answer the phone
     branch: (x, S) => {
       x.lineWidth = S * 0.05; x.lineCap = "round";
       const a = S * 0.36, b = S * 0.66;

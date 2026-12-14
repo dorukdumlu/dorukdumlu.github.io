@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A phone-survey voice agent, end to end · Doruk Dumlu</title>
+<meta name="description" content="A Turkish voice agent that runs telephone surveys for Ipsos: the call path, the rules it keeps, what I measured and what failed in the field.">
+<link rel="canonical" href="https://dorukdumlu.com/work/phone-survey-agent/">
+<meta property="og:title" content="A phone-survey voice agent, end to end">
+<meta property="og:description" content="The call path, the rules it keeps, what I measured and what failed in the field.">
+<meta property="og:url" content="https://dorukdumlu.com/work/phone-survey-agent/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234314ff'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='30' fill='%23fff'%3EDD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap">
+<style>
+:root {
+  --paper: #f9f9f9; --ink: #2e2b27; --night: #2e2b27; --night-ink: #f9f9f9; --violet: #4314ff;
+  --soft: #b9a8ff; --grid: rgba(46, 43, 39, 0.06); --rule: rgba(67, 20, 255, 0.18);
+  --pad: max(80px, calc((100vw - 1280px) / 2));
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #171614; --ink: #ece9e3; --violet: #b3a5ff; --grid: rgba(236, 233, 227, 0.05);
+    --rule: rgba(179, 165, 255, 0.22); }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--violet); background-color: var(--paper);
+  background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0); background-size: 15px 15px;
+  font: 400 17px/27px "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+header.top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 32px; color: var(--night-ink); z-index: 2; }
+header.top a { text-decoration: none; }
+.mark { display: flex; align-items: center; gap: 16px; }
+.dd { font-size: 30px; line-height: 48px; font-weight: 800; letter-spacing: -0.09em; padding-right: .09em; }
+.lbl { font-weight: 500; text-transform: uppercase; }
+
+.hero { background: var(--night); color: var(--night-ink); padding: 200px var(--pad) 72px; }
+.kicker { font-weight: 500; text-transform: uppercase; color: var(--soft); margin: 0 0 24px; }
+h1 { font-size: clamp(44px, 7vw, 112px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 56px;
+  max-width: 13em; }
+.meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0;
+  border-top: 1px solid rgba(249, 249, 249, .2); padding-top: 24px; }
+.meta dt { font-weight: 500; text-transform: uppercase; font-size: 13px; color: var(--soft); }
+.meta dd { margin: 4px 0 0; }
+
+main { padding: 0 var(--pad); }
+section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px;
+  padding: 96px 0; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+h2 { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+h3 { font-size: 24px; line-height: 32px; font-weight: 500; margin: 0 0 8px; }
+p { margin: 0 0 16px; max-width: 40em; }
+.lead { font-size: 24px; line-height: 34px; font-weight: 500; }
+ol.path { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+ol.path li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; padding: 14px 0;
+  border-top: 1px solid var(--rule); }
+ol.path li::before { content: counter(s, decimal-leading-zero); font-weight: 500; opacity: .6; }
+ol.path b, .rules b { font-weight: 600; }
+.rules { display: grid; gap: 32px; }
+.big { white-space: nowrap; font-size: clamp(44px, 5.4vw, 88px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 8px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 22px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-top: 1px solid var(--rule); }
+th { font-weight: 500; text-transform: uppercase; font-size: 12px; opacity: .75; }
+td.n { white-space: nowrap; font-weight: 500; }
+.note { font-size: 15px; line-height: 23px; opacity: .78; }
+.full { grid-column: 1 / -1; }
+footer { padding: 48px var(--pad) 64px; color: var(--ink); display: flex; justify-content: space-between; gap: 24px;
+  flex-wrap: wrap; }
+footer a { text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  :root { --pad: 24px; }
+  header.top { padding: 16px 20px; }
+  .hero { padding-top: 140px; }
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  section { grid-template-columns: 1fr; gap: 24px; padding: 64px 0; }
+  h2 { font-size: 36px; line-height: 38px; }
+  .stats { grid-template-columns: 1fr; }
+  table { font-size: 14px; }
+  .scroll { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="mark" href="/" aria-label="Doruk Dumlu, home"><span class="dd" aria-hidden="true">DD</span><span class="lbl">Work</span></a>
+<a class="lbl" href="/#work">Back</a>
+</header>
+
+<div class="hero">
+<p class="kicker">Case study</p>
+<h1>A phone-survey voice agent, end to end</h1>
+<dl class="meta">
+<div><dt>Client</dt><dd>Ipsos</dd></div>
+<div><dt>Role</dt><dd>AI systems engineer (contract), sole engineer</dd></div>
+<div><dt>Years</dt><dd>2025–2026</dd></div>
+<div><dt>Stack</dt><dd>FreeSWITCH, TypeScript, Google Chirp 3, Gemini, one cloud VM</dd></div>
+</dl>
+</div>
+
+<main>
+<section id="what">
+<h2>What it does</h2>
+<div>
+<p class="lead">It calls the numbers in a campaign and runs a market-research survey in Turkish, over an ordinary
+phone line.</p>
+<p>The agent says who it is calling for, asks for consent, and asks the questions. It writes each answer as a
+code in the survey's codebook and delivers CSV and SPSS files. If the person wants a human, it transfers the
+call. If they say "call me later", it calls at that time. If they say "never call me again", it never does.</p>
+<p>I built it alone, from the SIP trunk to the export, and I ran its test campaigns.</p>
+</div>
+</section>
+
+<section id="path">
+<h2>The call path</h2>
+<ol class="path">
+<li><span><b>Dialer.</b> Picks the next number inside calling hours. Nobody is dialled while the do-not-call list
+is unknown.</span></li>
+<li><span><b>FreeSWITCH</b> places the call over a Turkish SIP trunk and forks the 8 kHz audio to the engine over
+a websocket.</span></li>
+<li><span><b>Speech gate.</b> Silero and a loudness threshold decide whether there is a person speaking, before
+any text exists.</span></li>
+<li><span><b>Recognizer.</b> Google Chirp 3, streaming.</span></li>
+<li><span><b>Admission.</b> One rule turns a final transcript, a stable partial or a keypad press into a turn.</span></li>
+<li><span><b>Engine.</b> Reads what kind of reply it is, then the survey flow decides the next line.</span></li>
+<li><span><b>Voice.</b> A line from the recorded bank, or live synthesis on campaigns that allow it.</span></li>
+<li><span><b>Outcome.</b> Written once per call, then sent to the dialer, the campaign counters, Firestore,
+BigQuery and a webhook.</span></li>
+</ol>
+</section>
+
+<section id="rules">
+<h2>Four rules it keeps</h2>
+<div class="rules">
+<div><h3>It only says lines a person has listened to</h3>
+<p>Every sentence the agent can say is a recorded file that passed a listening check. There is no live
+synthesis on this path, so it cannot say a sentence nobody wrote, and the voice is the same on every call.
+Campaigns that need live synthesis choose it explicitly, and a live line is never written back to the bank.</p></div>
+<div><h3>Everything the caller does goes through one gate</h3>
+<p>A final transcript, a stable partial and a key press all pass the same admission rule. A final that the
+recognizer invented from a breath is not a turn. A key pressed in the middle of speech is not an answer.</p></div>
+<div><h3>The model proposes, a rule checks</h3>
+<p>Each reply is first sorted into a closed set of acts: an answer, a question back, a refusal, a request
+to call later. A table of state and act decides what happens next. The model can suggest the act; a rule
+has to accept it.</p></div>
+<div><h3>Nothing fails silently</h3>
+<p>If a source does not answer, the console says "missing". An export never writes half a file.</p></div>
+</div>
+</section>
+
+<section id="measured">
+<h2>What I measured</h2>
+<div class="stats">
+<div><p class="big">26 / 28</p><p>The recognizer heard 26 of 28 answers right, in 113 clips from 19 real calls
+labelled by listening (95% interval 77–98%).</p></div>
+<div><p class="big">129 / 140</p><p>The live system coded 129 of 140 answers right, in 7 real calls. The reference answers
+were written by a model, not checked by a person.</p></div>
+<div><p class="big">1.14 s</p><p>Median time from the end of an answer to the agent's next word, on closed
+questions. Open questions 2.0–2.3 s, lists 3.3–3.9 s.</p></div>
+<div><p class="big">10 / 0</p><p>Noise turns the speech gate dropped, and answers it lost, on the recorded test
+calls.</p></div>
+</div>
+</section>
+
+<section id="noise">
+<h2>Noise breaks two different parts</h2>
+<div>
+<p>I replayed recorded answers through the agent with noise mixed in: 19 scripted calls per condition, 133 runs,
+nobody called.</p>
+<div class="scroll"><table>
+<thead><tr><th>condition</th><th>key word heard</th><th>turns the gate dropped</th></tr></thead>
+<tbody>
+<tr><td>clean</td><td class="n">47 of 52</td><td class="n">0</td></tr>
+<tr><td>voices, 20 dB</td><td class="n">16 of 29</td><td class="n">0</td></tr>
+<tr><td>voices, 5 dB</td><td class="n">27 of 45</td><td class="n">1</td></tr>
+<tr><td>hum, 20 dB</td><td class="n">46 of 50</td><td class="n">2</td></tr>
+<tr><td>hum, 10 dB</td><td class="n">37 of 46</td><td class="n">10</td></tr>
+</tbody></table></div>
+<p class="note">Background voices hurt the recognizer and leave the gate alone. A steady hum does the opposite.
+One fix would not have covered both.</p>
+</div>
+</section>
+
+<section id="field">
+<h2>What failed in the field</h2>
+<div class="rules">
+<div><h3>Strangers hang up at the first sentence</h3>
+<p>On a cold list, 143 numbers were called once each. 70 people picked up, and 1 of the 70 got past the opening (95%
+interval 0.3–7.7%). Half hung up as the first sentence ended, 3.7 to 4.7 seconds in. Most of the rest hung up
+at "is now a good time?". On a list of people who knew the call was coming, 7 of 10 got past the same
+opening.</p>
+<p>The voice and the recognizer were the same in both. What changed was whether the person expected a call
+from that name.</p></div>
+<div><h3>The pause was mine, not the recognizer's</h3>
+<p>List questions had a gap of about 3.5 seconds. I had blamed the recognizer. Most of it was my own waiting
+rules: 1.2 seconds to decide the answer was over, then a 1.5-second hold in case the person went on.</p></div>
+<div><h3>A cheaper model answered with my instruction</h3>
+<p>After a switch to a smaller model, the answer parser started getting back the instruction instead of a
+value: "a number between 10 and 99". The daily check had been red for 7 days and I had not read it. Back on
+the larger model, those rejections went from 14 to 0 in one run.</p></div>
+<div><h3>My simulation gate was measuring noise</h3>
+<p>A change went live only if it raised the share of correct answers in a simulated survey. The same code with
+the same seeds scored 77, then 68, then 67. The simulated respondent ran at temperature 0.7, so single runs were
+not comparable. The gate now uses a 95% interval.</p></div>
+</div>
+</section>
+
+<section id="status">
+<h2>Where it stands</h2>
+<div>
+<p>Opening, consent, questions, interruptions, transfer to a person, call-backs, the do-not-call list and
+answering-machine detection all work on live calls.</p>
+<p>The pilot with Ipsos's own respondents has not run yet. The acceptance gate for coded answers is 95% on 200
+human-checked answers. The 129 of 140 above is below it, and on a different check.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<a href="/#work">← Back to work</a>
+<a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a>
+</footer>
+</body>
+</html>
