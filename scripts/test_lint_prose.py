@@ -178,7 +178,7 @@ class Build(unittest.TestCase):
             page = build_post.render(read_post(p))
         self.assertIn('<div class="table"><table>', page)
         self.assertIn("<title>Says &quot;3.&quot;</title>", page)
-        self.assertIn('<link rel="canonical" href="https://dorukdumlu.github.io/blog/test-post/">', page)
+        self.assertIn('<link rel="canonical" href="https://dorukdumlu.com/blog/test-post/">', page)
         self.assertNotIn("lint:", page)
 
     def test_draft_is_not_published(self):

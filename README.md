@@ -1,6 +1,30 @@
-# dorukdumlu.github.io
+# dorukdumlu.com
 
-Plain HTML, served by GitHub Pages. Pushing to `main` publishes.
+Plain HTML, served by GitHub Pages at https://dorukdumlu.com. Pushing to `main` publishes.
+
+## Domain and DNS
+
+- `dorukdumlu.com` is registered at Cloudflare Registrar (personal account, auto-renew on). Cloudflare is
+  also the DNS host.
+- The `CNAME` file in this repo holds `dorukdumlu.com`; GitHub Pages reads it as the custom domain.
+  The repo setting Settings → Pages → Custom domain shows the same name, with "Enforce HTTPS" on.
+- DNS records at Cloudflare, all **DNS only** (grey cloud). Proxied records stop GitHub from issuing the
+  HTTPS certificate.
+
+  | Type  | Name  | Content                                                         |
+  |-------|-------|-----------------------------------------------------------------|
+  | A     | `@`   | 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 |
+  | AAAA  | `@`   | 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153 |
+  | CNAME | `www` | `dorukdumlu.github.io`                                          |
+  | TXT   | `_github-pages-challenge-dorukdumlu` | value from GitHub → Settings → Pages → Verified domains |
+
+- `https://dorukdumlu.github.io/<path>` redirects (301) to `https://dorukdumlu.com/<path>`, so old post
+  links keep working. `scripts/build_post.py` writes canonical and `og:url` links with
+  `SITE = "https://dorukdumlu.com"`.
+- Check after a DNS or Pages change:
+
+      curl -sI https://dorukdumlu.com/blog/one-dot-three-bugs/            # 200
+      curl -sI https://dorukdumlu.github.io/blog/one-dot-three-bugs/      # 301 to dorukdumlu.com
 
 ## Writing a post
 

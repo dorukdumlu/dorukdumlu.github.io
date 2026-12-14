@@ -27,7 +27,7 @@ from postlib import read_post  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "templates" / "post.html"
-SITE = "https://dorukdumlu.github.io"
+SITE = "https://dorukdumlu.com"
 
 
 def render_body(md_text: str) -> str:
