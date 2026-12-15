@@ -94,6 +94,16 @@ audio { width: 100%; max-width: 520px; margin: 4px 0 14px; display: block; }
 .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
 .diagram .t { font-size: 17px; font-weight: 600; } .diagram .s { font-size: 12.5px; opacity: .8; }
 .diagram .a { stroke-dasharray: none; }
+.diagram rect, .diagram path { transition: stroke .12s, fill .12s; }
+.diagram .lit { stroke: #ff9ac8; stroke-width: 2.5; }
+.diagram rect.lit { fill: rgba(255, 154, 200, .14); }
+.turn { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 28px; }
+.turn button { font: inherit; font-weight: 600; color: inherit; background: none; cursor: pointer;
+  border: 1.5px solid currentColor; border-radius: 999px; padding: 6px 16px; }
+.turn button:hover, .turn button[aria-pressed="true"] { background: var(--violet); color: var(--paper); border-color: transparent; }
+.turn output { font-variant-numeric: tabular-nums; min-width: 4.5ch; font-weight: 600; }
+.turn .say { flex-basis: 100%; margin: 0; opacity: .85; }
+.turn[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -142,23 +152,23 @@ list and a 0 to 10 scale. Every line in the bank was checked by ear before it co
 <svg viewBox="0 0 1140 270" role="img">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
-<rect x="20" y="40" width="150" height="60" rx="10"/>
-<rect x="210" y="40" width="150" height="60" rx="10"/>
-<rect x="400" y="40" width="150" height="60" rx="10"/>
-<rect x="590" y="40" width="150" height="60" rx="10"/>
-<rect x="780" y="40" width="150" height="60" rx="10"/>
-<rect x="970" y="40" width="150" height="60" rx="10"/>
+<rect data-k="caller" x="20" y="40" width="150" height="60" rx="10"/>
+<rect data-k="fs" x="210" y="40" width="150" height="60" rx="10"/>
+<rect data-k="gate" x="400" y="40" width="150" height="60" rx="10"/>
+<rect data-k="asr" x="590" y="40" width="150" height="60" rx="10"/>
+<rect data-k="adm" x="780" y="40" width="150" height="60" rx="10"/>
+<rect data-k="eng" x="970" y="40" width="150" height="60" rx="10"/>
 <rect x="20" y="200" width="150" height="60" rx="10"/>
-<rect x="780" y="200" width="150" height="60" rx="10"/>
+<rect data-k="voice" x="780" y="200" width="150" height="60" rx="10"/>
 <rect x="970" y="200" width="150" height="60" rx="10"/>
-<path d="M172 70 H208" class="a" marker-end="url(#ah)" marker-start="url(#ah)"/>
-<path d="M362 70 H398" class="a" marker-end="url(#ah)"/>
-<path d="M552 70 H588" class="a" marker-end="url(#ah)"/>
-<path d="M742 70 H778" class="a" marker-end="url(#ah)"/>
-<path d="M932 70 H968" class="a" marker-end="url(#ah)"/>
+<path data-k="a-caller" d="M172 70 H208" class="a" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path data-k="a-gate" d="M362 70 H398" class="a" marker-end="url(#ah)"/>
+<path data-k="a-asr" d="M552 70 H588" class="a" marker-end="url(#ah)"/>
+<path data-k="a-adm" d="M742 70 H778" class="a" marker-end="url(#ah)"/>
+<path data-k="a-eng" d="M932 70 H968" class="a" marker-end="url(#ah)"/>
 <path d="M1045 102 V198" class="a" marker-end="url(#ah)"/>
-<path d="M1000 102 L902 198" class="a" marker-end="url(#ah)"/>
-<path d="M778 230 H285 V104" class="a" marker-end="url(#ah)"/>
+<path data-k="a-voice" d="M1000 102 L902 198" class="a" marker-end="url(#ah)"/>
+<path data-k="a-back" d="M778 230 H285 V104" class="a" marker-end="url(#ah)"/>
 <path d="M172 214 L238 104" class="a" marker-end="url(#ah)"/>
 </g>
 <g fill="currentColor" text-anchor="middle">
@@ -177,6 +187,13 @@ list and a 0 to 10 scale. Every line in the bank was checked by ear before it co
 </g>
 </svg>
 </figure>
+<div class="turn" id="turn" hidden>
+<span>Play one turn:</span>
+<button type="button" data-wait="400" aria-pressed="false">banked line, 0.4 s</button>
+<button type="button" data-wait="1100" aria-pressed="false">live LLM turn, 1.1 s</button>
+<output aria-live="off">0.00 s</output>
+<p class="say" aria-live="polite">The pause you hear is the measured p95 turn latency. The steps inside it are lit in order, not to scale.</p>
+</div>
 <span></span>
 <ol class="path">
 <li><span><b>Dialer.</b> Picks the next number inside calling hours. Nobody is dialled while the do-not-call list
@@ -284,6 +301,78 @@ listening scored with Cohen's kappa.</p>
 <a href="/#work">← Back to work</a>
 <a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a>
 </footer>
+<script>
+// One turn on the call-path diagram: the caller speaks, stops, and the agent answers after the measured
+// p95 turn latency. The reply is the consent line from the clip above.
+(() => {
+  const box = document.getElementById("turn"), audio = document.querySelector("#listen audio");
+  const fig = document.querySelector(".diagram");
+  if (!box || !audio || !fig) return;
+  box.hidden = false;
+  const out = box.querySelector("output"), say = box.querySelector(".say"), idle = say.textContent;
+  const el = (k) => fig.querySelector('[data-k="' + k + '"]');
+  const light = (keys, on) => {
+    keys.forEach((k) => el(k).classList.toggle("lit", on));
+    // On a phone the diagram is wider than the screen: keep the box that just lit up in view.
+    if (!on || fig.scrollWidth <= fig.clientWidth) return;
+    const r = el(keys[keys.length - 1]).getBBox();
+    fig.scrollTo({ left: ((r.x + r.width / 2) / 1140) * fig.scrollWidth - fig.clientWidth / 2, behavior: "smooth" });
+  };
+  const all = ["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr", "a-adm", "adm", "a-eng", "eng", "a-voice", "voice", "a-back"];
+  const FROM = 9.1, TO = 15.5; // the consent line inside ece.mp3
+  let timers = [], raf = 0, running = null;
+  function stop() {
+    timers.forEach(clearTimeout); timers = [];
+    cancelAnimationFrame(raf);
+    audio.pause();
+    light(all, false);
+    box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    say.textContent = idle;
+    running = null;
+  }
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  function play(btn) {
+    const wait = Number(btn.dataset.wait), SPEAK = 1600;
+    running = btn;
+    btn.setAttribute("aria-pressed", "true");
+    out.textContent = "0.00 s";
+    // Unlock the element inside the click, so the reply can start later without a second gesture.
+    audio.muted = true;
+    audio.play().then(() => { audio.pause(); audio.muted = false; audio.currentTime = FROM; }, () => { audio.muted = false; });
+    say.textContent = "The caller is answering. Their audio streams to the recognizer while they speak.";
+    light(["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr"], true);
+    at(SPEAK, () => {
+      light(["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr"], false);
+      say.textContent = "The caller stops. Nothing is heard on the line until the agent answers.";
+      const t0 = performance.now();
+      const tick = () => {
+        out.textContent = (Math.min(performance.now() - t0, wait) / 1000).toFixed(2) + " s";
+        if (performance.now() - t0 < wait) raf = requestAnimationFrame(tick);
+      };
+      tick();
+      light(["a-adm", "adm"], true);
+    });
+    at(SPEAK + wait / 3, () => light(["a-eng", "eng"], true));
+    at(SPEAK + (2 * wait) / 3, () => light(["a-voice", "voice"], true));
+    at(SPEAK + wait, () => {
+      out.textContent = (wait / 1000).toFixed(2) + " s";
+      light(["a-adm", "adm", "a-eng", "eng"], false);
+      light(["a-back", "fs", "a-caller", "caller"], true);
+      say.textContent = "The agent answers " + (wait / 1000).toFixed(1) + " s after the caller stopped.";
+      audio.currentTime = FROM;
+      audio.play().catch(() => {});
+    });
+  }
+  audio.addEventListener("timeupdate", () => { if (running && audio.currentTime >= TO) stop(); });
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const same = running === b;
+    stop();
+    if (!same) play(b);
+  });
+})();
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>
