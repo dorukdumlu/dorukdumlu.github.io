@@ -132,9 +132,10 @@ html.stage #open-source { grid-template-columns: var(--col) minmax(0, 560px); ju
 .dot .sw button { font: inherit; font-size: 13px; line-height: 20px; font-weight: 600; color: inherit; background: none; cursor: pointer;
   border: 1.5px solid currentColor; border-radius: 999px; padding: 2px 12px; opacity: .6; }
 .dot .sw button[aria-pressed="true"] { opacity: 1; background: var(--violet); color: var(--paper); border-color: transparent; }
-.dot dl { margin: 0 0 12px; }
-html .dot dl.ex dt, html.stage .dot dl.ex dt { font-size: 12px; line-height: 18px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; opacity: .75; margin-top: 8px; }
-.dot dd { margin: 0; font-weight: 500; }
+.dot dl { margin: 0 0 12px; display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+html .dot dl.ex dt, html.stage .dot dl.ex dt { font-size: 12px; line-height: 18px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; opacity: .75; margin: 0; padding-top: 4px; }
+.dot dd { margin: 0; font-weight: 500; grid-column: 2; }
+.dot dt { grid-column: 1; }
 .dot dd.before .br { color: var(--dot-warm); }
 .dot.js[data-v="before"] dd.after, .dot.js[data-v="after"] dd.before { display: none; }
 .dot:not(.js) dd.before { text-decoration: line-through; opacity: .72; }
@@ -196,6 +197,17 @@ html.stage:not(.moved) #top.panel { transform: none; opacity: 1; transition: non
   html.stage .big, html.stage .ex dt { font-size: 28px; line-height: 38px; }
   html.stage .panel .a { max-width: 800px; }
 }
+
+@media (max-height: 760px) {
+  html.stage .panel.cols, html.stage #open-source { padding-top: 22vh; }
+  html.stage #about .tall { display: none; }
+}
+/* Phones scroll on their own: no hint, and the play button gets its own row. */
+html:not(.stage) #hint { display: none; }
+html:not(.stage) .cta .play { flex: 1 1 100%; justify-content: center; padding: 11px 20px; }
+html:not(.stage) .panel.night { padding-top: 34svh; }
+@media (max-height: 700px) { html:not(.stage) .panel.night { padding-top: 28svh; } }
+.dot { margin-bottom: 16px; }
 
 /* Click-through wipe to a post */
 .wipe { position: fixed; z-index: 50; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
@@ -305,7 +317,7 @@ right and the number reader turns it into a different debt:</p>
 </dl>
 <p><a href="/blog/one-dot-three-bugs/">How each one broke</a></p>
 </div>
-<p>I find these on real 8 kHz calls, measure how often they happen, and fix them. When the bug is in a shared
+<p class="tall">I find these on real 8 kHz calls, measure how often they happen, and fix them. When the bug is in a shared
 library, the fix goes upstream.</p>
 </div>
 </section>
