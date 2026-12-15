@@ -80,6 +80,7 @@ def blog_index(entries: list[Entry]) -> str:
 <meta property="og:url" content="{SITE}/blog/">
 <meta property="og:image" content="{SITE}/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
