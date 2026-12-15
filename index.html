@@ -107,6 +107,42 @@ button.pill:hover { background: var(--dot-warm); }
 .pill { text-decoration: none; font-weight: 600; border: 1.5px solid currentColor; border-radius: 999px; padding: 8px 20px;
   position: relative; z-index: 3; }
 .pill:hover { background: var(--night-ink, #f9f9f9); color: var(--night, #2e2b27); border-color: transparent; }
+.st { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; opacity: .75; margin-left: 8px;
+  white-space: nowrap; }
+/* Upstream fixes: a list on the left, the diff of the chosen one on the right. */
+#os-list li { margin: 0 0 4px; }
+#os-list button { font: inherit; font-size: 20px; line-height: 30px; font-weight: 600; color: inherit; background: none;
+  border: 0; padding: 0; cursor: pointer; text-align: left; opacity: .55; transition: opacity .15s; }
+#os-list button:hover, #os-list button[aria-pressed="true"] { opacity: 1; }
+#os-list button[aria-pressed="true"]::before { content: "→ "; }
+.diff { margin: 0 0 32px; }
+.diff .path { font: 12.5px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+.diff pre { font: 12.5px/21px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 10px 0 0; padding: 10px 0;
+  overflow-x: auto; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); tab-size: 8; }
+.diff pre > span { display: block; width: max-content; min-width: 100%; padding: 0 8px; }
+.diff .add { color: #8fe0b0; background: rgba(143, 224, 176, .09); }
+.diff .del { color: #ff9ac8; background: rgba(255, 154, 200, .09); }
+.diff .gap { opacity: .5; }
+html.os-js .diff:not(.on) { display: none; }
+html.stage #open-source { grid-template-columns: var(--col) minmax(0, 560px); justify-content: space-between; padding-top: 30vh; }
+/* The same dot through three parts of the pipeline, before and with the fixes. */
+.dot .sw { display: flex; gap: 8px; margin: 0 0 10px; }
+.dot .sw[hidden] { display: none; }
+.dot .sw button { font: inherit; font-size: 13px; line-height: 20px; font-weight: 600; color: inherit; background: none; cursor: pointer;
+  border: 1.5px solid currentColor; border-radius: 999px; padding: 2px 12px; opacity: .6; }
+.dot .sw button[aria-pressed="true"] { opacity: 1; background: var(--violet); color: var(--paper); border-color: transparent; }
+.dot dl { margin: 0 0 12px; }
+html .dot dl.ex dt, html.stage .dot dl.ex dt { font-size: 12px; line-height: 18px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; opacity: .75; margin-top: 8px; }
+.dot dd { margin: 0; font-weight: 500; }
+.dot dd.before b { color: var(--dot-warm); }
+.dot.js[data-v="before"] dd.after, .dot.js[data-v="after"] dd.before { display: none; }
+.dot:not(.js) dd.before { text-decoration: line-through; opacity: .72; }
+/* Turkish letters in examples and diffs show their bytes. */
+.by { cursor: help; border-bottom: 1px dotted color-mix(in srgb, currentColor 55%, transparent); }
+#bytes { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); white-space: nowrap;
+  font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--night-ink); color: var(--night);
+  padding: 7px 9px; border-radius: 6px; }
 a.in { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .big { font-size: 24px; line-height: 32px; font-weight: 500; }
 /* A written form, how it gets read, how it should be read. */
@@ -253,6 +289,22 @@ right and the number reader turns it into a different debt:</p>
 <dd><s>iki yüz kırk beş bin yetmiş beş</s> (245,075)</dd>
 <dd>iki bin dört yüz elli lira yetmiş beş kuruş</dd>
 </dl>
+<p>And &quot;3. taksit&quot; is the third installment. Three parts of the pipeline misread that one dot:</p>
+<div class="dot" id="dot">
+<p class="sw" hidden><button type="button" data-v="before" aria-pressed="true">Before</button><button type="button" data-v="after" aria-pressed="false">With my fixes</button></p>
+<dl class="ex">
+<dt>Splitter</dt>
+<dd class="before">Kartınızın 3. <b>⏎</b> taksiti yarın ödenecek. <span class="st">two sentences</span></dd>
+<dd class="after">Kartınızın 3. taksiti yarın ödenecek. <span class="st">merged</span></dd>
+<dt>Normalizer</dt>
+<dd class="before">3. → üç <span class="st">num2words</span></dd>
+<dd class="after">3. → üçüncü <span class="st">NeMo, in review</span></dd>
+<dt>Phonemizer</dt>
+<dd class="before">3. taksit → üç taksit <span class="st">espeak-ng</span></dd>
+<dd class="after">3. taksit → üçüncü taksit <span class="st">in review</span></dd>
+</dl>
+<p><a href="/blog/one-dot-three-bugs/">How each one broke</a></p>
+</div>
 <p>I find these on real 8 kHz calls, measure how often they happen, and fix them. When the bug is in a shared
 library, the fix goes upstream.</p>
 </div>
@@ -277,28 +329,46 @@ went from 0 of 25 Turkish time questions to 25.</p>
 
 <section class="panel cols" id="open-source" data-shape="branch" data-label="Open source">
 <div class="a">
-<h2 class="split">Merged</h2>
-<ul class="plain fade">
-<li><a href="https://github.com/pipecat-ai/pipecat/pull/5097"><b>Pipecat</b></a><br>Keypad digits from phone
-callers on LiveKit SIP now reach the agent.</li>
-<li><a href="https://github.com/livekit/agents/pull/6735"><b>LiveKit Agents</b></a><br>A stale Cartesia
-word-timestamp warning no longer fires.</li>
-<li><a href="https://github.com/idiap/coqui-ai-TTS/pull/626"><b>coqui-ai-TTS</b></a><br>XTTS now says a Turkish
-capital &quot;I&quot; as &quot;ı&quot;, not &quot;i&quot;.</li>
-<li><a href="https://github.com/wikimedia/sentencex/pull/90"><b>Wikimedia sentencex</b></a><br>&quot;3.&quot; and
-Turkish abbreviations no longer end the sentence. Pipecat ships it.</li>
-<li><a href="https://github.com/KoljaB/stream2sentence/pull/31"><b>stream2sentence</b></a><br>A Turkish company
-name stays in one sentence.</li>
+<h2 class="split">Fixes upstream</h2>
+<ul class="plain fade" id="os-list">
+<li><button type="button" data-d="pipecat" aria-pressed="true">Pipecat<span class="st">merged</span></button></li>
+<li><button type="button" data-d="livekit" aria-pressed="false">LiveKit Agents<span class="st">merged</span></button></li>
+<li><button type="button" data-d="coqui" aria-pressed="false">coqui-ai-TTS<span class="st">merged</span></button></li>
+<li><button type="button" data-d="sentencex" aria-pressed="false">Wikimedia sentencex<span class="st">merged</span></button></li>
+<li><button type="button" data-d="s2s" aria-pressed="false">stream2sentence<span class="st">merged</span></button></li>
+<li><button type="button" data-d="nemo" aria-pressed="false">NVIDIA NeMo<span class="st">in review</span></button></li>
+<li><button type="button" data-d="espeak" aria-pressed="false">espeak-ng<span class="st">in review</span></button></li>
 </ul>
 </div>
-<div class="b">
-<h2 class="split">In review</h2>
-<ul class="plain fade">
-<li><a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547"><b>NVIDIA NeMo</b></a><br>Text
-normalization for Turkish, which it did not have.</li>
-<li><a href="https://github.com/espeak-ng/espeak-ng/pull/2724"><b>espeak-ng</b></a><br>&quot;3. taksit&quot;
-reads as &quot;üçüncü taksit&quot;.</li>
-</ul>
+<div class="b fade">
+<figure class="diff on" id="d-pipecat">
+<figcaption><a class="ext" href="https://github.com/pipecat-ai/pipecat/pull/5097"><b>Pipecat</b></a> <span class="st">merged 23 Jul 2026 · +157 −0</span><br>Keypad digits from phone callers on LiveKit SIP now reach the agent.<br><span class="muted path">src/pipecat/transports/livekit/transport.py</span></figcaption>
+<pre><span class="add">+async def _on_dtmf_event(self, data: Any):</span><span class="gap">⋮</span><span class="add">+    tone = data.get("tone") if isinstance(data, dict) else None</span><span class="gap">⋮</span><span class="add">+        button = KeypadEntry(tone)</span><span class="gap">⋮</span><span class="add">+    await self._input.push_frame(InputDTMFFrame(button=button))</span></pre>
+</figure>
+<figure class="diff" id="d-livekit">
+<figcaption><a class="ext" href="https://github.com/livekit/agents/pull/6735"><b>LiveKit Agents</b></a> <span class="st">merged 7 Dec 2026 · +12 −17</span><br>A stale Cartesia word-timestamp warning no longer fires for Turkish.<br><span class="muted path">livekit-plugins-cartesia/livekit/plugins/cartesia/tts.py</span></figcaption>
+<pre><span class="del">-if word_timestamps:</span><span class="del">-    if "preview" not in self._opts.model and (</span><span class="del">-        self._opts.language is not None</span><span class="del">-        and self._opts.language.language</span><span class="del">-        not in {</span><span class="gap">⋮</span><span class="del">-        logger.warning(</span><span class="del">-            "word_timestamps is only supported for languages en, de, es, and fr with `sonic` models"</span></pre>
+</figure>
+<figure class="diff" id="d-coqui">
+<figcaption><a class="ext" href="https://github.com/idiap/coqui-ai-TTS/pull/626"><b>coqui-ai-TTS</b></a> <span class="st">merged 13 Dec 2026 · +54 −5</span><br>XTTS now says a Turkish capital &quot;I&quot; as &quot;ı&quot;, not &quot;i&quot;.<br><span class="muted path">TTS/tts/layers/xtts/tokenizer.py</span></figcaption>
+<pre><span class="del">-text = text.replace("İ", "i")</span><span class="del">-text = text.replace("Ö", "ö")</span><span class="del">-text = text.replace("Ü", "ü")</span><span class="gap">⋮</span><span class="add">+text = unicodedata.normalize("NFC", text)</span><span class="add">+text = text.replace("I", "ı").replace("İ", "i")</span></pre>
+</figure>
+<figure class="diff" id="d-sentencex">
+<figcaption><a class="ext" href="https://github.com/wikimedia/sentencex/pull/90"><b>Wikimedia sentencex</b></a> <span class="st">merged 4 Dec 2026 · +227 −1</span><br>&quot;3.&quot; and Turkish abbreviations no longer end the sentence. Pipecat ships it.<br><span class="muted path">src/languages/tr.rs</span></figcaption>
+<pre><span class="add">+// Turkish writes ordinals as a digit and a period ("3. taksit", "15. yüzyıl"),</span><span class="add">+// so a lowercase word after a period and a space continues the sentence,</span><span class="gap">⋮</span><span class="add">+static TURKISH_CONTINUE_REGEX: LazyLock&lt;Regex&gt; =</span><span class="add">+    LazyLock::new(|| Regex::new(r"^(?:[0-9]|\W*[a-zçğıöşüâîû])").unwrap());</span></pre>
+</figure>
+<figure class="diff" id="d-s2s">
+<figcaption><a class="ext" href="https://github.com/KoljaB/stream2sentence/pull/31"><b>stream2sentence</b></a> <span class="st">merged 5 Dec 2026 · +113 −3</span><br>A Turkish company name stays in one sentence.<br><span class="muted path">stream2sentence/quick_yield_boundary.py</span></figcaption>
+<pre><span class="add">+def _casefold(text):</span><span class="add">+    # "İ" (Turkish, Azerbaijani) casefolds to "i" plus U+0307, which would</span><span class="add">+    # keep upper-case text such as "NİS." from matching the abbreviation "nis.".</span><span class="add">+    return text.casefold().replace("i\u0307", "i")</span><span class="gap">⋮</span><span class="del">-folded = text.casefold()</span><span class="add">+folded = _casefold(text)</span></pre>
+</figure>
+<figure class="diff" id="d-nemo">
+<figcaption><a class="ext" href="https://github.com/NVIDIA/NeMo-text-processing/pull/547"><b>NVIDIA NeMo</b></a> <span class="st">in review · +3,760 −3</span><br>Text normalization for Turkish, which it did not have.<br><span class="muted path">nemo_text_processing/text_normalization/normalize.py</span></figcaption>
+<pre><span class="add">+elif lang == 'tr':</span><span class="add">+    from nemo_text_processing.text_normalization.tr.taggers.tokenize_and_classify import ClassifyFst</span><span class="add">+    from nemo_text_processing.text_normalization.tr.verbalizers.verbalize_final import VerbalizeFinalFst</span></pre>
+</figure>
+<figure class="diff" id="d-espeak">
+<figcaption><a class="ext" href="https://github.com/espeak-ng/espeak-ng/pull/2724"><b>espeak-ng</b></a> <span class="st">in review · +41 −1</span><br>&quot;3. taksit&quot; reads as &quot;üçüncü taksit&quot;.<br><span class="muted path">src/libespeak-ng/tr_languages.c, dictsource/tr_list</span></figcaption>
+<pre><span class="del">-tr-&gt;langopts.numbers = NUM_SINGLE_STRESS | NUM_DECIMAL_COMMA | NUM_OMIT_1_HUNDRED | NUM_OMIT_1_THOUSAND | NUM_DFRACTION_2;</span><span class="add">+tr-&gt;langopts.numbers = NUM_SINGLE_STRESS | NUM_DECIMAL_COMMA | NUM_OMIT_1_HUNDRED | NUM_OMIT_1_THOUSAND | NUM_DFRACTION_2 | NUM_ORDINAL_DOT;</span><span class="gap">⋮</span><span class="add">+_1o	biRindZ'i</span><span class="add">+_2o	icindZ'i</span><span class="add">+_3o	ytSyndZ'y</span></pre>
+</figure>
 </div>
 </section>
 

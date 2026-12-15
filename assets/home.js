@@ -177,6 +177,75 @@
   addEventListener("resize", () => { measure(); chrome(); });
   if (document.fonts) document.fonts.ready.then(() => { measure(); chrome(); });
 
+  // ---- upstream fixes: the list picks which diff is shown ----
+  const osList = document.getElementById("os-list");
+  if (osList) {
+    root.classList.add("os-js");
+    const pick = (b) => {
+      osList.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      document.querySelectorAll("#open-source .diff").forEach((f) => f.classList.toggle("on", f.id === "d-" + b.dataset.d));
+    };
+    const from = (e) => e.target.closest && e.target.closest("button");
+    osList.addEventListener("click", (e) => { if (from(e)) pick(from(e)); });
+    osList.addEventListener("focusin", (e) => { if (from(e)) pick(from(e)); });
+    osList.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && from(e)) pick(from(e)); });
+  }
+
+  // ---- one dot, three readers: before and with the fixes ----
+  const dot = document.getElementById("dot");
+  if (dot) {
+    dot.classList.add("js");
+    dot.dataset.v = "before";
+    const sw = dot.querySelector(".sw");
+    sw.hidden = false;
+    sw.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      dot.dataset.v = b.dataset.v;
+      sw.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    });
+  }
+
+  // ---- Turkish letters in examples and diffs show their code point and UTF-8 bytes ----
+  {
+    const enc = new TextEncoder(), tr = /[çğıöşüÇĞİÖŞÜ]/;
+    const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0");
+    document.querySelectorAll(".ex, .diff pre").forEach((box) => {
+      const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = [];
+      while (walk.nextNode()) if (tr.test(walk.currentNode.textContent)) nodes.push(walk.currentNode);
+      nodes.forEach((node) => {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/([çğıöşüÇĞİÖŞÜ])/).forEach((part) => {
+          if (!tr.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const bytes = Array.from(enc.encode(part)), s = document.createElement("span");
+          s.className = "by";
+          s.textContent = part;
+          s.dataset.b = part + "  U+" + part.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") +
+            "  " + bytes.map(hex).join(" ") + "  " + bytes.length + " bytes in UTF-8";
+          frag.appendChild(s);
+        });
+        node.replaceWith(frag);
+      });
+    });
+    const tip = document.createElement("div");
+    tip.id = "bytes";
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    const showTip = (e) => {
+      const s = e.target.closest && e.target.closest(".by");
+      if (!s) { tip.hidden = true; return; }
+      const r = s.getBoundingClientRect();
+      tip.textContent = s.dataset.b;
+      tip.hidden = false;
+      const half = tip.offsetWidth / 2 + 8;
+      tip.style.left = Math.min(Math.max(r.left + r.width / 2, half), innerWidth - half) + "px";
+      tip.style.top = r.top - 6 + "px";
+    };
+    document.addEventListener("pointerover", showTip);
+    document.addEventListener("click", showTip);
+    addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+  }
+
   // ---- the agent's voice ----
   // The hero button plays four lines from the production audio bank. While they play, the particle
   // field takes its shape from the sound: eight frequency bands, low at the bottom of the sphere.
