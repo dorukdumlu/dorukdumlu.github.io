@@ -26,11 +26,12 @@
 <a class="lbl" href="/feed.xml">RSS</a>
 </header>
 <div class="hero">
-<p class="kicker">3 posts</p>
+<p class="kicker">4 posts</p>
 <h1>Every fix gets a write-up, with the numbers behind it</h1>
 </div>
 <main class="post">
 <ol class="posts">
+<li><time datetime="2026-12-15">2026-12-15</time><a href="/blog/esl-content-length-bytes/">Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</a><p>FreeSWITCH&#x27;s event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, then every event after it up to the next command reply, on every call sharing the connection. It never showed up, because nothing in the engine&#x27;s own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.</p></li>
 <li><time datetime="2026-12-14">2026-12-14</time><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a><p>In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.</p></li>
 <li><time datetime="2026-12-08">2026-12-08</time><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a><p>I labelled Turkish phone-call answers where two Whisper models agreed. In a random check of 30 of those labels, 3 were clips where I could not tell what the caller said. A wav2vec2 model agreed with none of those 3.</p></li>
 <li><time datetime="2026-12-04">2026-12-04</time><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a><p>A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.</p></li>
