@@ -135,7 +135,7 @@ html.stage #open-source { grid-template-columns: var(--col) minmax(0, 560px); ju
 .dot dl { margin: 0 0 12px; }
 html .dot dl.ex dt, html.stage .dot dl.ex dt { font-size: 12px; line-height: 18px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; opacity: .75; margin-top: 8px; }
 .dot dd { margin: 0; font-weight: 500; }
-.dot dd.before b { color: var(--dot-warm); }
+.dot dd.before .br { color: var(--dot-warm); }
 .dot.js[data-v="before"] dd.after, .dot.js[data-v="after"] dd.before { display: none; }
 .dot:not(.js) dd.before { text-decoration: line-through; opacity: .72; }
 /* Turkish letters in examples and diffs show their bytes. */
@@ -294,7 +294,7 @@ right and the number reader turns it into a different debt:</p>
 <p class="sw" hidden><button type="button" data-v="before" aria-pressed="true">Before</button><button type="button" data-v="after" aria-pressed="false">With my fixes</button></p>
 <dl class="ex">
 <dt>Splitter</dt>
-<dd class="before">Kartınızın 3. <b>⏎</b> taksiti yarın ödenecek. <span class="st">two sentences</span></dd>
+<dd class="before">Kartınızın 3. <span class="br">⏎</span> taksiti yarın ödenecek. <span class="st">two sentences</span></dd>
 <dd class="after">Kartınızın 3. taksiti yarın ödenecek. <span class="st">merged</span></dd>
 <dt>Normalizer</dt>
 <dd class="before">3. → üç <span class="st">num2words</span></dd>

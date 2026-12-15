@@ -104,6 +104,25 @@ audio { width: 100%; max-width: 520px; margin: 4px 0 14px; display: block; }
 .turn output { font-variant-numeric: tabular-nums; min-width: 4.5ch; font-weight: 600; }
 .turn .say { flex-basis: 100%; margin: 0; opacity: .85; }
 .turn[hidden] { display: none; }
+/* A call as a transcript: what was said on the left, what the system did on the right. */
+.call { grid-column: 1 / -1; }
+.call .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding: 20px 0;
+  border-top: 1px solid var(--rule); }
+.call .said { position: relative; padding-left: 44px; }
+.call p { margin: 0; }
+.call .said b { font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; }
+.call [lang="tr"] { color: var(--ink); font-weight: 500; }
+.call .en { opacity: .75; font-size: 15px; line-height: 23px; }
+.call .row:not(.ece) .said { padding-left: 44px; }
+.call .pl { position: absolute; left: 0; top: 2px; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid currentColor; background: none; color: inherit; padding: 0; }
+.call .pl::before { content: ""; position: absolute; left: 11px; top: 8px; border-left: 9px solid currentColor;
+  border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.call .pl.on { background: var(--violet); color: var(--paper); border-color: transparent; }
+.call .pl.on::before { left: 9px; top: 9px; width: 4px; height: 10px; border: 0; border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor; }
+.call .row.now [lang="tr"] { color: #ff9ac8; }
+@media (max-width: 760px) { .call .row { grid-template-columns: 1fr; gap: 10px; } .call .did { padding-left: 44px; } }
 </style>
 </head>
 <body>
@@ -138,11 +157,20 @@ call. If they say "call me later", it calls at that time. If they say "never cal
 </section>
 
 <section id="listen">
-<h2>Hear Ece</h2>
+<h2>One call, line by line</h2>
 <div>
 <audio controls preload="none" src="/assets/audio/ece.mp3"></audio>
-<p>Four lines from the production audio bank, in the order a survey uses them: the opening, consent, a brand
-list and a 0 to 10 scale. Every line in the bank was checked by ear before it could play on a call.</p>
+<p>Ece's four lines are files from the production audio bank, each checked by ear before it could play on a call.
+The caller's replies are written for this page. On the right is what the system does at that moment.</p>
+</div>
+<div class="call" id="call">
+<div class="row ece"><div class="said"><button type="button" class="pl" data-a="0" data-b="8.4" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Merhaba, ben Ece, Lusithinks adına arıyorum. Meyve suyu üzerine iki dakikalık kısa bir araştırma için aradım. Şimdi uygun musunuz?</p><p class="en">Hello, this is Ece, calling for Lusithinks. I have a two-minute survey about fruit juice. Is now a good time?</p></div><p class="did">The dialer picked this number inside calling hours, after the do-not-call check. The opening is a recorded file from the bank.</p></div>
+<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Evet, uygunum.</p><p class="en">Yes, go ahead.</p></div><p class="did">The speech gate decides a person is speaking before any text exists. The recognizer's final transcript passes the admission rule and becomes a turn. The engine sorts it as an answer, not a refusal or a call-back request.</p></div>
+<div class="row ece"><div class="said"><button type="button" class="pl" data-a="9.1" data-b="15.66" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Teşekkürler. Görüşmemiz kaydediliyor ve yapay zekâ destekli bir sistemle yapılıyor. İlk sorum şu.</p><p class="en">Much appreciated. This call is recorded and run by an AI-assisted system. My first question.</p></div><p class="did">Consent comes before the first question. The caller hears that the call is recorded and that an AI system runs it.</p></div>
+<div class="row ece"><div class="said"><button type="button" class="pl" data-a="16.36" data-b="24.24" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Bunlardan hangilerini duydunuz? Aroma, Meysu, Pınar, Sırma, Cappy, Tamek, Dimes</p><p class="en">Which of these have you heard of? Aroma, Meysu, Pınar, Sırma, Cappy, Tamek, Dimes</p></div><p class="did">A list question. If the caller starts talking during the list, the agent stops and listens.</p></div>
+<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Pınar, Cappy, bir de Dimes.</p><p class="en">Pınar, Cappy, and Dimes.</p></div><p class="did">The answer is coded against the list. In a blind check of production answers, 192 of 200 were coded correctly.</p></div>
+<div class="row ece"><div class="said"><button type="button" class="pl" data-a="24.94" data-b="32.5" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Son içtiğiniz meyve suyundan ne kadar memnun kaldınız? Sıfır hiç memnun kalmadım, on çok memnun kaldım.</p><p class="en">How satisfied were you with the last fruit juice you drank? Zero is not at all, ten is very satisfied.</p></div><p class="did">A 0 to 10 scale. A spoken number and a key press go through the same admission rule.</p></div>
+<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Sekiz.</p><p class="en">Eight.</p></div><p class="did">Coded as 8. When the call ends, the outcome is written once and sent to the dialer, Firestore, BigQuery and a webhook.</p></div>
 </div>
 </section>
 
@@ -189,10 +217,10 @@ list and a 0 to 10 scale. Every line in the bank was checked by ear before it co
 </figure>
 <div class="turn" id="turn" hidden>
 <span>Play one turn:</span>
-<button type="button" data-wait="400" aria-pressed="false">banked line, 0.4 s</button>
-<button type="button" data-wait="1100" aria-pressed="false">live LLM turn, 1.1 s</button>
+<button type="button" data-wait="1140" aria-pressed="false">closed question, 1.14 s</button>
+<button type="button" data-wait="3500" aria-pressed="false">list question, 3.5 s</button>
 <output aria-live="off">0.00 s</output>
-<p class="say" aria-live="polite">The pause you hear is the measured p95 turn latency. The steps inside it are lit in order, not to scale.</p>
+<p class="say" aria-live="polite">The pause you hear is the measured time from the end of an answer to the agent's next word. It is the median on closed questions and about 3.5 s on list questions. The steps inside it are lit in order, not to scale.</p>
 </div>
 <span></span>
 <ol class="path">
@@ -319,7 +347,7 @@ listening scored with Cohen's kappa.</p>
     fig.scrollTo({ left: ((r.x + r.width / 2) / 1140) * fig.scrollWidth - fig.clientWidth / 2, behavior: "smooth" });
   };
   const all = ["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr", "a-adm", "adm", "a-eng", "eng", "a-voice", "voice", "a-back"];
-  const FROM = 9.1, TO = 15.5; // the consent line inside ece.mp3
+  const FROM = 9.1, TO = 15.6; // the consent line inside ece.mp3
   let timers = [], raf = 0, running = null;
   function stop() {
     timers.forEach(clearTimeout); timers = [];
@@ -358,12 +386,35 @@ listening scored with Cohen's kappa.</p>
       out.textContent = (wait / 1000).toFixed(2) + " s";
       light(["a-adm", "adm", "a-eng", "eng"], false);
       light(["a-back", "fs", "a-caller", "caller"], true);
-      say.textContent = "The agent answers " + (wait / 1000).toFixed(1) + " s after the caller stopped.";
+      say.textContent = "The agent answers " + (wait / 1000).toFixed(2) + " s after the caller stopped.";
       audio.currentTime = FROM;
       audio.play().catch(() => {});
     });
   }
   audio.addEventListener("timeupdate", () => { if (running && audio.currentTime >= TO) stop(); });
+
+  // The transcript: each of Ece's lines plays its own part of the clip.
+  const rows = Array.from(document.querySelectorAll("#call .pl"));
+  let line = null;
+  const mark = () => rows.forEach((b) => {
+    const t = audio.currentTime, on = !audio.paused && t >= Number(b.dataset.a) - 0.05 && t < Number(b.dataset.b);
+    b.classList.toggle("on", on && !running);
+    b.closest(".row").classList.toggle("now", on && !running);
+  });
+  rows.forEach((b) => b.addEventListener("click", () => {
+    if (running) stop();
+    if (b.classList.contains("on")) { audio.pause(); return; }
+    line = b;
+    const go = () => { audio.currentTime = Number(b.dataset.a); audio.play().catch(() => {}); };
+    if (audio.readyState >= 1) go();
+    else { audio.addEventListener("loadedmetadata", go, { once: true }); audio.load(); }
+  }));
+  audio.addEventListener("timeupdate", () => {
+    if (line && !running && audio.currentTime >= Number(line.dataset.b)) { audio.pause(); line = null; }
+    mark();
+  });
+  for (const ev of ["play", "pause", "seeking"]) audio.addEventListener(ev, () => { if (ev === "seeking" && !audio.paused) {} mark(); });
+  audio.addEventListener("pause", () => { if (audio.paused && line && audio.currentTime < Number(line.dataset.b) - 0.1) line = null; });
   box.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
