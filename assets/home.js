@@ -257,7 +257,7 @@
     audio.preload = "none";
     audio.src = "/assets/audio/ece.mp3";
     const txt = playBtn.querySelector(".t"), idle = txt.textContent;
-    const parts = [[0, "Opening"], [9.0, "Consent"], [16.9, "Brand list"], [25.4, "0 to 10 scale"]];
+    const parts = [[0, "Opening"], [9.1, "Consent"], [16.36, "Brand list"], [24.94, "0 to 10 scale"]];
     const edges = [1, 2, 4, 6, 9, 14, 22, 34, 50]; // analyser bins, about 94 Hz each: 100 Hz to 4.7 kHz
     let an = null, data = null, ctx = null;
     function wire() {
