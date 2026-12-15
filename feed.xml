@@ -6,7 +6,14 @@
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>Ğ is two bytes: how one caller's name could drop another call's hangup</title>
+<link>https://dorukdumlu.com/blog/esl-content-length-bytes/</link>
+<guid>https://dorukdumlu.com/blog/esl-content-length-bytes/</guid>
+<pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+<description>FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, then every event after it up to the next command reply, on every call sharing the connection. It never showed up, because nothing in the engine's own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.</description>
+</item>
 <item>
 <title>"Onu" is not 10: Turkish number words that are not numbers</title>
 <link>https://dorukdumlu.com/blog/turkish-number-words/</link>
