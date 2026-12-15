@@ -353,7 +353,6 @@
     return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   }
   let colLight, colDark, colWarm;
-  const darkScheme = matchMedia("(prefers-color-scheme: dark)");
   function readColors() {
     colWarm = hex(getComputedStyle(document.documentElement).getPropertyValue("--dot-warm"));
     const cs = getComputedStyle(document.documentElement);
@@ -361,7 +360,6 @@
     colDark = hex(cs.getPropertyValue("--dot-dark"));
   }
   readColors();
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); dirty = true; });
 
   let dpr = 1, aspect = 1, dirty = true;
   function resize() {
@@ -411,9 +409,8 @@
     gl.uniform3f(U.uColor, c[0], c[1], c[2]);
     // On the dark panel the cloud runs from violet at the bottom to a warm pink at the top.
     gl.uniform3f(U.uColor2, mix(c[0], colWarm[0], dk), mix(c[1], colWarm[1], dk), mix(c[2], colWarm[2], dk));
-    // Dots need full strength on a dark ground; on paper the flat shapes sit under the headline, so they stay light.
-    const al = (s) => (s.dataset.shape === "sphere" ? 0.8 : 0.55);
-    gl.uniform1f(U.uAlpha, mix(mix(al(sections[i]), al(sections[j]), t), 1, Math.max(dk, darkScheme.matches ? 1 : 0)));
+    // The site is dark only, so the dots always run at full strength.
+    gl.uniform1f(U.uAlpha, 1);
     gl.drawArrays(gl.POINTS, 0, N);
     dirty = false;
   }

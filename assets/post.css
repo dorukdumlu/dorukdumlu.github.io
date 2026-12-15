@@ -7,7 +7,7 @@
   --pad: max(80px, calc((100vw - 1280px) / 2));
   --read: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
+@media screen {
   :root { --paper: #171614; --ink: #e6e2dc; --violet: #b3a5ff; --muted: #a29d94; --grid: rgba(236, 233, 227, 0.05);
     --rule: rgba(179, 165, 255, 0.22); --code: rgba(179, 165, 255, 0.09); }
 }
