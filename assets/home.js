@@ -247,7 +247,7 @@
   }
 
   // ---- the agent's voice ----
-  // The hero button plays four lines from the production audio bank. While they play, the particle
+  // The hero button plays six lines of the Turkish TV survey. While they play, the particle
   // field takes its shape from the sound: eight frequency bands, low at the bottom of the sphere.
   const voice = new Float32Array(8);
   let sampleVoice = () => {};
@@ -255,9 +255,9 @@
   if (playBtn) {
     const audio = new Audio();
     audio.preload = "none";
-    audio.src = "/assets/audio/ece.mp3";
+    audio.src = "/assets/audio/ece-tv.mp3";
     const txt = playBtn.querySelector(".t"), idle = txt.textContent;
-    const parts = [[0, "Opening"], [9.1, "Consent"], [16.36, "Brand list"], [24.94, "0 to 10 scale"]];
+    const parts = [[0, "Opening"], [9.55, "Consent"], [17.94, "Screening"], [27.21, "List question"], [46.0, "1 to 10 scale"], [60.0, "Closing"]];
     const edges = [1, 2, 4, 6, 9, 14, 22, 34, 50]; // analyser bins, about 94 Hz each: 100 Hz to 4.7 kHz
     let an = null, data = null, ctx = null;
     function wire() {
