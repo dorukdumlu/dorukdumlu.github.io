@@ -177,6 +177,61 @@
   addEventListener("resize", () => { measure(); chrome(); });
   if (document.fonts) document.fonts.ready.then(() => { measure(); chrome(); });
 
+  // ---- the agent's voice ----
+  // The hero button plays four lines from the production audio bank. While they play, the particle
+  // field takes its shape from the sound: eight frequency bands, low at the bottom of the sphere.
+  const voice = new Float32Array(8);
+  let sampleVoice = () => {};
+  const playBtn = document.getElementById("ece-play");
+  if (playBtn) {
+    const audio = new Audio();
+    audio.preload = "none";
+    audio.src = "/assets/audio/ece.mp3";
+    const txt = playBtn.querySelector(".t"), idle = txt.textContent;
+    const parts = [[0, "Opening"], [9.0, "Consent"], [16.9, "Brand list"], [25.4, "0 to 10 scale"]];
+    const edges = [1, 2, 4, 6, 9, 14, 22, 34, 50]; // analyser bins, about 94 Hz each: 100 Hz to 4.7 kHz
+    let an = null, data = null, ctx = null;
+    function wire() {
+      if (ctx) return;
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        an = ctx.createAnalyser();
+        an.fftSize = 512;
+        an.smoothingTimeConstant = 0.55;
+        ctx.createMediaElementSource(audio).connect(an);
+        an.connect(ctx.destination);
+        data = new Uint8Array(an.frequencyBinCount);
+      } catch (err) { an = null; }
+    }
+    function show() {
+      const on = !audio.paused && !audio.ended;
+      playBtn.classList.toggle("playing", on);
+      playBtn.setAttribute("aria-pressed", String(on));
+      if (!on) { txt.textContent = idle; return; }
+      let name = parts[0][1];
+      for (const [t, n] of parts) if (audio.currentTime >= t) name = n;
+      txt.textContent = name;
+    }
+    playBtn.addEventListener("click", () => {
+      wire();
+      if (ctx && ctx.state === "suspended") ctx.resume();
+      if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+    });
+    for (const ev of ["play", "pause", "ended", "timeupdate"]) audio.addEventListener(ev, show);
+    sampleVoice = () => {
+      const on = an && !audio.paused;
+      if (on) an.getByteFrequencyData(data);
+      for (let b = 0; b < 8; b++) {
+        let v = 0;
+        if (on) {
+          for (let k = edges[b]; k < edges[b + 1]; k++) v += data[k];
+          v = Math.pow(v / ((edges[b + 1] - edges[b]) * 255), 1.4);
+        }
+        voice[b] += (v - voice[b]) * (v > voice[b] ? 0.5 : 0.12);
+      }
+    };
+  }
+
   // ---- particle field ----
   const canvas = document.getElementById("field");
   const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
@@ -280,12 +335,15 @@
   // ---- GL setup ----
   const vs = `
     attribute vec3 aPos; attribute float aSeed;
-    uniform float uTime, uRot, uScale, uAspect, uSize; uniform vec2 uOffset;
+    uniform float uTime, uRot, uScale, uAspect, uSize, uGain; uniform vec2 uOffset; uniform float uVoice[8];
     varying float vA; varying float vY;
     void main() {
       vec3 p = aPos;
       vY = clamp(p.y * 0.5 + 0.5, 0.0, 1.0);
       float s = aSeed * 6.2831;
+      float band = vY * 7.0, v = 0.0;
+      for (int n = 0; n < 8; n++) v += uVoice[n] * max(0.0, 1.0 - abs(band - float(n)));
+      p *= 1.0 + v * uGain * (0.75 + 0.5 * aSeed);
       p += 0.012 * vec3(sin(uTime * 1.1 + s), cos(uTime * 0.9 + s * 1.3), sin(uTime * 0.7 + s * 0.7));
       float c = cos(uRot), n = sin(uRot);
       p = vec3(c * p.x + n * p.z, p.y, -n * p.x + c * p.z);
@@ -324,7 +382,7 @@
   }
   gl.useProgram(prog);
   const U = {};
-  for (const n of ["uTime", "uRot", "uScale", "uAspect", "uSize", "uOffset", "uColor", "uColor2", "uAlpha"]) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["uTime", "uRot", "uScale", "uAspect", "uSize", "uGain", "uVoice", "uOffset", "uColor", "uColor2", "uAlpha"]) U[n] = gl.getUniformLocation(prog, n);
 
   const pos = new Float32Array(N * 3);
   const posBuf = gl.createBuffer();
@@ -403,6 +461,11 @@
     gl.uniform1f(U.uRot, mix(rotOf(sections[i]), rotOf(sections[j]), t));
     gl.uniform1f(U.uScale, scale);
     gl.uniform1f(U.uAspect, aspect);
+    sampleVoice();
+    gl.uniform1fv(U.uVoice, voice);
+    // The sphere opens up with the voice; glyph shapes only breathe, so they stay readable.
+    const gain = (s) => (s.dataset.shape === "sphere" ? 0.3 : 0.06);
+    gl.uniform1f(U.uGain, reduce ? 0 : mix(gain(sections[i]), gain(sections[j]), t));
     gl.uniform1f(U.uSize, Math.max(1.5, dpr));
     gl.uniform2f(U.uOffset, mix(pa[0], pb[0], t), mix(pa[1], pb[1], t));
     const c = [0, 1, 2].map((n) => mix(colLight[n], colDark[n], dk));

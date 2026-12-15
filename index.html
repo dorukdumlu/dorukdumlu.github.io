@@ -96,7 +96,14 @@ ul.plain b { font-weight: 600; }
 #writing ul.plain .muted { white-space: nowrap; }
 .nb { white-space: nowrap; }
 a.ext::after { content: " \2197"; }
-.cta { display: flex; gap: 12px; margin-top: 20px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+button.pill { font: inherit; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+  background: var(--night-ink); color: var(--night); border-color: transparent; }
+button.pill:hover { background: var(--dot-warm); }
+.pill .ico { width: 0; height: 0; border-left: 10px solid currentColor; border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent; }
+.pill.playing .ico { width: 10px; height: 12px; border: 0; border-left: 3.5px solid currentColor;
+  border-right: 3.5px solid currentColor; }
 .pill { text-decoration: none; font-weight: 600; border: 1.5px solid currentColor; border-radius: 999px; padding: 8px 20px;
   position: relative; z-index: 3; }
 .pill:hover { background: var(--night-ink, #f9f9f9); color: var(--night, #2e2b27); border-color: transparent; }
@@ -213,7 +220,7 @@ html.stage:not(.moved) #top.panel { transform: none; opacity: 1; transition: non
 <div class="a"><h1 class="split">I build voice agents<br>that speak Turkish</h1></div>
 <div class="b fade"><p>I'm Doruk Dumlu, an engineer in Istanbul. I work on the whole call, from the phone line
 to how &quot;3.&quot; is read. My fixes are merged in Pipecat, LiveKit Agents, Coqui TTS and Wikimedia sentencex.</p>
-<p class="cta"><a class="pill" href="/cv/">CV</a><a class="pill" href="mailto:dorukdumlu@gmail.com">Email me</a></p></div>
+<p class="cta"><button class="pill play" id="ece-play" type="button" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="t">Hear the agent</span></button><a class="pill" href="/cv/">CV</a><a class="pill" href="mailto:dorukdumlu@gmail.com">Email me</a></p></div>
 </section>
 
 <section class="panel cols" id="built" data-shape="alo" data-label="Built">
