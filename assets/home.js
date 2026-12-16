@@ -249,6 +249,9 @@
   // ---- the agent's voice ----
   // The hero button plays six lines of the Turkish TV survey. While they play, the particle
   // field takes its shape from the sound: eight frequency bands, low at the bottom of the sphere.
+  // The bands come from a table built ahead of time (scripts/build_voice_bands.py), read at
+  // audio.currentTime. A live Web Audio analyser gave nothing on some phones, and routing the clip
+  // through Web Audio put it under the iPhone's silent switch.
   const voice = new Float32Array(8);
   let sampleVoice = () => {};
   const playBtn = document.getElementById("ece-play");
@@ -258,19 +261,13 @@
     audio.src = "/assets/audio/ece-tv.mp3";
     const txt = playBtn.querySelector(".t"), idle = txt.textContent;
     const parts = [[0, "Opening"], [9.55, "Consent"], [17.94, "Screening"], [27.21, "List question"], [46.0, "1 to 10 scale"], [60.0, "Closing"]];
-    const edges = [1, 2, 4, 6, 9, 14, 22, 34, 50]; // analyser bins, about 94 Hz each: 100 Hz to 4.7 kHz
-    let an = null, data = null, ctx = null;
+    const FPS = 30; // frames per second in the table, eight bytes a frame
+    let table = null;
     function wire() {
-      if (ctx) return;
-      try {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-        an = ctx.createAnalyser();
-        an.fftSize = 512;
-        an.smoothingTimeConstant = 0.55;
-        ctx.createMediaElementSource(audio).connect(an);
-        an.connect(ctx.destination);
-        data = new Uint8Array(an.frequencyBinCount);
-      } catch (err) { an = null; }
+      if (table) return;
+      table = new Uint8Array(0);
+      fetch("/assets/audio/ece-tv.bands").then((r) => r.ok ? r.arrayBuffer() : null)
+        .then((b) => { if (b) table = new Uint8Array(b); }, () => {});
     }
     function show() {
       const on = !audio.paused && !audio.ended;
@@ -283,19 +280,15 @@
     }
     playBtn.addEventListener("click", () => {
       wire();
-      if (ctx && ctx.state === "suspended") ctx.resume();
       if (audio.paused) audio.play().catch(() => {}); else audio.pause();
     });
     for (const ev of ["play", "pause", "ended", "timeupdate"]) audio.addEventListener(ev, show);
     sampleVoice = () => {
-      const on = an && !audio.paused;
-      if (on) an.getByteFrequencyData(data);
+      const frames = table ? table.length / 8 : 0;
+      const on = frames > 1 && !audio.paused;
+      const f = on ? Math.min(audio.currentTime * FPS, frames - 1.001) : 0, f0 = Math.floor(f), w = f - f0;
       for (let b = 0; b < 8; b++) {
-        let v = 0;
-        if (on) {
-          for (let k = edges[b]; k < edges[b + 1]; k++) v += data[k];
-          v = Math.pow(v / ((edges[b + 1] - edges[b]) * 255), 1.4);
-        }
+        const v = on ? (table[f0 * 8 + b] * (1 - w) + table[(f0 + 1) * 8 + b] * w) / 255 : 0;
         voice[b] += (v - voice[b]) * (v > voice[b] ? 0.5 : 0.12);
       }
     };
@@ -533,7 +526,8 @@
     sampleVoice();
     gl.uniform1fv(U.uVoice, voice);
     // The sphere opens up with the voice; glyph shapes only breathe, so they stay readable.
-    const gain = (s) => (s.dataset.shape === "sphere" ? 0.3 : 0.06);
+    // On a phone the sphere is half the size, so it opens further to show the same movement.
+    const gain = (s) => (s.dataset.shape === "sphere" ? (stage ? 0.3 : 0.45) : 0.06);
     gl.uniform1f(U.uGain, reduce ? 0 : mix(gain(sections[i]), gain(sections[j]), t));
     gl.uniform1f(U.uSize, Math.max(1.5, dpr));
     gl.uniform2f(U.uOffset, mix(pa[0], pb[0], t), mix(pa[1], pb[1], t));
