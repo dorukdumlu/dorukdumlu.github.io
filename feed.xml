@@ -6,7 +6,14 @@
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>Google chirp_2 writes something for every cough. Which word depends on the silence after it</title>
+<link>https://dorukdumlu.com/blog/asr-nonspeech-streaming/</link>
+<guid>https://dorukdumlu.com/blog/asr-nonspeech-streaming/</guid>
+<pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+<description>Google chirp_2 wrote "evet" for 168 of 412 coughs and footsteps. Add 3 s of silence and most become digit strings. Its streaming endpoint passes almost none.</description>
+</item>
 <item>
 <title>Ğ is two bytes: how one caller's name could drop another call's hangup</title>
 <link>https://dorukdumlu.com/blog/esl-content-length-bytes/</link>

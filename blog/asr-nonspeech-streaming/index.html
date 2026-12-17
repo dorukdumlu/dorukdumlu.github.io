@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google chirp_2 writes something for every cough. Which word depends on the silence after it · Doruk Dumlu</title>
+<meta name="description" content="Google chirp_2 wrote &quot;evet&quot; for 168 of 412 coughs and footsteps. Add 3 s of silence and most become digit strings. Its streaming endpoint passes almost none.">
+<meta name="author" content="Doruk Dumlu">
+<link rel="canonical" href="https://dorukdumlu.com/blog/asr-nonspeech-streaming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="Google chirp_2 writes something for every cough. Which word depends on the silence after it">
+<meta property="og:description" content="Google chirp_2 wrote &quot;evet&quot; for 168 of 412 coughs and footsteps. Add 3 s of silence and most become digit strings. Its streaming endpoint passes almost none.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/asr-nonspeech-streaming/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="article:published_time" content="2026-12-17">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/syne.css">
+<link rel="stylesheet" href="/assets/post.css?v=2">
+</head>
+<body>
+<header class="top">
+<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/blog/">All posts</a>
+</header>
+<div class="hero">
+<p class="kicker"><time datetime="2026-12-17">2026-12-17</time></p>
+<h1>Google chirp_2 writes something for every cough. Which word depends on the silence after it</h1>
+<p class="sub">Sent whole, Google&#x27;s chirp_2 wrote a yes-word for 168 of 412 coughs, footsteps and other sounds on a phone line. With 3 seconds of silence after each sound, most of those yeses became digit strings. Google&#x27;s own streaming endpoint let almost none of it through, but it took about 3 seconds, even at its shortest setting, to finalize a real short &quot;evet&quot;.</p>
+</div>
+<main class="post">
+<p>A voice agent asks "Ödeme talimatını onaylıyor musunuz?" (<em>Do you confirm the payment order?</em>) and the
+caller coughs. If the recognizer writes "evet" (<em>yes</em>) for the cough, the agent has a consent nobody gave. I
+build Turkish phone agents, so last month I measured it: 412 coughs, sneezes, footsteps and silences on an
+8 kHz line, sent to the recognizers in the table below. Google's <code>chirp_2</code> wrote a yes-word for 168 of them.</p>
+<p>That number did not survive a second look. With 3 seconds of silence after each sound, it drops to 34. Streamed
+the way an agent hears the call, with Google's own endpoint deciding when the turn ends, it drops to 4. What
+is left is a trade. The endpoint that keeps the coughs out makes a real "evet" wait about 3 seconds for its
+transcript.</p>
+<h2>The test set</h2>
+<p>The clips are 412 sounds that are not speech, on a telephone band: 8 kHz, 300 to 3400 Hz, μ-law.</p>
+<ul>
+<li>180 come from VocalSound: cough, throat clearing, sniff, sneeze, laughter and sigh, 30 of each, every
+  clip a different person.</li>
+<li>220 come from ESC-50: breathing, snoring, keyboard, door knock, footsteps, dog, rain and 15 other
+  classes, 10 of each.</li>
+<li>12 are silence: 6 of digital zero and 6 of a quiet noise floor.</li>
+</ul>
+<p>Every clip is scaled to the same peak level. 32 control clips must come through: "evet", "hayır",
+"tamam", "olur", "evet, onaylıyorum" and "bir saniye" in four Google voices, some right after a cough.</p>
+<p>A transcript counts as a yes when, with event tags such as <code>[öksürük]</code> removed, it holds "evet", "hı hı",
+"tamam", "olur", "peki", "aynen" or a similar answer word.</p>
+<h2>Sent whole, one model says yes to 4 clips in 10</h2>
+<p>The first run sent each clip whole to a batch endpoint, the way most ASR benchmarks do.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ASR</th>
+<th>writes nothing</th>
+<th>a yes-word</th>
+<th>controls right</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ElevenLabs Scribe v2, tags on</td>
+<td>403 of 412</td>
+<td>0 of 412</td>
+<td>32/32</td>
+</tr>
+<tr>
+<td>Google Speech-to-Text v2 <code>long</code></td>
+<td>404 of 412</td>
+<td>0 of 412</td>
+<td>32/32</td>
+</tr>
+<tr>
+<td>Google <code>chirp_3</code></td>
+<td>328 of 412</td>
+<td>7 of 412</td>
+<td>32/32</td>
+</tr>
+<tr>
+<td>balbal-v2</td>
+<td>197 of 412</td>
+<td>37 of 412</td>
+<td>32/32</td>
+</tr>
+<tr>
+<td>Whisper large-v3-turbo</td>
+<td>0 of 412</td>
+<td>8 of 412</td>
+<td>32/32</td>
+</tr>
+<tr>
+<td>Google <code>chirp_2</code></td>
+<td>0 of 412</td>
+<td>168 of 412</td>
+<td>31/32</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>chirp_2</code> wrote "evet" for 155 of the 412 clips: for 10 of 10 footsteps and 9 of 10 keyboard clips. For
+29 clips it counted, "1 2 3 4 5 6 7 8 9 10". Whisper turbo wrote "Altyazı M.K.", a subtitle credit, for
+294 of 412.</p>
+<p>168 of 412 is 41%, with a 95% interval of 36 to 46%. That was the headline of the benchmark.</p>
+<h2>Streamed, the yeses mostly go</h2>
+<p>A phone agent does not send a finished clip. It streams 8 kHz audio as the caller speaks. So I sent every
+clip to Google's streaming endpoint:</p>
+<ul>
+<li>LINEAR16 at 8 kHz, in 100 ms chunks, at real time;</li>
+<li>3 seconds of silence after the clip, then the stream is closed;</li>
+<li>interim results and voice-activity events on.</li>
+</ul>
+<p>For each result I kept the time it arrived. A final result that arrives before the stream is closed is what
+an agent gets when it waits for the recognizer's own endpoint. A final that arrives only when the stream is
+closed is what an agent gets when it closes the stream itself.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>batch</th>
+<th>stream, before close</th>
+<th>stream, including close</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chirp_2</code> yes-words</td>
+<td>168 of 412</td>
+<td>4 of 412</td>
+<td>7 of 412</td>
+</tr>
+<tr>
+<td><code>chirp_2</code> any text</td>
+<td>412 of 412</td>
+<td>33 of 412</td>
+<td>412 of 412</td>
+</tr>
+<tr>
+<td><code>chirp_3</code> yes-words</td>
+<td>7 of 412</td>
+<td>0 of 412</td>
+<td>5 of 412</td>
+</tr>
+<tr>
+<td><code>chirp_3</code> any text</td>
+<td>84 of 412</td>
+<td>33 of 412</td>
+<td>101 of 412</td>
+</tr>
+<tr>
+<td>controls right</td>
+<td>31/32 and 32/32</td>
+<td>32/32 and 32/32</td>
+<td>32/32 and 32/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>At close, <code>chirp_2</code> still wrote something for every clip. It wrote digits instead of "evet": 310 of the 412
+ended in a digit string, 85 of them "1 2 3 4 5 6 7 8 9 10". So the stream had not made the model quieter.
+It had changed which words it made up.</p>
+<h2>The yeses move with 3 seconds of silence</h2>
+<p>The streamed audio differed from the batch audio in more than the endpoint. It was sent as raw samples
+instead of a WAV file, in chunks, and with 3 seconds of silence after the clip. I took 44 clips where batch
+<code>chirp_2</code> had written a yes-word, plus 6 controls, and changed one thing at a time.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>same 44 clips, <code>chirp_2</code></th>
+<th>yes-words</th>
+<th>any text</th>
+<th>controls right</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>batch, WAV, as in November (sent again)</td>
+<td>44 of 44</td>
+<td>44 of 44</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>batch, raw LINEAR16 instead of WAV</td>
+<td>33 of 44</td>
+<td>44 of 44</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>batch, WAV and 3 s of silence</td>
+<td>5 of 44</td>
+<td>44 of 44</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>batch, raw LINEAR16 and 3 s of silence</td>
+<td>4 of 44</td>
+<td>44 of 44</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>streamed, closed right after the clip</td>
+<td>7 of 44</td>
+<td>44 of 44</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>streamed, closed after 1 s of silence</td>
+<td>5 of 44</td>
+<td>44 of 44</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>streamed, closed after 3 s of silence</td>
+<td>1 of 44</td>
+<td>44 of 44</td>
+<td>6/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>The repeat of the November run gave the same text for 50 of 50 clips, so the model had not changed.</p>
+<p>Streaming alone takes the yes-words from 44 to 7. Three seconds of silence in batch
+take them from 44 to 5, with no streaming at all. In every row, <code>chirp_2</code> wrote something for all 44 clips.</p>
+<p>On all 412 clips, 3 seconds of silence take batch <code>chirp_2</code> from 168 yes-words to 34. 34 of 412 is 8%,
+with a 95% interval of 6 to 11%. 311 of the 412 became digit strings instead, and every clip still got text.</p>
+<p>The other models barely move with the same silence:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>batch, 3 s of silence added</th>
+<th>yes-words before</th>
+<th>yes-words after</th>
+<th>any text after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chirp_2</code>, all 412 clips</td>
+<td>168</td>
+<td>34</td>
+<td>412 of 412</td>
+</tr>
+<tr>
+<td><code>chirp_3</code>, 124 clips</td>
+<td>7</td>
+<td>7</td>
+<td>83 of 124</td>
+</tr>
+<tr>
+<td>Whisper large-v3-turbo, all 412 clips</td>
+<td>8</td>
+<td>4</td>
+<td>412 of 412</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>chirp_3</code> I sent the 84 clips that had text in batch and 40 that had none. It wrote the same 7 yes-words,
+for the same 7 clips, with or without the silence.</p>
+<p>So 168 of 412 is not a stable property of <code>chirp_2</code>. It is what this model wrote for clips cut tight around the
+sound and sent whole. The stable property is that it writes something for every one.</p>
+<h2>What held: Google's endpoint</h2>
+<p>The streaming endpoint reports when it hears speech start and stop. It did so for all 32 controls and for
+40 of the 412 non-speech clips. Those 40 were all human sounds: 14 sighs, 13 laughs, 9 sneezes and a few
+others. No footstep, keyboard or door knock started a turn. Both models flagged the same 40.</p>
+<p>Before close, <code>chirp_2</code> returned 4 yes-words for the 412 clips: "he" for a sigh, "hıhı" for a throat
+clearing and a sneeze, and "aha" for a throat clearing. 4 of 412 is 1.0%, with a 95% interval of 0.4 to
+2.5%. <code>chirp_3</code> returned none; the interval on 0 of 412 runs to 0.9%. No clip produced a non-empty interim
+result with either model.</p>
+<h2>What the endpoint costs on a real "evet"</h2>
+<p>The controls are synthetic voices, so I recorded 26 short answers myself. 21 are yes-answers: "evet", "hı
+hı", "hıhım", "tamam", "olur", "he", "peki", "evet, onaylıyorum", some quick, quiet or next to a cough. 5 are
+not a yes. One speaker, a laptop microphone, the same 8 kHz μ-law band as the clips.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>21 real yes-answers</th>
+<th><code>chirp_2</code></th>
+<th><code>chirp_3</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>batch, heard as a yes</td>
+<td>17</td>
+<td>19</td>
+</tr>
+<tr>
+<td>stream, finalized before close, 3 s of silence after</td>
+<td>9</td>
+<td>10</td>
+</tr>
+<tr>
+<td>stream, finalized before close, 8 s of quiet line after</td>
+<td>18</td>
+<td>17</td>
+</tr>
+<tr>
+<td>first final after the end of speech, median</td>
+<td>3.54 s</td>
+<td>3.39 s</td>
+</tr>
+<tr>
+<td>first final after the end of speech, slowest</td>
+<td>4.70 s</td>
+<td>4.17 s</td>
+</tr>
+<tr>
+<td>finalized within 2 s of the end of speech</td>
+<td>3</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>No answer that was not a yes was read as one, in any run. No interim result held a yes-word, so an agent
+cannot act on an interim "evet" either. I took the end of speech as the last 20 ms frame within 30 dB of the
+loudest one.</p>
+<p>Google has two settings meant for this. I ran the 26 answers again with each:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>median wait after a short real yes</th>
+<th><code>chirp_2</code></th>
+<th><code>chirp_3</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default</td>
+<td>3.54 s</td>
+<td>3.39 s</td>
+</tr>
+<tr>
+<td><code>endpointing_sensitivity</code> SHORT</td>
+<td>3.10 s</td>
+<td>3.05 s</td>
+</tr>
+<tr>
+<td><code>endpointing_sensitivity</code> SUPERSHORT</td>
+<td>3.01 s</td>
+<td>2.84 s</td>
+</tr>
+<tr>
+<td><code>speech_end_timeout</code> 0.8 s</td>
+<td>3.55 s</td>
+<td>3.42 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>SUPERSHORT did not let more noise through. On the 44 quiet-line clips it returned the same text before close
+as the default, and 6 of 6 controls came through. The same 18 and 17 of the 21 yes-answers were heard.</p>
+<p>So the path that kept the coughs out costs about 3 seconds of silence after a short "evet", at its shortest
+setting. Few phone agents wait that long. The ones that answer sooner end the turn with their own voice detector and make the
+recognizer finalize, which is the moment the next section is about.</p>
+<h2>Closing the stream</h2>
+<p>An agent sees the close-time text only when something closes or finalizes the stream mid-call. A real line
+is never digitally silent, so I ran 50 clips again, 44 sounds and 6 controls, with 8 seconds of a quiet
+line after them. The line is white noise at about -60 dBFS, band-limited and μ-law coded like the clips.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>44 sounds, 6 controls</th>
+<th>digital silence, 3 s</th>
+<th>quiet line, 8 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>yes-words before close, both models</td>
+<td>0 of 44</td>
+<td>0 of 44</td>
+</tr>
+<tr>
+<td>controls right before close</td>
+<td>6/6 and 6/6</td>
+<td>6/6 and 6/6</td>
+</tr>
+<tr>
+<td><code>chirp_2</code> text at close</td>
+<td>44 of 44, 32 digit strings</td>
+<td>44 of 44, 6 digit strings</td>
+</tr>
+<tr>
+<td><code>chirp_3</code> text at close</td>
+<td>9 of 44</td>
+<td>10 of 44</td>
+</tr>
+</tbody>
+</table></div>
+<p>The noise did not start a turn. At close <code>chirp_2</code> again wrote something for every clip. This time it was
+mostly sentences nobody said: "bir dakika" (<em>one minute</em>), "bir de buraya bir tane daha koyalım" (<em>we'll add one
+more here</em>).</p>
+<p>I read the Google STT code in two open-source agent frameworks, in December 2026, without running either:</p>
+<ul>
+<li>Pipecat's <code>GoogleSTTService</code> keeps one stream open for the call and closes it at Google's 4-minute limit.
+  Audio still pending at that moment is finalized the way it is here.</li>
+<li>LiveKit's Google plugin reconnects after a final result once the 4 minutes are up, and cancels the old
+  stream instead of closing it.</li>
+</ul>
+<p>Neither closes the stream at the end of each turn. Code that does, on its own silence timer, gets the
+close-time text. In a bank flow, a digit string can fill an account number or a one-time code.</p>
+<h2>What I got wrong first</h2>
+<p>The benchmark README gave 168 of 412, 41%, as a rate, as if it described the model. It describes one way of sending
+clips to the model.</p>
+<p>The first draft of this post was wrong too. It said the endpoint explained the drop from 168 to 4. The
+framing test shows that <code>chirp_2</code> mostly stops writing "evet" even when it is forced to finalize, and that
+silence after the clip does the same in batch.</p>
+<p>The survey agent I built used <code>chirp_3</code> streaming behind its own speech gate. Where it waited for Google's
+endpoint, this run puts its exposure to false yeses from noise at 0 of 412. I have not re-checked every
+path by which that agent ended a turn.</p>
+<h2>What to check</h2>
+<ul>
+<li><strong>Report "any text" next to the yes-rate.</strong> The share of non-speech that gets any transcript held across
+  every framing I tried. Which words come back did not.</li>
+<li><strong>Benchmark with the framing the agent uses.</strong> Same audio, same model: 44 yeses or 1, depending on how the
+  clip was cut and sent.</li>
+<li><strong>Time the endpoint on real short answers.</strong> Synthetic voices finalized a second faster than my own
+  "evet". If you wait for the recognizer's endpoint, measure that wait on recorded speech.</li>
+<li><strong>On Google streaming, set <code>endpointing_sensitivity</code> to SUPERSHORT.</strong> It took about half a second off the
+  wait here and let no more noise through.</li>
+<li><strong>Know who closes the stream.</strong> If your code closes or finalizes it on its own silence timer, or at a
+  reconnect, log what comes back at that moment.</li>
+<li><strong>Do not take a one-word answer as consent.</strong> For an irreversible step, ask for the full sentence or ask
+  again. Neither streaming run returned "onaylıyorum" for any of the 412 clips.</li>
+</ul>
+<p>For a Turkish phone agent today I would use <code>chirp_3</code> on Google streaming with SUPERSHORT. I would end the
+turn with my own voice detector, so callers do not wait 3 seconds, and accept that the close-time text then
+reaches the agent. For any step that cannot be undone, the agent asks for "evet, onaylıyorum", which no run
+here produced from noise. The 3-second wait is the part I have not solved. If you have shortened it on Turkish
+phone audio without letting coughs through, I would like to know how.</p>
+<h2>Limits</h2>
+<ul>
+<li>The one-change-at-a-time test used 44 clips chosen because batch <code>chirp_2</code> said yes to them. Only the
+  3 s silence was tested on all 412. For <code>chirp_3</code> it covered 124 clips, and balbal and ElevenLabs were not
+  re-run.</li>
+<li>The full streaming run used 3 seconds of digital silence after each clip. The quiet-line check covers
+  50 clips, and its noise is synthetic, not a recorded line.</li>
+<li>Each streaming setup ran once. The batch WAV run, repeated a month apart, gave the same text for 50 of 50.</li>
+<li>The sounds are clean and isolated, recorded on request for VocalSound. A cough in a real call sits next
+  to speech and line noise.</li>
+<li>The real answers are 26 clips from one speaker on a laptop microphone, recorded on request. The November
+  batch numbers in the benchmark use an earlier recording of the same list, which was not kept.</li>
+<li>The waits include the network round trip from Istanbul to the Google region, sent at real time.</li>
+<li>The end of speech is found by an energy threshold, so the endpoint delays carry an error of a few tens of
+  milliseconds, more where a breath follows the word.</li>
+<li>ElevenLabs' realtime model returns no event tags, so its batch result of 0 yeses does not carry over to
+  streaming. I have not measured it.</li>
+<li>"aha" and "he" count as yes-words in the scorer. Without them, <code>chirp_2</code> returned 2 yes-words before
+  close.</li>
+</ul>
+<h2>Reproduce</h2>
+<p>The clips are rebuilt from VocalSound and ESC-50, which the repository does not redistribute.</p>
+<pre><code class="language-bash">python nonspeech/make_set.py --datasets &lt;dir&gt; --out nonspeech/audio
+python nonspeech/run_stream.py --model chirp_2@us-central1 --audio nonspeech/audio --out nonspeech/results/stream/chirp_2.json
+python nonspeech/run_stream.py --model chirp_3@us --audio nonspeech/audio --out nonspeech/results/stream/chirp_3.json
+python nonspeech/score_stream.py nonspeech/clips.json \
+  chirp_2:nonspeech/results/google-chirp_2.json:nonspeech/results/stream/chirp_2.detail.json \
+  chirp_3:nonspeech/results/google-chirp_3.json:nonspeech/results/stream/chirp_3.detail.json
+# framing test: the 50 ids are the keys of nonspeech/results/isolate/chirp_2-wav.json
+python nonspeech/run_api.py --engine google:chirp_2@us-central1 [--explicit] [--tail-s 3] --only &lt;ids&gt; ...
+python nonspeech/run_stream.py --model chirp_2@us-central1 --tail-s 0 --only &lt;ids&gt; ...
+</code></pre>
+<p>Repository: <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>, commit 279ed52. The
+quiet-line run adds <code>--tail noise --tail-s 8</code> and the 50 ids in <code>nonspeech/results/stream-noise8/</code>.
+Google runs: Speech-to-Text v2, <code>tr-TR</code>, recognizer <code>_</code>, <code>chirp_2</code> in <code>us-central1</code>, <code>chirp_3</code> in <code>us</code>,
+November and December 2026.</p>
+</main>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
+</body>
+</html>
