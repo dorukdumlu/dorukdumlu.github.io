@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to a Turkish survey agent · Doruk Dumlu</title>
+<meta name="description" content="A live Turkish voice agent: a three-minute tea and coffee survey that shows what it heard, what it wrote down and how long it took to answer.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://dorukdumlu.com/work/voice-demo/">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/syne.css">
+<style>
+:root {
+  --paper: #171614; --ink: #ece9e3; --night: #2e2b27; --night-ink: #f9f9f9; --violet: #b3a5ff;
+  --soft: #b9a8ff; --grid: rgba(236, 233, 227, 0.05); --rule: rgba(179, 165, 255, 0.22);
+  --pad: max(80px, calc((100vw - 1280px) / 2));
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--violet); background-color: var(--paper);
+  background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0); background-size: 15px 15px;
+  font: 400 17px/27px "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+header.top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 32px; color: var(--night-ink); z-index: 2; }
+header.top a { text-decoration: none; }
+.mark { display: flex; align-items: center; gap: 16px; }
+.dd { font-size: 30px; line-height: 48px; font-weight: 800; letter-spacing: -0.09em; padding-right: .09em; }
+.lbl { font-weight: 500; text-transform: uppercase; }
+.hero { background: var(--night); color: var(--night-ink); padding: 200px var(--pad) 72px; }
+.kicker { font-weight: 500; text-transform: uppercase; color: var(--soft); margin: 0 0 24px; }
+h1 { font-size: clamp(44px, 7vw, 112px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 56px;
+  max-width: 13em; }
+.meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0;
+  border-top: 1px solid rgba(249, 249, 249, .2); padding-top: 24px; }
+.meta dt { font-weight: 500; text-transform: uppercase; font-size: 13px; color: var(--soft); }
+.meta dd { margin: 4px 0 0; }
+main { padding: 0 var(--pad); }
+section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px;
+  padding: 96px 0; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+h2 { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+.body { color: var(--ink); }
+.body p { margin: 0 0 16px; }
+button.go { font: 500 17px/1 "Syne", sans-serif; text-transform: uppercase; color: var(--paper);
+  background: var(--violet); border: 0; border-radius: 999px; padding: 20px 32px; cursor: pointer; }
+button.go[disabled] { opacity: .5; cursor: default; }
+button.stop { background: transparent; color: var(--violet); border: 1px solid var(--violet); }
+.state { margin: 16px 0 0; color: var(--soft); min-height: 27px; }
+.panel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; margin-top: 40px; }
+.panel[hidden] { display: none; }
+.panel h3 { font-size: 13px; font-weight: 500; text-transform: uppercase; color: var(--soft); margin: 0 0 12px; }
+.log { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.log li { padding: 10px 0; border-top: 1px solid var(--rule); }
+.log .who { font-size: 13px; text-transform: uppercase; color: var(--soft); margin-right: 8px; }
+.log .gloss { display: block; color: var(--soft); font-size: 15px; }
+.log .ev { color: var(--soft); font-size: 15px; }
+dl.slots { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+dl.slots dt { color: var(--soft); }
+dl.slots dd { margin: 0; color: var(--ink); }
+.lat { font-size: 40px; line-height: 48px; color: var(--ink); }
+.lat small { font-size: 15px; color: var(--soft); }
+ul.try { margin: 0; padding-left: 20px; }
+audio { width: 100%; margin-top: 16px; }
+@media (max-width: 860px) {
+  :root { --pad: 24px; }
+  .hero { padding-top: 140px; }
+  .meta, section, .panel { grid-template-columns: minmax(0, 1fr); }
+  h2 { font-size: 36px; line-height: 40px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="/"><span class="dd">DD</span><span class="lbl">Doruk Dumlu</span></a>
+  <a class="lbl" href="/work/phone-survey-agent/">The production agent</a>
+</header>
+
+<div class="hero">
+  <p class="kicker">Live demo</p>
+  <h1>Talk to a Turkish survey agent</h1>
+  <dl class="meta">
+    <div><dt>Language</dt><dd>Turkish, English glosses on screen</dd></div>
+    <div><dt>Length</dt><dd>Six questions, three minutes at most</dd></div>
+    <div><dt>Stack</dt><dd>Pipecat, ElevenLabs Scribe, Google Chirp 3 HD</dd></div>
+    <div><dt>Your voice</dt><dd>Transcribed live, not recorded or stored</dd></div>
+  </dl>
+</div>
+
+<main>
+<section id="demo"
+  data-worker=""
+  data-sitekey="">
+  <h2>Try it</h2>
+  <div class="body">
+    <p>A short tea and coffee survey, the same shape as the phone surveys my production agent runs. No
+    language model decides your answers: rules read them, and every rule it applies shows up here
+    as it happens.</p>
+    <p>Your microphone audio goes to the agent and its speech-to-text service for the length of the call.
+    Nothing is recorded or kept.</p>
+    <div id="turnstile"></div>
+    <button class="go" id="start" type="button">Start the call</button>
+    <p class="state" id="state" role="status" aria-live="polite"></p>
+    <div id="closed" hidden>
+      <p>The live agent is closed right now. Here is a recorded call instead.</p>
+      <audio controls preload="none" src="/assets/audio/ece-tv.mp3"></audio>
+    </div>
+
+    <div class="panel" id="panel" hidden>
+      <div>
+        <h3>Conversation</h3>
+        <ol class="log" id="log"></ol>
+      </div>
+      <div>
+        <h3>Written down</h3>
+        <dl class="slots" id="slots"></dl>
+        <h3 style="margin-top:32px">You stopped, it answered</h3>
+        <p class="lat"><span id="lat">-</span> <small id="latnote"></small></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What to try</h2>
+  <div class="body">
+    <ul class="try">
+      <li>At the score question, say <em>"onu veririm"</em>. In Turkish that is "I'll give it that" or
+      "I'll give it ten". The agent asks which.</li>
+      <li>Pick an option by its place: <em>"üçüncüsü"</em>, <em>"sonuncusu"</em>.</li>
+      <li>Cough or laugh instead of answering, and watch whether it counts as an answer.</li>
+      <li>Talk over the agent, and see what makes it stop.</li>
+      <li>Correct yourself: <em>"dört, yok yok beş"</em>.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script type="module">
+const PIN = { client: "1.19.0", daily: "1.8.0", small: "1.12.0" };
+const demo = document.getElementById("demo");
+const local = new URLSearchParams(location.search).get("agent") === "local";
+const worker = local ? "" : demo.dataset.worker;
+const sitekey = local ? "" : demo.dataset.sitekey;
+const $ = (id) => document.getElementById(id);
+const say = (text) => { $("state").textContent = text; };
+
+const SLOT_NAMES = {
+  consent: "Agreed to start", cups_per_day: "Cups of tea a day", preferred: "Prefers",
+  score: "Score out of ten", usual_time: "Usual time", coffee_or_tea: "Coffee or tea",
+};
+const ITEMS = { 1: "black tea", 2: "green tea", 3: "herbal tea", 4: "coffee" };
+const DRINKS = { "çay": "tea", kahve: "coffee", ikisi: "both", "hiçbiri": "neither" };
+
+function slotText(key, v) {
+  if (key === "consent") return v ? "yes" : "no";
+  if (key === "preferred") return `${v}, ${ITEMS[v]}`;
+  if (key === "coffee_or_tea") return DRINKS[v] ?? v;
+  if (Array.isArray(v)) return `${v[0]} to ${v[1]}`;
+  return String(v);
+}
+
+function line(who, text, gloss) {
+  const li = document.createElement("li");
+  const w = document.createElement("span");
+  w.className = "who"; w.textContent = who;
+  li.append(w, document.createTextNode(text));
+  if (gloss) {
+    const g = document.createElement("span");
+    g.className = "gloss"; g.textContent = gloss;
+    li.append(g);
+  }
+  $("log").append(li);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function event(text) {
+  const li = document.createElement("li");
+  li.className = "ev"; li.textContent = text;
+  $("log").append(li);
+}
+
+async function status() {
+  if (local) return true;
+  if (!worker || !sitekey) return false;
+  try {
+    const r = await fetch(`${worker}/status`, { cache: "no-store" });
+    return (await r.json()).open === true;
+  } catch { return false; }
+}
+
+function turnstileToken() {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    s.onload = () => window.turnstile.render("#turnstile", {
+      sitekey, callback: resolve, "error-callback": () => reject(new Error("turnstile")),
+    });
+    s.onerror = () => reject(new Error("turnstile"));
+    document.head.append(s);
+  });
+}
+
+let client = null;
+let stoppedAt = 0;
+
+async function start() {
+  $("start").disabled = true;
+  say("Loading…");
+  const { PipecatClient } = await import(`https://esm.sh/@pipecat-ai/client-js@${PIN.client}`);
+  let transport, params;
+  if (local) {
+    const { SmallWebRTCTransport } = await import(`https://esm.sh/@pipecat-ai/small-webrtc-transport@${PIN.small}`);
+    transport = new SmallWebRTCTransport();
+    params = { connection_url: "http://localhost:7860/api/offer" };
+  } else {
+    say("Checking you are not a bot…");
+    const token = await turnstileToken();
+    say("Starting the agent. A cold start takes about ten seconds.");
+    const r = await fetch(`${worker}/session`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turnstile: token }),
+    });
+    if (r.status === 429) { say("The demo is busy or you have used today's calls. Try again later."); return; }
+    if (!r.ok) { say("The agent did not start. Try again in a minute."); $("start").disabled = false; return; }
+    const s = await r.json();
+    const { DailyTransport } = await import(`https://esm.sh/@pipecat-ai/daily-transport@${PIN.daily}`);
+    transport = new DailyTransport();
+    params = { url: s.room, token: s.token };
+  }
+
+  client = new PipecatClient({
+    transport, enableMic: true, enableCam: false,
+    callbacks: {
+      onBotReady: () => { say("Connected. The agent speaks first."); $("panel").hidden = false; },
+      onUserTranscript: (d) => { if (d.final) line("You", d.text); },
+      onUserStoppedSpeaking: () => { stoppedAt = performance.now(); },
+      onBotStartedSpeaking: () => {
+        if (!stoppedAt) return;
+        $("latnote").textContent = "measured in your browser";
+        $("lat").textContent = `${((performance.now() - stoppedAt) / 1000).toFixed(1)} s`;
+        stoppedAt = 0;
+      },
+      onServerMessage: (m) => {
+        const d = m?.data ?? m;
+        if (d?.type !== "survey") return;
+        (d.say ?? []).forEach((t, i) => line("Agent", t, d.gloss?.[i]));
+        (d.events ?? []).forEach(event);
+        for (const [k, v] of Object.entries(d.slots ?? {})) {
+          const dt = document.createElement("dt"); dt.textContent = SLOT_NAMES[k] ?? k;
+          const dd = document.createElement("dd"); dd.textContent = slotText(k, v);
+          $("slots").append(dt, dd);
+        }
+      },
+      onDisconnected: () => {
+        say("Call ended.");
+        $("start").disabled = false;
+        $("start").textContent = "Start again";
+        $("start").onclick = run;
+      },
+    },
+  });
+  await client.connect(params);
+  $("start").textContent = "Hang up";
+  $("start").disabled = false;
+  $("start").onclick = () => client.disconnect();
+}
+
+function run() {
+  start().catch((e) => {
+    say(e.message === "turnstile" ? "The bot check failed. Reload and try again." : "Something went wrong. Reload and try again.");
+    $("start").disabled = false;
+  });
+}
+
+status().then((open) => {
+  if (!open) { $("start").hidden = true; $("closed").hidden = false; return; }
+  $("start").onclick = run;
+});
+</script>
+</body>
+</html>
