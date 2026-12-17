@@ -105,6 +105,7 @@ audio { width: 100%; margin-top: 16px; }
     <div id="turnstile"></div>
     <button class="go" id="start" type="button">Start the call</button>
     <p class="state" id="state" role="status" aria-live="polite"></p>
+    <audio id="botaudio" autoplay hidden></audio>
     <div id="closed" hidden>
       <p>The live agent is closed right now. Here is a recorded call instead.</p>
       <audio controls preload="none" src="/assets/audio/ece-tv.mp3"></audio>
@@ -210,13 +211,14 @@ let stoppedAt = 0;
 
 async function start() {
   $("start").disabled = true;
-  say("Loading…");
+  say("Loading the call client…");
   const { PipecatClient } = await import(`https://esm.sh/@pipecat-ai/client-js@${PIN.client}`);
   let transport, params;
   if (local) {
     const { SmallWebRTCTransport } = await import(`https://esm.sh/@pipecat-ai/small-webrtc-transport@${PIN.small}`);
     transport = new SmallWebRTCTransport();
     params = { connection_url: "http://localhost:7860/api/offer" };
+    say("Connecting to the local agent…");
   } else {
     say("Checking you are not a bot…");
     const token = await turnstileToken();
@@ -235,6 +237,12 @@ async function start() {
   client = new PipecatClient({
     transport, enableMic: true, enableCam: false,
     callbacks: {
+      onTrackStarted: (track, participant) => {
+        // the client hands over the agent's audio track; nothing plays it unless the page does
+        if (track.kind !== "audio" || participant?.local) return;
+        $("botaudio").srcObject = new MediaStream([track]);
+        $("botaudio").play().catch(() => say("Click anywhere on the page to hear the agent."));
+      },
       onBotReady: () => { say("Connected. The agent speaks first."); $("panel").hidden = false; },
       onUserTranscript: (d) => { if (d.final) line("You", d.text); },
       onUserStoppedSpeaking: () => { stoppedAt = performance.now(); },
