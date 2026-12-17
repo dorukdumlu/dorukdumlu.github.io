@@ -78,4 +78,60 @@ footer.site a:hover { text-decoration: underline; }
   main.post h2 { font-size: 26px; }
   ol.posts a { font-size: 23px; }
 }
+/* reading aids: progress bar, numbers under the summary, section list beside the text */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: var(--violet); z-index: 5;
+  transform-origin: 0 50%; transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  .progress { animation: grow linear both; animation-timeline: scroll(root); }
+  @keyframes grow { to { transform: scaleX(1); } }
+}
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; margin: 40px 0 0;
+  max-width: 980px; border-top: 1px solid rgba(249, 249, 249, .16); }
+.stats div { padding: 18px 24px 0 0; }
+.stats dd { margin: 0; order: -1; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; font-weight: 600;
+  letter-spacing: -0.02em; color: var(--soft); font-variant-numeric: tabular-nums; }
+.stats div { display: flex; flex-direction: column; }
+.stats dt { font-family: var(--read); font-size: 15px; line-height: 1.4; margin-top: 10px; opacity: .78; max-width: 16em; }
+
+.layout { position: relative; }
+.toc { display: none; }
+@media (min-width: 1240px) {
+  .toc { display: block; position: absolute; top: 64px; bottom: 0; left: max(24px, calc(50% - 360px - 300px));
+    width: 240px; font-family: "Syne", var(--read); font-size: 14px; line-height: 1.35; }
+  .toc > * { position: sticky; top: 32px; }
+  .toc p { margin: 0 0 10px; text-transform: uppercase; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); top: 64px; }
+  .toc li { margin: 0; }
+  .toc a { display: block; padding: 6px 0 6px 14px; color: var(--muted); text-decoration: none; }
+  .toc a:hover { color: var(--violet); }
+}
+main.post h2 { scroll-margin-top: 24px; }
+
+/* tables: aligned figures, the first column as the row's name */
+table { font-variant-numeric: tabular-nums; }
+td:first-child { color: var(--ink); font-weight: 500; }
+tbody tr:hover td { background: var(--code); }
+
+/* figures inside a post */
+figure.fig { margin: 2em 0; padding: 22px 22px 16px; background: var(--code); border-radius: 10px; }
+figure.fig figcaption { font-size: 15px; line-height: 1.5; color: var(--muted); margin-top: 12px; }
+figure.fig svg { display: block; width: 100%; max-width: 560px; height: auto; }
+.lead { font-size: 1.14em; line-height: 1.6; }
+@media (min-width: 900px) { figure.wide { margin-left: -90px; margin-right: -90px; } }
+
+/* hear it: a sound, and what each setup wrote for it */
+.listen { display: grid; gap: 10px; }
+.listen .row { display: grid; grid-template-columns: 150px 1fr; gap: 6px 18px; align-items: start; padding: 14px 0;
+  border-top: 1px solid var(--rule); }
+.listen .row:first-child { border-top: 0; padding-top: 0; }
+.listen button { font: 600 15px/1.2 "Syne", var(--read); color: var(--paper); background: var(--violet); border: 0;
+  border-radius: 999px; padding: 10px 16px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.listen button[aria-pressed="true"] { background: var(--ink); }
+.listen dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 15px; }
+.listen dt { color: var(--muted); }
+.listen dd { margin: 0; font: .95em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.listen dd.yes { color: var(--violet); font-weight: 700; }
+.listen dd.none { color: var(--muted); font-family: var(--read); font-style: italic; }
+@media (max-width: 760px) { .listen .row { grid-template-columns: 1fr; } .listen button { justify-self: start; }
+  .stats { grid-template-columns: 1fr 1fr; } .stats dt { font-size: 14px; } }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

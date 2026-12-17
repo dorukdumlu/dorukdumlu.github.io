@@ -31,7 +31,7 @@ SITE = "https://dorukdumlu.com"
 
 
 def render_body(md_text: str) -> str:
-    out = markdown.markdown(md_text, extensions=["tables", "fenced_code"])
+    out = markdown.markdown(md_text, extensions=["tables", "fenced_code", "toc"])
     # The existing post wraps each table so wide tables scroll on a phone.
     out = out.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
     # Lint suppression comments are for the source only.
@@ -39,9 +39,35 @@ def render_body(md_text: str) -> str:
     return out
 
 
+def render_toc(body_html: str) -> str:
+    """A list of the post's sections, shown beside the text on wide screens."""
+    items = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body_html)
+    if len(items) < 3:
+        return ""
+    links = "\n".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
+    return f'<nav class="toc" aria-label="Sections"><p>In this post</p><ol>\n{links}\n</ol></nav>'
+
+
+def render_stats(stats) -> str:
+    """Front matter `stats:` lines, "value | label", as a row of numbers under the summary."""
+    if not stats:
+        return ""
+    cells = []
+    for line in stats[:4]:
+        value, _, label = (x.strip() for x in line.partition("|"))
+        cells.append(f"<div><dt>{html.escape(label)}</dt><dd>{html.escape(value)}</dd></div>")
+    return '<dl class="stats">' + "".join(cells) + "</dl>"
+
+
+def reading_minutes(md_text: str) -> int:
+    words = len(re.findall(r"\w+", re.sub(r"```.*?```", "", md_text, flags=re.S)))
+    return max(1, round(words / 230))
+
+
 def render(post) -> str:
     meta = post.meta
     url = f"{SITE}/blog/{meta['slug']}/"
+    body = render_body(post.body).strip()
     values = {
         "title": html.escape(meta["title"], quote=True),
         # The meta description is what search results show, cut near 160 characters. A post can give a
@@ -50,7 +76,10 @@ def render(post) -> str:
         "summary": html.escape(meta["summary"], quote=True),
         "url": url,
         "date": html.escape(meta["date"]),
-        "body": render_body(post.body).strip(),
+        "body": body,
+        "toc": render_toc(body),
+        "stats": render_stats(meta.get("stats")),
+        "minutes": str(reading_minutes(post.body)),
     }
     page = TEMPLATE.read_text(encoding="utf-8")
     for key, value in values.items():

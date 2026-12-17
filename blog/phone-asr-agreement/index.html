@@ -21,18 +21,28 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=2">
+<link rel="stylesheet" href="/assets/post.css?v=3">
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 <header class="top">
 <a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="2026-12-08">2026-12-08</time></p>
+<p class="kicker"><time datetime="2026-12-08">2026-12-08</time> · 5 min read</p>
 <h1>Two Whisper models agreeing is not a label on phone audio</h1>
 <p class="sub">I labelled Turkish phone-call answers where two Whisper models agreed. In a random check of 30 of those labels, 3 were clips where I could not tell what the caller said. A wav2vec2 model agreed with none of those 3.</p>
+
 </div>
+<div class="layout">
+<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<li><a href="#what-the-spot-check-found">What the spot check found</a></li>
+<li><a href="#why-agreement-fails-here">Why agreement fails here</a></li>
+<li><a href="#a-third-model-from-another-family">A third model from another family</a></li>
+<li><a href="#what-i-would-do-now">What I would do now</a></li>
+<li><a href="#limits">Limits</a></li>
+</ol></nav>
 <main class="post">
 <p>A caller on a phone line answers a voice agent. One Whisper model writes "üç" (<em>three</em>). A second
 Whisper model writes "Çok teşekkürler, kendinize iyi bakın." (<em>"Thanks a lot, take care."</em>) for the same
@@ -53,7 +63,7 @@ For the rest I labelled automatically where I could:</p>
 </ul>
 <p>201 segments passed one of these rules. I listened to the disagreements by hand, and then to a random
 sample of 30 of the 201 automatic labels to see how good they were.</p>
-<h2>What the spot check found</h2>
+<h2 id="what-the-spot-check-found">What the spot check found</h2>
 <p>In 27 of the 30 clips the numbers and yes/no answers were right. 2 needed a small text fix that did
 not touch the entity.</p>
 <p>In the other 3 clips I could not tell what the caller said. Each had a confident label anyway:</p>
@@ -89,7 +99,7 @@ the number and the "evet", so the clips passed.</p>
 can check them, and a test set that scores models against them is scoring against a guess.</p>
 <p>3 of 30 is 10% (Wilson 95% interval 3.5% to 25.6%). Across all 61 clips I reviewed, including the
 disagreements, 7 of 61 (11%) were unintelligible to me.</p>
-<h2>Why agreement fails here</h2>
+<h2 id="why-agreement-fails-here">Why agreement fails here</h2>
 <p>Both models are Whisper. They share much of their training data and a decoder that prefers to output
 a fluent sentence over silence or noise. So on unclear audio they are likely to make the same guess.
 Agreement between them is not two independent opinions.</p>
@@ -99,7 +109,7 @@ mostly tells you what the strong model already said.</p>
 <p>The read-back rule has a different problem. The agent repeats what its own recogniser heard, so it
 confirms what the agent understood, not what the caller said. On the third clip there was no clear
 "evet" after the read-back, and silence on an unclear line is not a confirmation.</p>
-<h2>A third model from another family</h2>
+<h2 id="a-third-model-from-another-family">A third model from another family</h2>
 <p>I ran a third model with a different architecture on the 51 checked clips and the 7 unintelligible
 ones. The model is wav2vec2 XLS-R 300M fine-tuned on Turkish Common Voice
 (<code>mpoyraz/wav2vec2-xls-r-300m-cv8-turkish</code>), with greedy CTC decoding, no language model, and audio
@@ -119,7 +129,7 @@ turbo got 48.</p>
 <p>So in this sample, a weak model from another family worked as a strict filter. It caught every bad
 label but sent more than half of the good ones back for human review. The counts are small (21 of 21,
 0 of 6), so this is an indication, not a measured rate.</p>
-<h2>What I would do now</h2>
+<h2 id="what-i-would-do-now">What I would do now</h2>
 <p>For a test set:</p>
 <ul>
 <li>Treat unintelligible audio as its own class instead of trying to label it. On this line it is about
@@ -134,7 +144,7 @@ label but sent more than half of the good ones back for human review. The counts
 <p>For a live voice agent the same failure looks worse. The agent hears "üç" on a broken line and goes on
 as if the caller said it. Repeating the number back helps only if the caller then says a clear "evet".
 No answer, or an unclear one, should mean asking again or handing over, not proceeding.</p>
-<h2>Limits</h2>
+<h2 id="limits">Limits</h2>
 <p>This is a small sample: 30 spot-checked clips, 51 checked clips in total, 36 speakers, and one call
 list contributes 126 of the 220 final clips. The 10% figure has a wide interval. The content is survey
 answers (age, city, yes/no), not banking amounts or IBANs. The wav2vec2 results depend on my entity
@@ -147,6 +157,7 @@ training data and the same kind of decoder, so on a bad line they can make the s
 agree on a number, check it with a person listening or with a model from another family, not with a
 third Whisper.</p>
 </main>
+</div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
