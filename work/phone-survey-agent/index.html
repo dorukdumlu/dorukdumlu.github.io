@@ -92,7 +92,9 @@ footer a:hover { text-decoration: underline; }
 }
 audio { width: 100%; max-width: 520px; margin: 4px 0 14px; display: block; }
 .diagram { grid-column: 1 / -1; margin: 0 0 8px; overflow-x: auto; }
-.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram .h { min-width: 760px; } .diagram .v { display: none; max-width: 420px; margin: 0 auto; }
+@media (max-width: 620px) { .diagram .h { display: none; } .diagram .v { display: block; } }
 .diagram .t { font-size: 17px; font-weight: 600; } .diagram .s { font-size: 12.5px; opacity: .8; }
 .diagram .a { stroke-dasharray: none; }
 .diagram rect, .diagram path { transition: stroke .12s, fill .12s; }
@@ -181,8 +183,8 @@ moment.</p>
 
 <section id="path">
 <h2>The call path</h2>
-<figure class="diagram" aria-label="Call path: the caller's audio goes through FreeSWITCH, the speech gate, the recognizer and the admission rule to the engine; the engine picks a line from the voice bank that goes back to the caller, and writes the outcome.">
-<svg viewBox="0 0 1140 270" role="img">
+<figure class="diagram" role="img" aria-label="Call path: the caller's audio goes through FreeSWITCH, the speech gate, the recognizer and the admission rule to the engine; the engine picks a line from the voice bank that goes back to the caller, and writes the outcome.">
+<svg class="h" viewBox="0 0 1140 270" aria-hidden="true">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
 <rect data-k="caller" x="20" y="40" width="150" height="60" rx="10"/>
@@ -217,6 +219,41 @@ moment.</p>
 <text x="190" y="28" class="s">8 kHz</text>
 <text x="380" y="28" class="s">websocket</text>
 <text x="520" y="252" class="s">the next line goes back down the call</text>
+</g>
+</svg>
+<svg class="v" viewBox="0 0 360 682" aria-hidden="true">
+<defs><marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect data-k="caller" x="18" y="20" width="156" height="60" rx="10"/>
+<rect x="186" y="20" width="156" height="60" rx="10"/>
+<rect data-k="fs" x="70" y="116" width="220" height="60" rx="10"/>
+<rect data-k="gate" x="70" y="212" width="220" height="60" rx="10"/>
+<rect data-k="asr" x="70" y="308" width="220" height="60" rx="10"/>
+<rect data-k="adm" x="70" y="404" width="220" height="60" rx="10"/>
+<rect data-k="eng" x="70" y="500" width="220" height="60" rx="10"/>
+<rect data-k="voice" x="18" y="610" width="156" height="60" rx="10"/>
+<rect x="186" y="610" width="156" height="60" rx="10"/>
+<path data-k="a-caller" d="M96 82 L150 114" class="a" marker-end="url(#ahv)" marker-start="url(#ahv)"/>
+<path d="M264 82 L210 114" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-gate" d="M180 178 V210" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-asr" d="M180 274 V306" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-adm" d="M180 370 V402" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-eng" d="M180 466 V498" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-voice" d="M150 562 L110 608" class="a" marker-end="url(#ahv)"/>
+<path d="M210 562 L250 608" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-back" d="M16 640 H6 V146 H68" class="a" marker-end="url(#ahv)"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="96" y="46" class="t">Caller</text><text x="96" y="66" class="s">any phone</text>
+<text x="264" y="46" class="t">Dialer</text><text x="264" y="66" class="s">calling hours, DNC</text>
+<text x="180" y="142" class="t">FreeSWITCH</text><text x="180" y="162" class="s">SIP trunk, audio fork</text>
+<text x="180" y="238" class="t">Speech gate</text><text x="180" y="258" class="s">Silero + loudness</text>
+<text x="180" y="334" class="t">Recognizer</text><text x="180" y="354" class="s">Chirp 3, streaming</text>
+<text x="180" y="430" class="t">Admission</text><text x="180" y="450" class="s">one rule per turn</text>
+<text x="180" y="526" class="t">Engine</text><text x="180" y="546" class="s">reply act, then flow</text>
+<text x="96" y="636" class="t">Voice</text><text x="96" y="656" class="s">checked bank or live TTS</text>
+<text x="264" y="636" class="t">Outcome</text><text x="264" y="656" class="s">BigQuery, webhook</text>
+<text x="192" y="198" class="s" text-anchor="start">8 kHz, websocket</text>
 </g>
 </svg>
 </figure>
@@ -343,12 +380,12 @@ listening scored with Cohen's kappa.</p>
   if (!box || !audio || !fig) return;
   box.hidden = false;
   const out = box.querySelector("output"), say = box.querySelector(".say"), idle = say.textContent;
-  const el = (k) => fig.querySelector('[data-k="' + k + '"]');
   const light = (keys, on) => {
-    keys.forEach((k) => el(k).classList.toggle("lit", on));
+    // Both drawings carry the same keys; the phone shows the tall one.
+    keys.forEach((k) => fig.querySelectorAll('[data-k="' + k + '"]').forEach((e) => e.classList.toggle("lit", on)));
     // On a phone the diagram is wider than the screen: keep the box that just lit up in view.
     if (!on || fig.scrollWidth <= fig.clientWidth) return;
-    const r = el(keys[keys.length - 1]).getBBox();
+    const r = fig.querySelector('.h [data-k="' + keys[keys.length - 1] + '"]').getBBox();
     fig.scrollTo({ left: ((r.x + r.width / 2) / 1140) * fig.scrollWidth - fig.clientWidth / 2, behavior: "smooth" });
   };
   const all = ["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr", "a-adm", "adm", "a-eng", "eng", "a-voice", "voice", "a-back"];
