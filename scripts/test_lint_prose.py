@@ -1,6 +1,7 @@
 """Tests for lint_prose.py and build_post.py. Run: python -m unittest discover -s scripts -v"""
 
 import sys
+import re
 import tempfile
 import textwrap
 import unittest
@@ -162,10 +163,11 @@ class Html(unittest.TestCase):
 class Build(unittest.TestCase):
     def test_every_post_uses_the_shared_stylesheet(self):
         tpl = (ROOT / "templates" / "post.html").read_text(encoding="utf-8")
-        self.assertIn('<link rel="stylesheet" href="/assets/post.css">', tpl)
+        link = re.compile(r'<link rel="stylesheet" href="/assets/post\.css(\?v=\d+)?">')
+        self.assertRegex(tpl, link)
         for page in (ROOT / "blog").glob("*/index.html"):
             text = page.read_text(encoding="utf-8")
-            self.assertIn('<link rel="stylesheet" href="/assets/post.css">', text, page)
+            self.assertRegex(text, link, page)
             self.assertNotIn("<style>", text, page)
 
     def test_render_wraps_tables_and_escapes_title(self):

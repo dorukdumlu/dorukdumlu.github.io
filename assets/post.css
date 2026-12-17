@@ -78,3 +78,4 @@ footer.site a:hover { text-decoration: underline; }
   main.post h2 { font-size: 26px; }
   ol.posts a { font-size: 23px; }
 }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

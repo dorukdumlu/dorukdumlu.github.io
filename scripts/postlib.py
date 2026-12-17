@@ -7,7 +7,8 @@ Front matter is a small subset of YAML, parsed here so the scripts need no YAML 
     date: 2026-12-08
     slug: phone-asr-agreement
     status: draft            # draft | published
-    summary: One or two plain sentences for the meta description.
+    summary: One or two plain sentences, shown under the title.
+    description: Optional, at most 160 characters, for search results. Defaults to summary.
     related_prs:
       - seslen-tr/turkce-normalize#4
     blocked:
