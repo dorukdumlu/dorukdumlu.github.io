@@ -4,6 +4,7 @@ date: 2026-12-08
 slug: phone-asr-agreement
 status: published
 summary: I labelled Turkish phone-call answers where two Whisper models agreed. In a random check of 30 of those labels, 3 were clips where I could not tell what the caller said. A wav2vec2 model agreed with none of those 3.
+description: I labelled Turkish phone answers where two Whisper models agreed. In a random check of 30, I could not make out 3 myself, and wav2vec2 agreed with none of them.
 related_prs:
 no_repro: the clips are real callers' voices and stay private; the method is described in full instead
 blocked:

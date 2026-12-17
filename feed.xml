@@ -12,28 +12,28 @@
 <link>https://dorukdumlu.com/blog/esl-content-length-bytes/</link>
 <guid>https://dorukdumlu.com/blog/esl-content-length-bytes/</guid>
 <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
-<description>FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, then every event after it up to the next command reply, on every call sharing the connection. It never showed up, because nothing in the engine's own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.</description>
+<description>FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.</description>
 </item>
 <item>
 <title>"Onu" is not 10: Turkish number words that are not numbers</title>
 <link>https://dorukdumlu.com/blog/turkish-number-words/</link>
 <guid>https://dorukdumlu.com/blog/turkish-number-words/</guid>
 <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
-<description>In Common Voice's Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are "onu", "onun", "ona" and "yüzünden". Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.</description>
+<description>In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are "onu", "ona" and "yüzünden".</description>
 </item>
 <item>
 <title>Two Whisper models agreeing is not a label on phone audio</title>
 <link>https://dorukdumlu.com/blog/phone-asr-agreement/</link>
 <guid>https://dorukdumlu.com/blog/phone-asr-agreement/</guid>
 <pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
-<description>I labelled Turkish phone-call answers where two Whisper models agreed. In a random check of 30 of those labels, 3 were clips where I could not tell what the caller said. A wav2vec2 model agreed with none of those 3.</description>
+<description>I labelled Turkish phone answers where two Whisper models agreed. In a random check of 30, I could not make out 3 myself, and wav2vec2 agreed with none of them.</description>
 </item>
 <item>
 <title>One dot, three bugs: how a Turkish voice agent says "3."</title>
 <link>https://dorukdumlu.com/blog/one-dot-three-bugs/</link>
 <guid>https://dorukdumlu.com/blog/one-dot-three-bugs/</guid>
 <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
-<description>A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.</description>
+<description>A Turkish ordinal is a number with a dot. A voice agent's sentence splitter, normalizer and phonemizer each misread it. What broke, what I measured and fixed.</description>
 </item>
 </channel>
 </rss>

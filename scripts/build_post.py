@@ -44,7 +44,10 @@ def render(post) -> str:
     url = f"{SITE}/blog/{meta['slug']}/"
     values = {
         "title": html.escape(meta["title"], quote=True),
-        "description": html.escape(meta["summary"], quote=True),
+        # The meta description is what search results show, cut near 160 characters. A post can give a
+        # shorter `description:`; the page itself still opens with the full summary.
+        "description": html.escape(meta.get("description") or meta["summary"], quote=True),
+        "summary": html.escape(meta["summary"], quote=True),
         "url": url,
         "date": html.escape(meta["date"]),
         "body": render_body(post.body).strip(),

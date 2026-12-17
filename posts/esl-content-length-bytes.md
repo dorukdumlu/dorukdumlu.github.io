@@ -4,6 +4,7 @@ date: 2026-12-15
 slug: esl-content-length-bytes
 status: published
 summary: FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, then every event after it up to the next command reply, on every call sharing the connection. It never showed up, because nothing in the engine's own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.
+description: FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.
 related_prs:
 blocked:
 ---
