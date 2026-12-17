@@ -13,6 +13,8 @@ Front matter is a small subset of YAML, parsed here so the scripts need no YAML 
       - seslen-tr/turkce-normalize#4
     blocked:
       - Doruk checks the client contract.
+    stats:                   # optional, up to 4 numbers shown under the summary
+      - 168 of 412 | coughs and footsteps read as a yes
     ---
 
 Scalars are `key: value`. Lists are `key:` followed by `  - item` lines. A `#` starts a comment
@@ -25,7 +27,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-LIST_KEYS = {"related_prs", "blocked", "notes"}
+LIST_KEYS = {"related_prs", "blocked", "notes", "stats"}
 REQUIRED = ("title", "date", "slug", "status", "summary")
 STATUSES = ("draft", "published")
 

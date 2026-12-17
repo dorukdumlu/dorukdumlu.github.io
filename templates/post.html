@@ -21,21 +21,26 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=2">
+<link rel="stylesheet" href="/assets/post.css?v=3">
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 <header class="top">
 <a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="{{date}}">{{date}}</time></p>
+<p class="kicker"><time datetime="{{date}}">{{date}}</time> · {{minutes}} min read</p>
 <h1>{{title}}</h1>
 <p class="sub">{{summary}}</p>
+{{stats}}
 </div>
+<div class="layout">
+{{toc}}
 <main class="post">
 {{body}}
 </main>
+</div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
