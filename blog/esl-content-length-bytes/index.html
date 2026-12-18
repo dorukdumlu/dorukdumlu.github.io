@@ -21,18 +21,35 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=2">
+<link rel="stylesheet" href="/assets/post.css?v=3">
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 <header class="top">
 <a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="2026-12-15">2026-12-15</time></p>
+<p class="kicker"><time datetime="2026-12-15">2026-12-15</time> · 7 min read</p>
 <h1>Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</h1>
 <p class="sub">FreeSWITCH&#x27;s event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, then every event after it up to the next command reply, on every call sharing the connection. It never showed up, because nothing in the engine&#x27;s own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.</p>
+
 </div>
+<div class="layout">
+<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<li><a href="#bytes-not-characters">Bytes, not characters</a></li>
+<li><a href="#where-a-turkish-letter-could-come-from">Where a Turkish letter could come from</a></li>
+<li><a href="#what-the-old-parser-did">What the old parser did</a></li>
+<li><a href="#what-it-would-have-cost">What it would have cost</a></li>
+<li><a href="#the-lost-reply-shifts-the-queue">The lost reply shifts the queue</a></li>
+<li><a href="#one-more-way-it-could-fail">One more way it could fail</a></li>
+<li><a href="#why-the-tests-could-not-see-it">Why the tests could not see it</a></li>
+<li><a href="#the-fix">The fix</a></li>
+<li><a href="#what-the-timeout-does-not-fix">What the timeout does not fix</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></nav>
 <main class="post">
 <p>In November I reviewed the call engine I built for a Turkish phone-survey agent. One finding was in
 the code that reads FreeSWITCH's event socket: it counted characters where the protocol counts bytes.</p>
@@ -41,13 +58,13 @@ sign in the logs I still have that it ever fired. I am writing it up anyway beca
 fails. One Turkish letter in one caller's display name would not only break that caller's event. It
 would drop the events after it, from any call on the switch, until the next command reply, and that
 reply as well.</p>
-<h2>Bytes, not characters</h2>
+<h2 id="bytes-not-characters">Bytes, not characters</h2>
 <p>FreeSWITCH talks to the rest of a voice agent over its event socket (ESL). Each message is a block of
 headers, a blank line, and a body of exactly <code>Content-Length</code> bytes. FreeSWITCH computes that number
 with <code>strlen</code>. In ASCII bytes and characters are the same number, so a client can count the wrong one
 for months and never see it.</p>
 <p>Turkish breaks that. "Ayşe Öztürk" is 11 characters and 14 bytes in UTF-8: ş, Ö and ü each take two.</p>
-<h2>Where a Turkish letter could come from</h2>
+<h2 id="where-a-turkish-letter-could-come-from">Where a Turkish letter could come from</h2>
 <p>The engine subscribed to events in JSON. In plain-text events FreeSWITCH URL-encodes every header
 value, so the body is ASCII. In JSON events the values arrive as they are, in UTF-8.</p>
 <p>So the question is what goes into an event. Channel events carry the caller profile, including the
@@ -56,7 +73,7 @@ playback and a few dozen others, but not DTMF or background jobs.</p>
 <p>Everything the engine set itself was ASCII: the call UUID, the numbers, the direction, a survey ID.
 The one value it did not control was a display name from the carrier. I do not know how often the
 carrier sent one with Turkish letters in it, and I found none in the logs I still have.</p>
-<h2>What the old parser did</h2>
+<h2 id="what-the-old-parser-did">What the old parser did</h2>
 <p>Both ESL connections set the socket to UTF-8 (<code>socket.setEncoding('utf8')</code>), appended each chunk to a
 string and cut the body with <code>substring(start, start + contentLength)</code>. With 14 bytes and 11 characters
 in the name, the parser reads three characters past the end of the body. They belong to the next
@@ -84,7 +101,7 @@ as bytes: [ 'A: CHANNEL_ANSWER', 'B: CHANNEL_HANGUP', 'B: CHANNEL_HANGUP_COMPLET
 </code></pre>
 <p>Call B did nothing wrong, and its hangup is gone. On a busy switch the engine sends commands all the
 time, so the chain would usually be short. On a quiet one it runs until the next command.</p>
-<h2>What it would have cost</h2>
+<h2 id="what-it-would-have-cost">What it would have cost</h2>
 <p>The engine's own code already records what a missing hangup does. A comment from an earlier, unrelated
 failure says it in so many words: the dialer "never heard a hangup", and each such call held its seat
 for an hour.</p>
@@ -92,17 +109,17 @@ for an hour.</p>
 carries the name is the answer itself, so the answer is the event that would be lost. The engine
 started streaming audio on the answer. Without it, a watchdog hangs up 90 seconds after the call was
 set up. The person who picked up would hear silence until then, then a dropped call.</p>
-<h2>The lost reply shifts the queue</h2>
+<h2 id="the-lost-reply-shifts-the-queue">The lost reply shifts the queue</h2>
 <p>The inbound client matched replies to commands in order: each reply went to the oldest command still
 waiting. The reply at the end of the chain never reached its command. The client had no timeout, so
 that caller waited for ever. Every later reply went to the command before its own, until the
 connection dropped.</p>
-<h2>One more way it could fail</h2>
+<h2 id="one-more-way-it-could-fail">One more way it could fail</h2>
 <p>The old parser URL-decoded every header value with <code>decodeURIComponent</code>, with no <code>try</code>. Once leftover
 JSON runs into a header line, that line's value is a piece of JSON. If it holds a <code>%</code> not followed by
 two hex digits, <code>decodeURIComponent</code> throws inside the socket's <code>data</code> handler. The engine treated an
 uncaught exception as fatal and shut itself down. This follows from the code; I have not seen it.</p>
-<h2>Why the tests could not see it</h2>
+<h2 id="why-the-tests-could-not-see-it">Why the tests could not see it</h2>
 <p>The unit tests ran the client against a mock ESL server. That mock could not have caught this, for
 three reasons:</p>
 <ul>
@@ -114,7 +131,7 @@ three reasons:</p>
 </ul>
 <p>The fix added a reply with Turkish letters to the mock, with <code>Content-Length</code> from
 <code>Buffer.byteLength(body)</code>, followed by a second reply. That test fails on the old client.</p>
-<h2>The fix</h2>
+<h2 id="the-fix">The fix</h2>
 <p><strong>Read bytes, decode late.</strong> The new reader keeps a <code>Buffer</code> and sets no encoding on the socket. It
 finds the blank line, reads <code>Content-Length</code> from the headers and waits until that many bytes are in.
 Only then does it decode the body as UTF-8.</p>
@@ -127,7 +144,7 @@ dropped. The test covers the rejection, not the late reply.</p>
 <p>The reader has five unit tests. They cover a Turkish body before a second message, a letter cut
 between two chunks and a body that arrives in pieces after a CRLF header block. The last two cover a
 reset and header decoding. The full suite of 5,755 tests passed with the change.</p>
-<h2>What the timeout does not fix</h2>
+<h2 id="what-the-timeout-does-not-fix">What the timeout does not fix</h2>
 <p>A reply that is truly lost, not late, still shifts the queue. The timeout only stops the caller from
 waiting. While replies are matched by order, one lost reply moves every later reply to the wrong
 command.</p>
@@ -135,7 +152,7 @@ command.</p>
 <code>BACKGROUND_JOB</code> result by that ID. The immediate reply to <code>bgapi</code> still went through the ordered
 queue, though it carries a <code>Job-UUID</code> header too. Matching on that header would take those replies
 out of the queue entirely.</p>
-<h2>What to check</h2>
+<h2 id="what-to-check">What to check</h2>
 <ul>
 <li>Grep your ESL client for <code>setEncoding</code> and for <code>substring</code> or <code>slice</code> on the receive buffer.</li>
 <li>Look at how your mock server computes <code>Content-Length</code>, and in what order it writes the headers. A
@@ -147,13 +164,13 @@ out of the queue entirely.</p>
 <li>Splitting a letter across two TCP chunks is a separate trap. <code>setEncoding('utf8')</code> handles it.
   Calling <code>toString()</code> on each chunk does not.</li>
 </ul>
-<h2>Limits</h2>
+<h2 id="limits">Limits</h2>
 <p>I found this in a code review, not from a failed call. The review rated it possible and did not
 measure how often it fired; I have not measured it either. I do not know how often the carrier sent a
 display name with Turkish letters. The header order and the encoding rules come from FreeSWITCH's
 source. The chain of lost events comes from a parser written like the old one, not from a live switch.
 The names in the examples are made up.</p>
-<h2>Reproduce</h2>
+<h2 id="reproduce">Reproduce</h2>
 <p>Save this as <code>esl-repro.js</code> and run <code>node esl-repro.js</code> (Node 18 or later). It needs no FreeSWITCH.</p>
 <pre><code class="language-js">// One inbound ESL connection carries events for every call on the switch.
 // Call A is answered by someone whose display name has Turkish letters; call B hangs up a moment later.
@@ -210,6 +227,7 @@ client. The engine got away with it because its own data happened to be ASCII. I
 names with ç, ñ, ü or ø, the check takes five minutes. Send your client an event with one of those
 letters in a name, then another call's hangup, and see whether the hangup arrives.</p>
 </main>
+</div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
