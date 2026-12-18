@@ -21,18 +21,29 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=2">
+<link rel="stylesheet" href="/assets/post.css?v=3">
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 <header class="top">
 <a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="2026-12-14">2026-12-14</time></p>
+<p class="kicker"><time datetime="2026-12-14">2026-12-14</time> · 7 min read</p>
 <h1>&quot;Onu&quot; is not 10: Turkish number words that are not numbers</h1>
 <p class="sub">In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.</p>
+
 </div>
+<div class="layout">
+<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<li><a href="#how-often-a-number-word-is-not-a-number">How often a number word is not a number</a></li>
+<li><a href="#rules-and-what-they-cost">Rules, and what they cost</a></li>
+<li><a href="#what-wikipedia-does-not-contain">What Wikipedia does not contain</a></li>
+<li><a href="#what-i-would-do-now">What I would do now</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></nav>
 <main class="post">
 <p>A voice agent hears "onu da kapatmak istiyorum" (<em>I want to close that one too</em>). Some recognisers write
 numbers in words: models trained on spoken-form transcripts, which is common for CTC and transducer
@@ -47,7 +58,7 @@ the first mistake for fewer of the second.</p>
 <p>I am writing a Turkish inverse normalization grammar, built by inverting the Turkish number grammar in
 NVIDIA/NeMo-text-processing#547. Inverting it is the easy part. The hard part is that many Turkish words
 look like number words and are not. Before choosing rules I wanted to know how often that happens.</p>
-<h2>How often a number word is not a number</h2>
+<h2 id="how-often-a-number-word-is-not-a-number">How often a number word is not a number</h2>
 <p>Common Voice publishes the Turkish sentences that its volunteers read aloud. Digits are not allowed in
 them, so every number is written in words. I used the three files in the Common Voice repository: 401,351
 lines, most of them from Wikipedia.</p>
@@ -130,7 +141,7 @@ patronym ("Abdullah bin Mesud"). The tens are safe: 0 of 20 for each of "yirmi" 
 proverb ("yetmiş kazaya uğrar"), "binde üç" (<em>three per thousand</em>), "onluk sistem" (<em>decimal system</em>) and
 vague amounts ("birkaç bin", "yarım milyar").
 Writing them in digits keeps the value but not the way anyone writes them.</p>
-<h2>Rules, and what they cost</h2>
+<h2 id="rules-and-what-they-cost">Rules, and what they cost</h2>
 <p>The grammar has one rule for each of the large groups above:</p>
 <ul>
 <li>"on" with a suffix is never the last word of a number: "otuz bin onu" is 30000 and "onu", not 30010;</li>
@@ -191,7 +202,7 @@ as "ellidir". The labels are the only check for that.</p>
 </ul>
 <p>On a separate held-out set, 185 checked Wikipedia and Wikinews sentences, the same grammar wrote 233 of
 239 numbers as in the original. 4 of the 6 it missed were bare "yüz".</p>
-<h2>What Wikipedia does not contain</h2>
+<h2 id="what-wikipedia-does-not-contain">What Wikipedia does not contain</h2>
 <p>The rule for "on" was measured on encyclopedia text, and encyclopedia text has almost no clock times.
 "Saat" followed by "on" in any form occurs 5 times in the 401,351 lines. A voice agent that books
 appointments hears it all day, and there "onda" and "ona" are 10:</p>
@@ -229,14 +240,14 @@ appointments hears it all day, and there "onda" and "ona" are 10:</p>
 mistake, but a booking agent would meet it in most calls. "Saat" before the number is the context a rule
 can use. "Ondan sonra arayın" (<em>call after that</em>, or <em>call after ten</em>) has no such context, and I would
 leave it as words.</p>
-<h2>What I would do now</h2>
+<h2 id="what-i-would-do-now">What I would do now</h2>
 <p>Read "on" with a suffix as 10 after "saat". Read bare "yüz" as 100 when a counted noun or a unit follows
 it ("metre", "kişi", "kopya"). In this sample the 3 faces were in phrases such a rule does not match:
 "yüz kasları" (<em>facial muscles</em>), "dış yüz" (<em>outer face</em>), "eğimli yüz şeklinde". Both rules come from
 this sample, so they need a new sample drawn after they are written.</p>
 <p>If you convert Turkish recogniser output to digits, count how often your converter touches "onu", "ona",
 "onun" and "yüzünden". In this sample they occurred 7, 5, 12 and 12 times, and none of them was a number.</p>
-<h2>Limits</h2>
+<h2 id="limits">Limits</h2>
 <ul>
 <li>Common Voice sentences are written text, mostly Wikipedia, read aloud. Call speech has more pronouns,
   more clock times and fewer patronyms. I did not measure call speech.</li>
@@ -254,13 +265,14 @@ this sample, so they need a new sample drawn after they are written.</p>
   that disagreed with the label; the list is in the repository.</li>
 <li>Clock times are shown with five sentences I wrote, not measured.</li>
 </ul>
-<h2>Reproduce</h2>
+<h2 id="reproduce">Reproduce</h2>
 <p>The sample, both labellings, the grammar outputs and the scripts are in
 <a href="https://github.com/dorukdumlu/tr-voice-eval/tree/43367e0/data/number-words">tr-voice-eval</a>, commit <code>43367e0</code>,
 under <code>data/number-words</code>; its README lists the commands. The grammar is branch
 <a href="https://github.com/dorukdumlu/NeMo-text-processing/tree/tr-itn"><code>tr-itn</code></a> of my NeMo-text-processing fork, commit
 <code>831d9d42</code>. The Common Voice files are not copied; download them at the commit given in the README.</p>
 </main>
+</div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>

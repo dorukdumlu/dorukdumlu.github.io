@@ -6,7 +6,14 @@
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google's endpoint</title>
+<link>https://dorukdumlu.com/blog/asr-nonspeech-streaming/</link>
+<guid>https://dorukdumlu.com/blog/asr-nonspeech-streaming/</guid>
+<pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
+<description>Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as "evet", at 1.3 s per real answer. Google's own endpoint: 1 of 412, at 2.8 s.</description>
+</item>
 <item>
 <title>Ğ is two bytes: how one caller's name could drop another call's hangup</title>
 <link>https://dorukdumlu.com/blog/esl-content-length-bytes/</link>
