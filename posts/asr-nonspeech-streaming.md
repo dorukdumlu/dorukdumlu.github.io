@@ -190,6 +190,12 @@ it, not a measurement of it.
 - The real answers are 26 clips from one speaker on a laptop microphone, recorded on request.
 - The sounds are clean and isolated. A cough in a real call sits next to speech and line noise.
 - The waits include the network round trip from Istanbul to the Google region.
+- The gate closes the stream 700 ms after speech, and I timed it on short answers. Closing at every short pause
+  inside a longer sentence costs more: on 112 synthetic sentences with pauses, a 0.2 s close ended 26 turns
+  mid-sentence, against 4 with Google's endpoint. A 0.4 s close ended 1, and the short answers the turn detector
+  judged complete still finished in about 1.1 s instead of 2.3 s. That follow-up times the end of the turn with
+  Pipecat's turn detection replayed over recorded events, so its seconds are not comparable with the ones above.
+  Details: [Pipecat issue #7567](https://github.com/pipecat-ai/pipecat/issues/7567).
 - Neither model returned an interim result for any clip or real answer, with `interim_results` on. I have
   not found why, so these runs say nothing about acting on interims.
 - "aha" and "he" count as yes-words in the scorer.
