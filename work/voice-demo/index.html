@@ -85,7 +85,7 @@ audio { width: 100%; margin-top: 16px; }
   <h1>Talk to a Turkish survey agent</h1>
   <dl class="meta">
     <div><dt>Language</dt><dd>Turkish, English glosses on screen</dd></div>
-    <div><dt>Length</dt><dd>Six questions, three minutes at most</dd></div>
+    <div><dt>Length</dt><dd>Four questions, three minutes at most</dd></div>
     <div><dt>Stack</dt><dd>Pipecat, ElevenLabs Scribe, Google Chirp 3 HD</dd></div>
     <div><dt>Your voice</dt><dd>Transcribed live, not recorded or stored</dd></div>
   </dl>
@@ -258,8 +258,9 @@ async function start() {
       onServerMessage: (m) => {
         const d = m?.data ?? m;
         if (d?.type !== "survey") return;
-        (d.say ?? []).forEach((t, i) => line("Agent", t, d.gloss?.[i]));
+        // events first: "not understood" belongs before the agent's re-ask, not after it
         (d.events ?? []).forEach(event);
+        (d.say ?? []).forEach((t, i) => line("Agent", t, d.gloss?.[i]));
         if ((d.events ?? []).some((e) => e.startsWith("resting"))) resting = true;
         for (const [k, v] of Object.entries(d.slots ?? {})) {
           const dt = document.createElement("dt"); dt.textContent = SLOT_NAMES[k] ?? k;
