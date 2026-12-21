@@ -30,7 +30,7 @@
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="2026-12-17">2026-12-17</time> · 12 min read</p>
+<p class="kicker"><time datetime="2026-12-17">2026-12-17</time> · 13 min read</p>
 <h1>A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</h1>
 <p class="sub">On 412 coughs, laughs, footsteps and other sounds on a phone line, Silero in front of Google&#x27;s Chirp 3 let 2 through as a yes. Waiting for Google&#x27;s own endpoint let 1 through, but a real short &quot;evet&quot; then waited 2.8 seconds for its transcript instead of 1.3. The benchmark number that started this, 168 yeses from chirp_2, measured how the clips were cut more than the model.</p>
 <dl class="stats"><div><dt>of 412 non-speech sounds became a yes for chirp_3 behind a Silero speech gate</dt><dd>2</dd></div><div><dt>from the end of a real &quot;evet&quot; to its transcript, with the gate</dt><dd>1.3 s</dd></div><div><dt>the same wait when Google&#x27;s own endpoint ends the turn</dt><dd>2.8 s</dd></div><div><dt>of the same 412 got a yes from chirp_2 in a batch benchmark</dt><dd>168</dd></div></dl>
@@ -273,6 +273,12 @@ it, not a measurement of it.</p>
 <li>The real answers are 26 clips from one speaker on a laptop microphone, recorded on request.</li>
 <li>The sounds are clean and isolated. A cough in a real call sits next to speech and line noise.</li>
 <li>The waits include the network round trip from Istanbul to the Google region.</li>
+<li>The gate closes the stream 700 ms after speech, and I timed it on short answers. Closing at every short pause
+  inside a longer sentence costs more: on 112 synthetic sentences with pauses, a 0.2 s close ended 26 turns
+  mid-sentence, against 4 with Google's endpoint. A 0.4 s close ended 1, and the short answers the turn detector
+  judged complete still finished in about 1.1 s instead of 2.3 s. That follow-up times the end of the turn with
+  Pipecat's turn detection replayed over recorded events, so its seconds are not comparable with the ones above.
+  Details: <a href="https://github.com/pipecat-ai/pipecat/issues/7567">Pipecat issue #7567</a>.</li>
 <li>Neither model returned an interim result for any clip or real answer, with <code>interim_results</code> on. I have
   not found why, so these runs say nothing about acting on interims.</li>
 <li>"aha" and "he" count as yes-words in the scorer.</li>
