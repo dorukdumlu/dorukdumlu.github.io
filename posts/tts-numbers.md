@@ -127,6 +127,8 @@ It is the dot from [One dot, three bugs](../one-dot-three-bugs/index.html), at t
 There, a sentence splitter took the dot in "3." for the end of a sentence. Here, the end of a sentence gets read
 as "3.".
 
+I reported it to Google as [issue 599361209](https://issuetracker.google.com/issues/599361209).
+
 ## Cartesia and Piper
 
 Cartesia Sonic 3 got 47 of 67 (58–80%). It read some amounts digit by digit, so "2450.75 TL" became "iki dört
