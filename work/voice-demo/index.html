@@ -210,6 +210,7 @@ function turnstileToken() {
 
 let client = null;
 let stoppedAt = 0;
+let resting = false;  // the agent said its recognizer quota for today is used up
 
 async function start() {
   $("start").disabled = true;
@@ -259,6 +260,7 @@ async function start() {
         if (d?.type !== "survey") return;
         (d.say ?? []).forEach((t, i) => line("Agent", t, d.gloss?.[i]));
         (d.events ?? []).forEach(event);
+        if ((d.events ?? []).some((e) => e.startsWith("resting"))) resting = true;
         for (const [k, v] of Object.entries(d.slots ?? {})) {
           const dt = document.createElement("dt"); dt.textContent = SLOT_NAMES[k] ?? k;
           const dd = document.createElement("dd"); dd.textContent = slotText(k, v);
@@ -266,7 +268,8 @@ async function start() {
         }
       },
       onDisconnected: () => {
-        say("Call ended.");
+        say(resting ? "The demo is resting for today: its daily speech budget is used up. Come back tomorrow." : "Call ended.");
+        if (resting) { $("start").hidden = true; return; }
         $("start").disabled = false;
         $("start").textContent = "Start again";
         $("start").onclick = run;
