@@ -68,7 +68,16 @@ ul.try { margin: 0; padding-left: 20px; }
 audio { width: 100%; margin-top: 16px; }
 @media (max-width: 860px) {
   :root { --pad: 24px; }
-  .hero { padding-top: 140px; }
+  header.top { padding: 20px 24px; gap: 16px; font-size: 14px; line-height: 20px; }
+  .hero { padding: 104px var(--pad) 32px; }
+  .kicker { margin-bottom: 12px; }
+  h1 { font-size: 40px; margin-bottom: 28px; }
+  .meta { gap: 10px; padding-top: 16px; font-size: 15px; line-height: 21px; }
+  .meta div { display: grid; grid-template-columns: 96px 1fr; }
+  .meta dd { margin: 0; }
+  section { gap: 12px; padding: 28px 0; }
+  .meta div:nth-child(3) { display: none; }  /* the stack: the start button has to fit on the first screen */
+  .body { font-size: 16px; line-height: 24px; }
   .meta, section, .panel { grid-template-columns: minmax(0, 1fr); }
   h2 { font-size: 36px; line-height: 40px; }
 }
@@ -136,6 +145,7 @@ audio { width: 100%; margin-top: 16px; }
       <li>Cough or laugh instead of answering, and watch whether it counts as an answer.</li>
       <li>Talk over the agent, and see what makes it stop.</li>
       <li>Correct yourself: <em>"dört, yok yok beş"</em>.</li>
+      <li>Say nothing, or ask it to stop: <em>"kapatır mısınız?"</em></li>
     </ul>
   </div>
 </section>
@@ -225,11 +235,25 @@ const loadClient = () => import(`https://esm.sh/@pipecat-ai/client-js@${PIN.clie
 const loadDaily = () => import(`https://esm.sh/@pipecat-ai/daily-transport@${PIN.daily}`);
 
 let client = null;
-let stoppedAt = 0;
 let resting = false;  // the agent said its recognizer quota for today is used up
+
+// Before the bot check and the session: a refusal must not cost one of the visitor's daily calls.
+async function askForMicrophone() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((t) => t.stop());
+    return true;
+  } catch (e) {
+    say(e.name === "NotFoundError" ? "No microphone was found. Connect one and try again."
+      : "The agent needs your microphone. Allow it for this site in your browser, then try again.");
+    return false;
+  }
+}
 
 async function start() {
   $("start").disabled = true;
+  say("Asking for your microphone…");
+  if (!(await askForMicrophone())) { $("start").disabled = false; return; }
   say("Loading the call client…");
   const { PipecatClient } = await loadClient();
   let transport, params;
@@ -256,7 +280,8 @@ async function start() {
   // a second call starts with an empty page
   $("log").replaceChildren();
   $("slots").replaceChildren();
-  stoppedAt = 0;
+  $("lat").textContent = "-";
+  $("latnote").textContent = "";
   client = new PipecatClient({
     transport, enableMic: true, enableCam: false,
     callbacks: {
@@ -268,15 +293,16 @@ async function start() {
       },
       onBotReady: () => { say("Connected. The agent speaks first."); $("panel").hidden = false; },
       onUserTranscript: (d) => { if (d.final) line("You", d.text); },
-      onUserStoppedSpeaking: () => { stoppedAt = performance.now(); },
-      onBotStartedSpeaking: () => {
-        if (!stoppedAt) return;
-        $("latnote").textContent = "measured in your browser";
-        $("lat").textContent = `${((performance.now() - stoppedAt) / 1000).toFixed(1)} s`;
-        stoppedAt = 0;
-      },
+      onDeviceError: () => say("The microphone stopped working. Check it, then start again."),
       onServerMessage: (m) => {
         const d = m?.data ?? m;
+        // The agent's own figure: the browser only learns that you stopped once the words are recognized,
+        // which is a moment before the agent answers.
+        if (d?.type === "latency") {
+          $("lat").textContent = `${(d.ms / 1000).toFixed(1)} s`;
+          $("latnote").textContent = "measured by the agent, without your network";
+          return;
+        }
         if (d?.type !== "survey") return;
         // events first: "not understood" belongs before the agent's re-ask, not after it
         (d.events ?? []).forEach(event);
