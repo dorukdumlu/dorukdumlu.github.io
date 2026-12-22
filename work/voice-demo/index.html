@@ -196,17 +196,33 @@ async function status() {
   } catch { return false; }
 }
 
-function turnstileToken() {
-  return new Promise((resolve, reject) => {
+// Fetched when the page opens, so the click only waits for the agent.
+let turnstileScript = null;
+function loadTurnstile() {
+  turnstileScript ??= new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    s.onload = () => window.turnstile.render("#turnstile", {
-      sitekey, callback: resolve, "error-callback": () => reject(new Error("turnstile")),
-    });
-    s.onerror = () => reject(new Error("turnstile"));
+    s.onload = resolve;
+    s.onerror = () => { turnstileScript = null; reject(new Error("turnstile")); };
     document.head.append(s);
   });
+  return turnstileScript;
 }
+
+let widget = null;
+async function turnstileToken() {
+  await loadTurnstile();
+  // a token works once: a second call needs a new widget
+  if (widget !== null) window.turnstile.remove(widget);
+  return new Promise((resolve, reject) => {
+    widget = window.turnstile.render("#turnstile", {
+      sitekey, callback: resolve, "error-callback": () => reject(new Error("turnstile")),
+    });
+  });
+}
+
+const loadClient = () => import(`https://esm.sh/@pipecat-ai/client-js@${PIN.client}`);
+const loadDaily = () => import(`https://esm.sh/@pipecat-ai/daily-transport@${PIN.daily}`);
 
 let client = null;
 let stoppedAt = 0;
@@ -215,7 +231,7 @@ let resting = false;  // the agent said its recognizer quota for today is used u
 async function start() {
   $("start").disabled = true;
   say("Loading the call client…");
-  const { PipecatClient } = await import(`https://esm.sh/@pipecat-ai/client-js@${PIN.client}`);
+  const { PipecatClient } = await loadClient();
   let transport, params;
   if (local) {
     const { SmallWebRTCTransport } = await import(`https://esm.sh/@pipecat-ai/small-webrtc-transport@${PIN.small}`);
@@ -225,14 +241,14 @@ async function start() {
   } else {
     say("Checking you are not a bot…");
     const token = await turnstileToken();
-    say("Starting the agent. A cold start takes about ten seconds.");
+    say("Waking the agent up. It sleeps between visitors, so this can take 15 seconds or more.");
     const r = await fetch(`${worker}/session`, {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turnstile: token }),
     });
     if (r.status === 429) { say("The demo is busy or you have used today's calls. Try again later."); return; }
     if (!r.ok) { say("The agent did not start. Try again in a minute."); $("start").disabled = false; return; }
     const s = await r.json();
-    const { DailyTransport } = await import(`https://esm.sh/@pipecat-ai/daily-transport@${PIN.daily}`);
+    const { DailyTransport } = await loadDaily();
     transport = new DailyTransport();
     params = { url: s.room, token: s.token };
   }
@@ -293,6 +309,7 @@ function run() {
 status().then((open) => {
   if (!open) { $("start").hidden = true; $("closed").hidden = false; return; }
   $("start").onclick = run;
+  if (!local) for (const load of [loadClient, loadDaily, loadTurnstile]) load().catch(() => {});  // the click tries again
 });
 </script>
 </body>
