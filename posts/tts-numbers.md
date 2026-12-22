@@ -20,6 +20,7 @@ notes:
   - Doruk listened to el-flash-v2-5-daniel zero-02 (0718) and money-02 (1.000 TL) on 2026-12-21; both garbled.
   - Listening sample: 15 of the 44 el-flash-v2-5-daniel raw misses, random.seed(20261221), ids and verdicts in tr-tts-norm-bench results/tts_input/listen_el_default.json. Doruk, 2026-12-21: 3 wrong number (ctrl-02, dec-04, money-06), 12 garbled, 0 right. Wilson 0/15: 0–20%.
   - Intervals: Wilson 95%.
+  - Latency: tr-tts-norm-bench asr/latency_elevenlabs.py --score results/latency/*.json, run 2026-12-22, auto against on. HTTP 50 pairs per group, +59 ms (47 to 76) with numbers, +18 (10 to 26) without; WebSocket 40 pairs, +42 (5 to 61) and +22 (6 to 37). Median of paired differences, bootstrap 95%.
   - Fact check by a separate review pass on 2026-12-21; its fixes are applied. Prose rewritten 2026-12-21, numbers unchanged.
 ---
 
@@ -95,6 +96,10 @@ enabled by default for all TTS models". For Turkish on Flash, `auto` did not beh
 same voice got 64 of 67 (88–98%). The three it still missed are times read with the zeros spoken, such as
 "sıfır dokuz sıfır sıfır" for 09:00.
 
+`"on"` costs little time. On lines with numbers, the first audio came 59 ms later over HTTP and 42 ms later over
+the WebSocket. Those are medians, 50 and 40 pairs of requests, with `auto` at 202 and 326 ms. On lines without
+numbers it added about 20 ms.
+
 The same guide points to Multilingual v2 for reading numbers in a more natural way. In Turkish it got 24 of 67
 (25–48%), and v3 got 33 (38–61%). Neither got `language_code`: Multilingual v2 does not accept it, and I left
 it out for v3. I only tried `"on"` with Flash, so I cannot say what it does for the other two.
@@ -157,8 +162,8 @@ turkce-normalize includes fixes I contributed for failures on these same lines.
 
 ## What to check
 
-- **ElevenLabs:** set `apply_text_normalization` to `"on"`, measure what it adds to time to first byte, and
-  still listen to your own numbers. 64 of 67 is not 67.
+- **ElevenLabs:** set `apply_text_normalization` to `"on"`. It added 40 to 60 ms on lines with numbers. Still
+  listen to your own numbers: 64 of 67 is not 67.
 - **Google:** do not let a number sit right before a full stop. End the sentence with a word, or spell the
   number out before it reaches the TTS. Write times with a colon, and write "TL" or "lira" instead of "₺".
 - **Google, Cartesia, Piper:** with a normalizer in front, each of them got 65 of 67 or better.
@@ -169,9 +174,8 @@ turkce-normalize includes fixes I contributed for failures on these same lines.
   addresses, units, plates or names.
 - One run per line, with no `seed`. I did not repeat any run, so I do not know how far the scores move between
   runs. Two voices for ElevenLabs Flash, one for the other ElevenLabs models and for Cartesia, four for Google.
-- I did not measure latency. ElevenLabs' own API treats normalization as a latency cost: its deprecated
-  `optimize_streaming_latency` level 4 turns the normalizer off. Measure what `"on"` adds to time to first byte
-  before turning it on for Flash.
+- I measured latency on ten lines with one voice, from one machine on one evening, and only for ElevenLabs Flash.
+  Your totals will differ with your network.
 - "Right" means what two recognisers wrote down. Both score 67 of 67 on the spelled-out readings, but they can
   still mishear a line that is badly spoken. I listened to 15 random ElevenLabs misses, and to none of the misses
   from the other services.
@@ -192,9 +196,10 @@ python asr/probe_period.py --voice tr-TR-Standard-A --out audio/period/google-st
 python asr/transcribe.py balbal --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__balbal-v2.json
 python asr/transcribe.py whisper --model large-v3-turbo --compute-type float32 --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__whisper-large-v3-turbo.json
 python asr/probe_period.py --score results/tts_input/period/*.json
+python asr/latency_elevenlabs.py --api http --out results/latency/elevenlabs-http.json   # and --api ws --rounds 8
 ```
 
-Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), commit [`2359488`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/235948811e5d303d358699c7ba27c4c5d8d42b8d). ElevenLabs
+Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), commit [`93eaa31`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/93eaa31c2cbdef676aa778167fe297d8f6f258da). ElevenLabs
 and Cartesia keys come from the environment or a dotenv file (`--keys`). Google uses Application Default
 Credentials.
 
