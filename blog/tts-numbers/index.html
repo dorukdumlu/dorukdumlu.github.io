@@ -208,10 +208,11 @@ instalment. Google applies the same rule when the dot is the end of the sentence
 
 <p>So <em>"Your remaining debt is 1250."</em> is read as <em>"Your remaining debt is the 1250th."</em> To see how often this
 happens, I wrote 20 sentences that end in an amount, a count or a code. Each went to four Google voices twice,
-with and without the full stop, and balbal-v2 transcribed them. With the full stop, 77 of 80 readings came back
-as ordinals (90–99%). Without it, 0 of 80 did (0–5%).</p>
-<p>All three exceptions are one sentence, "Bu ayki ekstre tutarınız 3480.", heard as "seksen iki" on three voices.
-That is probably "sekseninci" misheard, but I have not listened to it. The 67 lines show the same thing. Every
+with and without the full stop, and the same two recognisers transcribed them. With the full stop, each heard 77
+of 80 readings as ordinals (90–99%), and at least one of them heard an ordinal in all 80. Without it, neither
+heard any (0–5%).</p>
+<p>balbal-v2's three exceptions are one sentence, "Bu ayki ekstre tutarınız 3480.", which it wrote as "seksen iki".
+Whisper wrote "sekseninci" for the same audio. Whisper's three are readings it wrote in digits. The 67 lines show the same thing. Every
 Google voice ended "Kartınızın son dört hanesi 4821." with "yirmi birinci" (<em>twenty-first</em>).</p>
 <p>This matters because an LLM ends its sentences with a full stop, and an amount is often the last thing in the
 sentence. The same rule turns "saat 14.45'te" into "saat on dördüncü kırk beşte". With a colon, <code>14:45</code> is read
@@ -254,9 +255,9 @@ turkce-normalize includes fixes I contributed for failures on these same lines.<
 <li>I did not measure latency. ElevenLabs' own API treats normalization as a latency cost: its deprecated
   <code>optimize_streaming_latency</code> level 4 turns the normalizer off. Measure what <code>"on"</code> adds to time to first byte
   before turning it on for Flash.</li>
-<li>"Right" means what two recognisers wrote down, and for the full-stop test, what one wrote down. Both score 67
-  of 67 on the spelled-out readings, but they can still mishear a line that is badly spoken. I listened to 15
-  random ElevenLabs misses, and to none of the misses from the other services.</li>
+<li>"Right" means what two recognisers wrote down. Both score 67 of 67 on the spelled-out readings, but they can
+  still mishear a line that is badly spoken. I listened to 15 random ElevenLabs misses, and to none of the misses
+  from the other services.</li>
 <li>The 8 kHz phone band is harder than the 16 or 24 kHz the TTS produces. It is the same for every column.</li>
 <li>My scorer does not accept every correct reading. I added three by hand, listed above.</li>
 <li>Tested in December 2026. These services change their models without changing the model name.</li>
@@ -270,9 +271,10 @@ python asr/transcribe.py whisper --model large-v3-turbo --audio audio/raw/google
 python asr/score_tts.py results/tts_input/asr
 python asr/probe_period.py --voice tr-TR-Standard-A --out audio/period/google-standard-a
 python asr/transcribe.py balbal --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__balbal-v2.json
+python asr/transcribe.py whisper --model large-v3-turbo --compute-type float32 --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__whisper-large-v3-turbo.json
 python asr/probe_period.py --score results/tts_input/period/*.json
 </code></pre>
-<p>Repository: <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>, commit <a href="https://github.com/dorukdumlu/tr-tts-norm-bench/commit/6b1ea151c21de766525f5dde0a1b74dea3ca68c6"><code>6b1ea15</code></a>. ElevenLabs
+<p>Repository: <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>, commit <a href="https://github.com/dorukdumlu/tr-tts-norm-bench/commit/235948811e5d303d358699c7ba27c4c5d8d42b8d"><code>2359488</code></a>. ElevenLabs
 and Cartesia keys come from the environment or a dotenv file (<code>--keys</code>). Google uses Application Default
 Credentials.</p>
 <script>

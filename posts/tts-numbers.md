@@ -15,7 +15,7 @@ blocked:
 notes:
   - 67-line table: tr-tts-norm-bench asr/score_tts.py results/tts_input/asr (pivot table at the end of its output), run 2026-12-21. Brackets are its lenient column.
   - Hand-accepted as right, not by the scorer: Google's IBAN and 2024-118734 in pairs of digits (id-02, id-03, each Google voice); ElevenLabs "on" IBAN grouped as thousands (id-02). Values checked digit by digit.
-  - Period rate: asr/probe_period.py --score results/tts_input/period/*.json, balbal-v2 only. dot-02 ("3480.") came back as "seksen iki" on 3 voices.
+  - Period rate: asr/probe_period.py --score results/tts_input/period/*.json, balbal-v2 and Whisper large-v3-turbo, 77 of 80 each, 80 of 80 by either, 74 by both. dot-02 ("3480."): balbal "seksen iki" on 3 voices, Whisper "sekseninci" on all 4.
   - ElevenLabs docs read 2026-12-21: api-reference/text-to-speech/convert (apply_text_normalization, default auto) and best-practices/prompting/normalization, which now redirects to overview/capabilities/text-to-speech/best-practices#text-normalization ("Normalization is enabled by default for all TTS models"). Both re-read 2026-12-21 before publishing; quote unchanged. The convert page also lists optimize_streaming_latency 4 as "text normalizer turned off for even more latency savings" (deprecated).
   - Doruk listened to el-flash-v2-5-daniel zero-02 (0718) and money-02 (1.000 TL) on 2026-12-21; both garbled.
   - Listening sample: 15 of the 44 el-flash-v2-5-daniel raw misses, random.seed(20261221), ids and verdicts in tr-tts-norm-bench results/tts_input/listen_el_default.json. Doruk, 2026-12-21: 3 wrong number (ctrl-02, dec-04, money-06), 12 garbled, 0 right. Wilson 0/15: 0–20%.
@@ -112,11 +112,12 @@ instalment. Google applies the same rule when the dot is the end of the sentence
 
 So *"Your remaining debt is 1250."* is read as *"Your remaining debt is the 1250th."* To see how often this
 happens, I wrote 20 sentences that end in an amount, a count or a code. Each went to four Google voices twice,
-with and without the full stop, and balbal-v2 transcribed them. With the full stop, 77 of 80 readings came back
-as ordinals (90–99%). Without it, 0 of 80 did (0–5%).
+with and without the full stop, and the same two recognisers transcribed them. With the full stop, each heard 77
+of 80 readings as ordinals (90–99%), and at least one of them heard an ordinal in all 80. Without it, neither
+heard any (0–5%).
 
-All three exceptions are one sentence, "Bu ayki ekstre tutarınız 3480.", heard as "seksen iki" on three voices.
-That is probably "sekseninci" misheard, but I have not listened to it. The 67 lines show the same thing. Every
+balbal-v2's three exceptions are one sentence, "Bu ayki ekstre tutarınız 3480.", which it wrote as "seksen iki".
+Whisper wrote "sekseninci" for the same audio. Whisper's three are readings it wrote in digits. The 67 lines show the same thing. Every
 Google voice ended "Kartınızın son dört hanesi 4821." with "yirmi birinci" (*twenty-first*).
 
 This matters because an LLM ends its sentences with a full stop, and an amount is often the last thing in the
@@ -171,9 +172,9 @@ turkce-normalize includes fixes I contributed for failures on these same lines.
 - I did not measure latency. ElevenLabs' own API treats normalization as a latency cost: its deprecated
   `optimize_streaming_latency` level 4 turns the normalizer off. Measure what `"on"` adds to time to first byte
   before turning it on for Flash.
-- "Right" means what two recognisers wrote down, and for the full-stop test, what one wrote down. Both score 67
-  of 67 on the spelled-out readings, but they can still mishear a line that is badly spoken. I listened to 15
-  random ElevenLabs misses, and to none of the misses from the other services.
+- "Right" means what two recognisers wrote down. Both score 67 of 67 on the spelled-out readings, but they can
+  still mishear a line that is badly spoken. I listened to 15 random ElevenLabs misses, and to none of the misses
+  from the other services.
 - The 8 kHz phone band is harder than the 16 or 24 kHz the TTS produces. It is the same for every column.
 - My scorer does not accept every correct reading. I added three by hand, listed above.
 - Tested in December 2026. These services change their models without changing the model name.
@@ -189,10 +190,11 @@ python asr/transcribe.py whisper --model large-v3-turbo --audio audio/raw/google
 python asr/score_tts.py results/tts_input/asr
 python asr/probe_period.py --voice tr-TR-Standard-A --out audio/period/google-standard-a
 python asr/transcribe.py balbal --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__balbal-v2.json
+python asr/transcribe.py whisper --model large-v3-turbo --compute-type float32 --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__whisper-large-v3-turbo.json
 python asr/probe_period.py --score results/tts_input/period/*.json
 ```
 
-Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), commit [`6b1ea15`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/6b1ea151c21de766525f5dde0a1b74dea3ca68c6). ElevenLabs
+Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), commit [`2359488`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/235948811e5d303d358699c7ba27c4c5d8d42b8d). ElevenLabs
 and Cartesia keys come from the environment or a dotenv file (`--keys`). Google uses Application Default
 Credentials.
 
