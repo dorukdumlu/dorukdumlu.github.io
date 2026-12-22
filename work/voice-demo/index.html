@@ -253,6 +253,10 @@ async function start() {
     params = { url: s.room, token: s.token };
   }
 
+  // a second call starts with an empty page
+  $("log").replaceChildren();
+  $("slots").replaceChildren();
+  stoppedAt = 0;
   client = new PipecatClient({
     transport, enableMic: true, enableCam: false,
     callbacks: {
