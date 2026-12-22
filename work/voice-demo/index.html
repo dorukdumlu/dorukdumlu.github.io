@@ -279,8 +279,10 @@ async function start() {
         (d.say ?? []).forEach((t, i) => line("Agent", t, d.gloss?.[i]));
         if ((d.events ?? []).some((e) => e.startsWith("resting"))) resting = true;
         for (const [k, v] of Object.entries(d.slots ?? {})) {
+          const old = $("slots").querySelector(`dd[data-k="${k}"]`);
+          if (old) { old.textContent = slotText(k, v); continue; }  // the caller corrected it
           const dt = document.createElement("dt"); dt.textContent = SLOT_NAMES[k] ?? k;
-          const dd = document.createElement("dd"); dd.textContent = slotText(k, v);
+          const dd = document.createElement("dd"); dd.textContent = slotText(k, v); dd.dataset.k = k;
           $("slots").append(dt, dd);
         }
       },
