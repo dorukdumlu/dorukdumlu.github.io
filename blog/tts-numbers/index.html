@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64 · Doruk Dumlu</title>
+<meta name="description" content="ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads &quot;1250.&quot; as &quot;1250th&quot;.">
+<meta name="author" content="Doruk Dumlu">
+<link rel="canonical" href="https://dorukdumlu.com/blog/tts-numbers/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64">
+<meta property="og:description" content="ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads &quot;1250.&quot; as &quot;1250th&quot;.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/tts-numbers/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="article:published_time" content="2026-12-21">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/syne.css">
+<link rel="stylesheet" href="/assets/post.css?v=3">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/blog/">All posts</a>
+</header>
+<div class="hero">
+<p class="kicker"><time datetime="2026-12-21">2026-12-21</time> · 9 min read</p>
+<h1>ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</h1>
+<p class="sub">I sent 67 lines a Turkish bank&#x27;s voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got the numbers right in 23 by default and in 64 with one setting. Google read a number before a full stop as an ordinal in 77 of 80 readings.</p>
+<dl class="stats"><div><dt>of 67 lines with the numbers right, ElevenLabs Flash v2.5 with default settings</dt><dd>23</dd></div><div><dt>of 67 with apply_text_normalization set to &quot;on&quot;</dt><dd>64</dd></div><div><dt>of 80 readings ending in a number and a full stop heard as an ordinal, four Google voices</dt><dd>77</dd></div><div><dt>of 67 for Google and Piper with any of three normalizers in front</dt><dd>65–67</dd></div></dl>
+</div>
+<div class="layout">
+<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<li><a href="#the-measurement">The measurement</a></li>
+<li><a href="#elevenlabs-the-default-gets-23-of-67">ElevenLabs: the default gets 23 of 67</a></li>
+<li><a href="#google-a-full-stop-after-a-number-makes-it-an-ordinal">Google: a full stop after a number makes it an ordinal</a></li>
+<li><a href="#cartesia-and-piper">Cartesia and Piper</a></li>
+<li><a href="#with-a-normalizer-first">With a normalizer first</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></nav>
+<main class="post">
+<p>Ask ElevenLabs Flash v2.5 to say "Doğrulama kodunuz 0718." (<em>"Your verification code is 0718."</em>) with Turkish
+set as the language. You will not hear a number. One speech recogniser wrote down "sinks", the other "SYNX".</p>
+<p>Spell the code out as "sıfır yedi bir sekiz" and the same voice says it fine. Leave the digits in and set
+<code>apply_text_normalization</code> to <code>"on"</code>, and it says it fine too. The default is <code>"auto"</code>.</p>
+<p>I went in with a narrow question. Does a Turkish voice agent still need a text normalizer between the LLM and
+the TTS, now that the big TTS services normalize text themselves? So I sent them lines the way an LLM writes
+them, with digits and symbols, and checked what came out.</p>
+<h2 id="the-measurement">The measurement</h2>
+<p>I reused the 67 lines from my <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">normalizer benchmark</a>. They
+are things a bank or insurer's agent says: dates, verification codes, phone numbers, IBANs, times, rates,
+amounts and ordinals. A few are controls, with a plain number in a plain sentence. Each line comes with the
+readings I accept.</p>
+<p>Each line went to the TTS in up to five forms. "As written" is the line with its digits. "Spoken" is my
+accepted reading, already in words. The other three are what three open-source Turkish normalizers make of the
+line.</p>
+<p>I band-limited the audio to 8 kHz, as on a phone line, and had two recognisers transcribe it: balbal-v2 and
+Whisper large-v3-turbo. A line counts as right when either of them heard its numbers right.</p>
+<p>That puts a recogniser between me and the audio, so the "spoken" column is there as a control. Every voice I
+ran it on scores 67 of 67. When one of those voices then misses a line in another column, the likely cause is
+the audio, not the recognisers. I did not run the control for the three ElevenLabs rows with an empty "spoken" cell.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>TTS</th>
+<th>spoken</th>
+<th>as written</th>
+<th>as written, normalization <code>"on"</code></th>
+<th>turkce-normalize</th>
+<th>normalizer-tr</th>
+<th>trnorm-js</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ElevenLabs Flash v2.5, voice Daniel</td>
+<td>67</td>
+<td>23 (25)</td>
+<td>64</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>ElevenLabs Flash v2.5, voice Matilda</td>
+<td></td>
+<td>21 (23)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>ElevenLabs Multilingual v2, Daniel</td>
+<td></td>
+<td>24 (27)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>ElevenLabs v3, Daniel</td>
+<td></td>
+<td>33 (34)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Google Chirp 3 HD, Kore</td>
+<td>67</td>
+<td>53 (58)</td>
+<td></td>
+<td>65</td>
+<td>66</td>
+<td>65</td>
+</tr>
+<tr>
+<td>Google Chirp 3 HD, Charon</td>
+<td>67</td>
+<td>54 (59)</td>
+<td></td>
+<td>65</td>
+<td>65</td>
+<td>65</td>
+</tr>
+<tr>
+<td>Google WaveNet, tr-TR-Wavenet-E</td>
+<td>67</td>
+<td>60</td>
+<td></td>
+<td>67</td>
+<td>66</td>
+<td>65</td>
+</tr>
+<tr>
+<td>Google Standard, tr-TR-Standard-A</td>
+<td>67</td>
+<td>60</td>
+<td></td>
+<td>67</td>
+<td>66</td>
+<td>65</td>
+</tr>
+<tr>
+<td>Cartesia Sonic 3, Kerem</td>
+<td>67</td>
+<td>47 (49)</td>
+<td></td>
+<td>67</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Piper, tr_TR-dfki-medium</td>
+<td>67</td>
+<td>42</td>
+<td></td>
+<td>67</td>
+<td>65</td>
+<td>65</td>
+</tr>
+</tbody>
+</table></div>
+<p>The numbers in brackets also accept a decimal read without "virgül" (<em>comma</em>), like "otuz dört yetmiş beş"
+for <code>34,75</code>. People say prices that way, but my list of accepted readings does not include it.</p>
+<p>Three readings my scorer rejects are in the table as right. Google reads the IBAN and the policy number
+<code>2024-118734</code> in pairs of digits, and ElevenLabs with <code>"on"</code> reads the IBAN in groups of three. I checked them
+digit by digit, and the values are correct. That is 2 lines on each Google row and 1 on ElevenLabs <code>"on"</code>.</p>
+<h2 id="elevenlabs-the-default-gets-23-of-67">ElevenLabs: the default gets 23 of 67</h2>
+<p>With default settings, Flash v2.5 got 23 of 67 lines right (95% interval 24–46%). A second voice got 21
+(22–43%). Most of the misses are not near misses. The number is dropped, or it turns into some other sound.</p>
+<p>"1.000 TL" came back as "bir dibin değil". "14.03.1988" came back as "on dört bin yüz sekiz". Some things the
+default reads well: all five ordinals, <code>%15</code> and <code>14:45</code>. Written the other way round, <code>15%</code> failed.</p>
+<p>A recogniser can be wrong, so I listened to 15 of the 44 misses, picked at random. In none of them did I hear
+the right number (0 of 15, 0–20%). Three said a wrong number. One was a plain control sentence: "1.250 kişi" came out as "bir birki yüz elli
+kişi". The other 12 were too garbled to make out a number at all, two more controls among them.</p>
+<div class="listen fig" data-listen>
+<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-default.wav" aria-pressed="false">▶ Default</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd class="yes">Doğrulama kodunuz sinks.</dd></dl></div>
+<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-on.wav" aria-pressed="false">▶ Normalization on</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd>Doğrulama kodunuz sıfır yedi bir sekiz.</dd></dl></div>
+</div>
+
+<p>The setting is <code>apply_text_normalization</code>, and it takes <code>auto</code>, <code>on</code> or <code>off</code>. ElevenLabs'
+<a href="https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices#text-normalization">normalization guide</a> says "Normalization is
+enabled by default for all TTS models". For Turkish on Flash, <code>auto</code> did not behave like <code>on</code>. With <code>"on"</code>, the
+same voice got 64 of 67 (88–98%). The three it still missed are times read with the zeros spoken, such as
+"sıfır dokuz sıfır sıfır" for 09:00.</p>
+<p>The same guide points to Multilingual v2 for reading numbers in a more natural way. In Turkish it got 24 of 67
+(25–48%), and v3 got 33 (38–61%). Neither got <code>language_code</code>: Multilingual v2 does not accept it, and I left
+it out for v3. I only tried <code>"on"</code> with Flash, so I cannot say what it does for the other two.</p>
+<h2 id="google-a-full-stop-after-a-number-makes-it-an-ordinal">Google: a full stop after a number makes it an ordinal</h2>
+<p>In written Turkish, a dot after a number makes it an ordinal. "3. taksit" is "üçüncü taksit", the third
+instalment. Google applies the same rule when the dot is the end of the sentence.</p>
+<div class="listen fig" data-listen>
+<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/google-1250-dot.wav" aria-pressed="false">▶ With the full stop</button><dl><dt>sent</dt><dd>Kalan borcunuz 1250.</dd><dt>heard</dt><dd class="yes">Kalan borcunuz bin iki yüz ellinci.</dd></dl></div>
+<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/google-1250-nodot.wav" aria-pressed="false">▶ Without it</button><dl><dt>sent</dt><dd>Kalan borcunuz 1250</dd><dt>heard</dt><dd>Kalan borcunuz bin iki yüz elli.</dd></dl></div>
+</div>
+
+<p>So <em>"Your remaining debt is 1250."</em> is read as <em>"Your remaining debt is the 1250th."</em> To see how often this
+happens, I wrote 20 sentences that end in an amount, a count or a code. Each went to four Google voices twice,
+with and without the full stop, and balbal-v2 transcribed them. With the full stop, 77 of 80 readings came back
+as ordinals (90–99%). Without it, 0 of 80 did (0–5%).</p>
+<p>All three exceptions are one sentence, "Bu ayki ekstre tutarınız 3480.", heard as "seksen iki" on three voices.
+That is probably "sekseninci" misheard, but I have not listened to it. The 67 lines show the same thing. Every
+Google voice ended "Kartınızın son dört hanesi 4821." with "yirmi birinci" (<em>twenty-first</em>).</p>
+<p>This matters because an LLM ends its sentences with a full stop, and an amount is often the last thing in the
+sentence. The same rule turns "saat 14.45'te" into "saat on dördüncü kırk beşte". With a colon, <code>14:45</code> is read
+correctly. Google also drops the lira sign, so "₺250" and "49,90₺" come out as bare numbers.</p>
+<p>It is the dot from <a href="../one-dot-three-bugs/index.html">One dot, three bugs</a>, at the other end of the pipeline.
+There, a sentence splitter took the dot in "3." for the end of a sentence. Here, the end of a sentence gets read
+as "3.".</p>
+<p>I reported it to Google as <a href="https://issuetracker.google.com/issues/599361209">issue 599361209</a>.</p>
+<h2 id="cartesia-and-piper">Cartesia and Piper</h2>
+<p>Cartesia Sonic 3 got 47 of 67 (58–80%). It read some amounts digit by digit, so "2450.75 TL" became "iki dört
+beş sıfır yedi beş". It said <code>15%</code> as "on beş yüzde", and it skipped a digit in a phone number.</p>
+<p>Piper passes the text to espeak-ng and got 42 of 67 (51–73%). All 6 dates written with dots came out with
+"nokta" (<em>point</em>) between the parts: "on dört nokta sıfır üç nokta…". The two dates written with a slash and a
+dash were wrong as well. It dropped the ordinal in all 4 cases written with a dot, so "3. taksiti" became "üç
+taksiti". And "09:00" came out as "dokuz sıfır sıfır".</p>
+<h2 id="with-a-normalizer-first">With a normalizer first</h2>
+<p>I put the three normalizers in front of the four Google voices and Piper, and turkce-normalize in front of
+Cartesia. Every one of those runs scored 65 to 67. I did not put a normalizer in front of ElevenLabs.</p>
+<p>Most of the lines still missed are the normalizers' own mistakes. trnorm-js reads <code>2024-118734</code> with "ila"
+(<em>to</em>), as if it were a range. It also reads the tracking number <code>7340 1129 58</code> as thousands. normalizer-tr reads
+<code>2024-118734</code> as two large numbers with "tire" (<em>dash</em>) between them.</p>
+<p>Some misses were the TTS's. Given "sıfır beş üç iki" followed by six "sıfır" and a "bir", Chirp 3 HD Kore was heard
+saying seven zeros. Both Chirp 3 HD voices added a digit to a long run of single digits at least once.</p>
+<p>I am not ranking the normalizers here. They are within two lines of each other, the lines are mine, and
+turkce-normalize includes fixes I contributed for failures on these same lines.</p>
+<h2 id="what-to-check">What to check</h2>
+<ul>
+<li><strong>ElevenLabs:</strong> set <code>apply_text_normalization</code> to <code>"on"</code>, measure what it adds to time to first byte, and
+  still listen to your own numbers. 64 of 67 is not 67.</li>
+<li><strong>Google:</strong> do not let a number sit right before a full stop. End the sentence with a word, or spell the
+  number out before it reaches the TTS. Write times with a colon, and write "TL" or "lira" instead of "₺".</li>
+<li><strong>Google, Cartesia, Piper:</strong> with a normalizer in front, each of them got 65 of 67 or better.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>67 lines from banking and insurance, all written by me. One line is worth 1.5 points. There are no
+  addresses, units, plates or names.</li>
+<li>One run per line, with no <code>seed</code>. I did not repeat any run, so I do not know how far the scores move between
+  runs. Two voices for ElevenLabs Flash, one for the other ElevenLabs models and for Cartesia, four for Google.</li>
+<li>I did not measure latency. ElevenLabs' own API treats normalization as a latency cost: its deprecated
+  <code>optimize_streaming_latency</code> level 4 turns the normalizer off. Measure what <code>"on"</code> adds to time to first byte
+  before turning it on for Flash.</li>
+<li>"Right" means what two recognisers wrote down, and for the full-stop test, what one wrote down. Both score 67
+  of 67 on the spelled-out readings, but they can still mishear a line that is badly spoken. I listened to 15
+  random ElevenLabs misses, and to none of the misses from the other services.</li>
+<li>The 8 kHz phone band is harder than the 16 or 24 kHz the TTS produces. It is the same for every column.</li>
+<li>My scorer does not accept every correct reading. I added three by hand, listed above.</li>
+<li>Tested in December 2026. These services change their models without changing the model name.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<pre><code class="language-bash">python asr/synth_input.py --voice tr-TR-Standard-A --source raw --out audio/raw/google-standard-a
+python asr/synth_api.py --engine elevenlabs:eleven_flash_v2_5:onwK4e9ZLuTAKqWW03F9 --source raw --out audio/raw/el-flash-v2-5-daniel
+python asr/synth_api.py --engine elevenlabs:eleven_flash_v2_5:onwK4e9ZLuTAKqWW03F9 --source raw --el-normalization on --out audio/raw-norm-on/el-flash-v2-5-daniel
+python asr/transcribe.py balbal --audio audio/raw/google-standard-a --out results/tts_input/asr/raw.google-standard-a__balbal-v2.json
+python asr/transcribe.py whisper --model large-v3-turbo --audio audio/raw/google-standard-a --out results/tts_input/asr/raw.google-standard-a__whisper-large-v3-turbo.json
+python asr/score_tts.py results/tts_input/asr
+python asr/probe_period.py --voice tr-TR-Standard-A --out audio/period/google-standard-a
+python asr/transcribe.py balbal --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__balbal-v2.json
+python asr/probe_period.py --score results/tts_input/period/*.json
+</code></pre>
+<p>Repository: <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>, commit <a href="https://github.com/dorukdumlu/tr-tts-norm-bench/commit/6b1ea151c21de766525f5dde0a1b74dea3ca68c6"><code>6b1ea15</code></a>. ElevenLabs
+and Cartesia keys come from the environment or a dotenv file (<code>--keys</code>). Google uses Application Default
+Credentials.</p>
+<script>
+(() => { const a = new Audio(); a.preload = "none"; let on = null;
+  const stop = () => { if (on) { on.setAttribute("aria-pressed", "false"); on.textContent = on.textContent.replace("■", "▶"); on = null; } };
+  a.addEventListener("ended", stop);
+  document.querySelectorAll("[data-listen] button").forEach(b => b.addEventListener("click", () => {
+    const same = on === b; a.pause(); stop(); if (same) return;
+    a.src = b.dataset.src; a.currentTime = 0; a.play(); on = b; b.setAttribute("aria-pressed", "true");
+    b.textContent = b.textContent.replace("▶", "■"); })); })();
+</script>
+</main>
+</div>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
+</body>
+</html>

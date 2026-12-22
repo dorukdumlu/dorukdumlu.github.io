@@ -6,7 +6,21 @@
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</title>
+<link>https://dorukdumlu.com/blog/tts-numbers/</link>
+<guid>https://dorukdumlu.com/blog/tts-numbers/</guid>
+<pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+<description>ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads "1250." as "1250th".</description>
+</item>
+<item>
+<title>Cartesia read a two-decimal Turkish price like a price once in 14 tries</title>
+<link>https://dorukdumlu.com/blog/cartesia-turkish-prices/</link>
+<guid>https://dorukdumlu.com/blog/cartesia-turkish-prices/</guid>
+<pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
+<description>Cartesia sonic-3's Turkish word timestamps are within tens of milliseconds of two reference models. Its two-decimal prices read right in 1 of 14.</description>
+</item>
 <item>
 <title>A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google's endpoint</title>
 <link>https://dorukdumlu.com/blog/asr-nonspeech-streaming/</link>
