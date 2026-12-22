@@ -173,6 +173,7 @@ function slotText(key, v) {
   if (key === "preferred") return `${v}, ${ITEMS[v]}`;
   if (key === "coffee_or_tea") return DRINKS[v] ?? v;
   if (key === "usual_time" && Array.isArray(v)) return v.map((p) => PARTS[p] ?? p).join(", ");
+  if (key === "usual_time" && v === "değişken") return "it varies";
   if (Array.isArray(v)) return `${v[0]} to ${v[1]}`;
   return String(v);
 }
