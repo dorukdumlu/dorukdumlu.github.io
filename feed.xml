@@ -47,7 +47,7 @@
 <link>https://dorukdumlu.com/blog/phone-asr-agreement/</link>
 <guid>https://dorukdumlu.com/blog/phone-asr-agreement/</guid>
 <pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
-<description>I labelled Turkish phone answers where two Whisper models agreed. In a random check of 30, I could not make out 3 myself, and wav2vec2 agreed with none of them.</description>
+<description>I labelled Turkish phone answers where two Whisper models agreed. In a random check of 26 such labels, I could not make out 2 of the clips myself.</description>
 </item>
 <item>
 <title>One dot, three bugs: how a Turkish voice agent says "3."</title>

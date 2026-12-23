@@ -3,10 +3,10 @@ title: Two Whisper models agreeing is not a label on phone audio
 date: 2026-12-08
 slug: phone-asr-agreement
 status: published
-summary: I labelled Turkish phone-call answers where two Whisper models agreed. In a random check of 30 of those labels, 3 were clips where I could not tell what the caller said. A wav2vec2 model agreed with none of those 3.
-description: I labelled Turkish phone answers where two Whisper models agreed. In a random check of 30, I could not make out 3 myself, and wav2vec2 agreed with none of them.
+summary: I labelled Turkish phone-call answers automatically, most of them because two Whisper models agreed. In a random check of 30 labels, 3 were clips where I could not tell what the caller said. The two models had agreed on 2 of the 3, and a wav2vec2 model agreed with neither.
+description: I labelled Turkish phone answers where two Whisper models agreed. In a random check of 26 such labels, I could not make out 2 of the clips myself.
 related_prs:
-no_repro: the clips are real callers' voices and stay private; the method is described in full instead
+no_repro: the clips are volunteers' voices and stay private; the method is described in full instead
 blocked:
 ---
 
@@ -29,8 +29,9 @@ For the rest I labelled automatically where I could:
 - if both models produced the same numbers and yes/no answers, the turbo text became the label;
 - if the agent repeated the caller's number back, that also counted as confirmation.
 
-201 segments passed one of these rules. I listened to the disagreements by hand, and then to a random
-sample of 30 of the 201 automatic labels to see how good they were.
+201 segments passed: 183 because the models agreed, and 18 only because of the read-back. I listened to 31 of
+the other clips, mostly ones where the models disagreed. Then I listened to a random sample of 30 of the 201
+automatic labels, to see how good they were.
 
 ## What the spot check found
 
@@ -45,14 +46,19 @@ In the other 3 clips I could not tell what the caller said. Each had a confident
 | "Efendim? Evet benim. Eğiline." (*"Sorry? Yes, it's me." + a non-word*) | "Efendim? Evet, eminim. İyi günler." (*"Sorry? Yes, I'm sure. Good day."*) | both models: yes |
 | "üç" (*"three"*) | "Çok teşekkürler, kendinize iyi bakın." (*"Thanks a lot, take care."*) | agent repeated "üç" back |
 
-Apart from the number or the "evet", the two models wrote different sentences. The rule only checks
-the number and the "evet", so the clips passed.
+In the first two, the models wrote different sentences around the same number or "evet". The rule only
+checks the number and the "evet", so the clips passed. In the third, the models did not agree at all. It
+passed on the read-back alone.
+
+The models had agreed on 26 of the 30 clips. I could not make out 2 of the 26 (8%, Wilson 95% interval 2% to 24%).
+The other 4 had passed on the read-back alone, and I could not make out 1 of them.
 
 This does not mean the labels are wrong. The first caller may well have said 75-80. It means nobody
 can check them, and a test set that scores models against them is scoring against a guess.
 
-3 of 30 is 10% (Wilson 95% interval 3.5% to 25.6%). Across all 61 clips I reviewed, including the
-disagreements, 7 of 61 (11%) were unintelligible to me.
+Together, 3 of 30 is 10% (3.5% to 25.6%). Across all 61 clips I reviewed, including the disagreements, 7
+of 61 (11%) were unintelligible to me. Another 3 were noise or the agent's own echo. That leaves the 51
+checked clips used below.
 
 ## Why agreement fails here
 
@@ -83,7 +89,7 @@ As a check on turbo it behaved differently:
 
 - It agreed with turbo on 21 clips, and turbo was right on all 21.
 - It never agreed with turbo when turbo was wrong (0 of 3), and it never agreed on any of the 3
-  unintelligible clips that had passed the Whisper rule. On those it wrote fragments such as
+  unintelligible clips that had passed my rules. On those it wrote fragments such as
   "efendimevet hemi eyvime" and "ıplarlhaggiyanalın bide afka".
 - The cost: it disagreed on 27 of the 48 clips where turbo was right, mostly by producing no number
   or yes/no at all (21 of the 27).

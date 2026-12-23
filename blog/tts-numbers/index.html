@@ -190,15 +190,18 @@ kişi". The other 12 were too garbled to make out a number at all, two more cont
 <div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-on.wav" aria-pressed="false">▶ Normalization on</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd>Doğrulama kodunuz sıfır yedi bir sekiz.</dd></dl></div>
 </div>
 
-<p>The setting is <code>apply_text_normalization</code>, and it takes <code>auto</code>, <code>on</code> or <code>off</code>. ElevenLabs'
+<p>The setting is <code>apply_text_normalization</code>, and it takes <code>auto</code>, <code>on</code> or <code>off</code>. ElevenLabs' own docs disagree
+about the default. The
 <a href="https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices#text-normalization">normalization guide</a> says "Normalization is
-enabled by default for all TTS models". For Turkish on Flash, <code>auto</code> did not behave like <code>on</code>. With <code>"on"</code>, the
-same voice got 64 of 67 (88–98%). The three it still missed are times read with the zeros spoken, such as
-"sıfır dokuz sıfır sıfır" for 09:00.</p>
-<p><code>"on"</code> costs little time. On lines with numbers, the first audio came 59 ms later over HTTP and 42 ms later over
+enabled by default for all TTS models". The <a href="https://elevenlabs.io/docs/overview/models">models page</a> says it is
+"disabled for Flash v2.5 to maintain low latency", and that you can turn it on with this setting. My Turkish
+lines fit the models page.</p>
+<p>With <code>"on"</code>, the same voice got 64 of 67 (88–98%). The three it still missed are times
+read with the zeros spoken, such as "sıfır dokuz sıfır sıfır" for 09:00.</p>
+<p>Turning it on costs little time. On lines with numbers, the first audio came 59 ms later over HTTP and 42 ms later over
 the WebSocket. Those are medians, 50 and 40 pairs of requests, with <code>auto</code> at 202 and 326 ms. On lines without
 numbers it added about 20 ms.</p>
-<p>The same guide points to Multilingual v2 for reading numbers in a more natural way. In Turkish it got 24 of 67
+<p>Both pages point to Multilingual v2 for reading numbers better. In Turkish it got 24 of 67
 (25–48%), and v3 got 33 (38–61%). Neither got <code>language_code</code>: Multilingual v2 does not accept it, and I left
 it out for v3. I only tried <code>"on"</code> with Flash, so I cannot say what it does for the other two.</p>
 <h2 id="google-a-full-stop-after-a-number-makes-it-an-ordinal">Google: a full stop after a number makes it an ordinal</h2>
