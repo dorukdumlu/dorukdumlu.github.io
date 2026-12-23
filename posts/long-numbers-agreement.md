@@ -131,7 +131,8 @@ marked right answers as wrong for these spellings:
 Fixing these and four rarer ones took Deepgram from 150 of 169 to 152 of 167. The total changed because two
 reference numbers had been misread too. None of the conclusions changed, and the results of the first
 version are in the repository. The first two also count as errors in the authors' word error rates. Across all
-words, not only numbers, that is 0.1 points at most.
+words, not only numbers, that is 0.1 points at most. I
+[reported both](https://github.com/ThinkVoiceAI/ThinkVoice-Santral/issues/1) with a patch and the numbers per system.
 
 **What to check:** give your number parser "Iki yüz kırk bir", "14 bin 800 lira", "84.09'da" and "241.806", the way
 Soniox groups digits. If one of them comes back wrong, two recognizers that heard the same thing will look like they disagree.
