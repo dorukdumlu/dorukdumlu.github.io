@@ -1,0 +1,190 @@
+---
+title: When Soniox and Deepgram wrote the same long number, it was right 127 times out of 128
+date: 2026-12-23
+slug: long-numbers-agreement
+status: published
+summary: I scored eight speech recognizers on 167 long numbers from Turkish phone calls, using their published transcripts. The best one, Deepgram, got 152 right. Of the 273 numbers that the eight systems got wrong, 120 had the correct length. When Soniox and Deepgram wrote the same number, it was right in 127 of 128 turns. In noisy calls they agreed less than half of the time.
+description: Eight recognizers on 167 long numbers from Turkish phone calls. When Soniox and Deepgram wrote the same number, it was right in 127 of 128 turns.
+related_prs:
+stats:
+  - 127 of 128 | turns right when Soniox and Deepgram wrote the same long number
+  - 146 of 162 | turns right when Deepgram alone wrote one
+  - 120 of 273 | wrong long numbers that had the right number of digits
+  - 19 of 41 | turns in noisy, colloquial calls where the two agreed
+blocked:
+notes:
+  - All counts from santral-numbers at b728442. Q1-Q3 in out/tables_after.txt, pairs in out/agreement.txt, first rule in out/tables_registered.txt.
+  - Rule committed at d42c89f, before scoring. First scoring and the changes to the rule at 0976615.
+  - Intro turn is AJ_hjnoaNwwKL6p_U003. Soniox "Söyleyeyim, 241.800.", OpenAI "Söyleyeyim, 241 816.", Speechmatics "iki yüz kırk bin sekiz yüz". The other five are right.
+  - The agreed error is AJ_79VjzfTwjKGZ_U014, reference 78346102, six systems 78346502. Doruk listened on 2026-12-23 and hears 78 34 61 02.
+  - Second reader, scripts/replicate.py, gives 153 of 172 for Deepgram and 129 of 130 for the pair.
+  - Turn level and number level differ. Deepgram has 152 of 167 numbers and 146 of 162 turns.
+  - Dataset CC BY 4.0, code and outputs MIT. Role cards are fictional according to the dataset card.
+---
+
+A caller on a phone line reads out a customer number: "iki yüz kırk bir sekiz yüz altı" (*two hundred
+forty-one, eight hundred six*). That is 241806. Soniox writes "241.800". OpenAI writes "241 816". Both have
+six digits, so a length check lets them through, and both could be somebody else's account.
+
+Deepgram got that number right, and so did four other systems. An agent with one recognizer cannot tell
+which case it is in. It has a six-digit number and no reason to doubt it.
+
+I scored eight recognizers on 167 long numbers from Turkish phone calls. Deepgram was the best of them,
+with 152 right. Then I looked at what happens when two systems write the same number. Soniox and Deepgram
+did that in 128 turns, and the number was right in 127 of them.
+
+In [an earlier post](/blog/phone-asr-agreement/), two Whisper models agreed on clips where I could not tell
+what the caller said. I suggested checking with a model from another family, on the evidence of 51 clips.
+This is a larger test of that advice, on calls I had no part in.
+
+## The calls and the rule
+
+The calls are from [ThinkVoice-Santral](https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral), a
+Turkish call center set published this month. It has 1,759 caller turns from 104 calls to AI voice agents,
+recorded over a phone line at 8 kHz. Ten native speakers followed role cards, so the customer numbers in it
+are invented. The authors corrected the transcripts by ear.
+
+They also published what eight systems wrote for every turn. I ran no recognizer. I took those outputs and
+asked a question [their paper](https://arxiv.org/abs/2612.36347) does not: whether the whole number came
+through.
+
+A long number here is five or more digits in a row. It counts as right only if every digit is there, in
+order, with nothing added. How it is written does not matter: "beş yüz yirmi yedi dokuz yüz on dört" and
+"527 914" are the same number. I wrote this rule down and committed it before I scored any output.
+
+## Eight systems on 167 long numbers
+
+| System | Word error rate | Long numbers right, of 167 |
+|---|---|---|
+| Soniox stt-async-v6 | 9.44% | 146 |
+| Deepgram nova-3 | 10.77% | 152 |
+| Google gemini-transcribe-1 | 11.91% | 143 |
+| ElevenLabs scribe_v3 | 12.35% | 130 |
+| OpenAI gpt-transcribe | 13.73% | 125 |
+| AssemblyAI stt-3-7 | 14.39% | 134 |
+| Speechmatics enhanced | 15.42% | 113 |
+| Whisper large-v3 | 18.89% | 120 |
+
+I expected word error rate to be a poor guide here, and I was wrong. Four pairs of systems trade places,
+Soniox and Deepgram among them. When I resampled the calls, none of those four differences in long numbers
+could be told apart from chance. For choosing a system, word error rate was good enough on this data.
+
+It cannot say which number is wrong. Neither can a length check. Of the 273 long numbers that the eight
+systems got wrong, 120 had the right number of digits. For Deepgram it was 7 of 15.
+
+## What agreement catches
+
+From here on I count turns, because an agent accepts or repeats a whole turn. 162 turns contain a long
+number.
+
+| Accept a long number when | Accepted | Right | Wrong |
+|---|---|---|---|
+| Soniox wrote one | 163 | 135 | 28 |
+| Deepgram wrote one | 162 | 146 | 16 |
+| both wrote the same one | 128 | 127 | 1 |
+
+The 95% interval for 127 of 128 is 95.7% to 99.9%. For Deepgram alone, 146 of 162, it is 84.6% to 93.8%.
+
+The price is asking again. In 43 turns at least one of the two wrote a long number and the other did not
+match it. Deepgram was right in 19 of those 43 and Soniox in 8, so in 27 turns the caller would repeat a
+number that one system already had.
+
+In the one agreed error the caller says "yetmiş sekiz otuz dört altmış bir sıfır iki", 78346102, in pairs. I
+listened to the clip, and the transcript is right. Soniox and Deepgram both wrote 65 where the caller says 61.
+So did AssemblyAI, Google, OpenAI and Speechmatics. Only ElevenLabs and Whisper wrote 61. Six systems made
+the same mistake, so a majority vote of all eight would have accepted it too.
+
+I scored all 28 pairs. The weakest was AssemblyAI with Speechmatics, right in 96 of 103 agreed turns. The
+strongest was Deepgram with Whisper, right in all 107. The six best pairs all include Deepgram, the best
+single system.
+
+One pair comes from the same company: OpenAI's gpt-transcribe and Whisper, right in 101 of 105. That is in
+the middle of the range. So this data does not show that two systems from one company are a worse check. It
+has only one Whisper model, so it cannot repeat my earlier test either.
+
+## Noisy calls
+
+The set marks some calls as challenging. The callers spoke colloquially from a noisy place, and the agent
+asked for things that are hard to say over a phone. 41 of the 162 turns come from those calls.
+
+| Calls | Turns with a long number | Soniox and Deepgram agreed | Right |
+|---|---|---|---|
+| Standard | 121 | 109 | 109 |
+| Challenging | 41 | 19 | 18 |
+
+18 of 19 is too few to be a rate. The larger effect is in the other column: on the hard calls the two did not
+agree in 22 of 41 turns. An agent that asks again more than half of the time needs another way to get the number, such as
+the phone's keypad.
+
+## Compare digits, not text
+
+Deepgram ran with numerals off and wrote words. Soniox wrote digits. To compare them you have to turn both
+into digit strings. My first version, built on the text normalizer that the authors use for word error rate,
+marked right answers as wrong for these spellings:
+
+- **"Iki yüz kırk bir".** Deepgram sometimes starts a sentence with a plain capital I. Turkish lowercasing
+  makes that "ıki", which is not a word, and 241 becomes 141.
+- **"14 bin 800".** ElevenLabs and Speechmatics mix digits with the word for thousand. It was read
+  as 14000800.
+- **"84.09'da".** A case ending on the last group cut the 9 off.
+
+Fixing these and four rarer ones took Deepgram from 150 of 169 to 152 of 167. The total changed because two
+reference numbers had been misread too. None of the conclusions changed, and the results of the first
+version are in the repository. On the authors' word error rates the first two spellings make 0.05 points at
+most.
+
+**What to check:** give your number parser "Iki yüz kırk bir", "14 bin 800 lira", "84.09'da" and "241.806", the way
+Soniox groups digits. If one of them comes back wrong, two recognizers that heard the same thing will look like they disagree.
+
+## What I would do now
+
+For a number that picks an account, an order or an amount:
+
+- Send that turn to two recognizers, with the strongest one I have as one of them. Accept the number when the
+  digits match.
+- Ask again when they do not match. After a second mismatch, switch to the keypad.
+- Read the number back before anything that cannot be undone. One agreed number in 128 was still
+  wrong.
+
+Only the turns where the agent has just asked for a number need this. I did not measure what the second
+recognizer adds in delay or cost.
+
+## Limits
+
+The callers were playing a role, and there are ten of them. The set does not say who spoke which turn, so my
+intervals for the pairs treat turns as independent. The real ones are probably wider.
+
+Role cards repeat. The 167 long numbers are 91 different ones, and the 127 right turns hold 73.
+
+Each system got a whole recorded turn as a file, on 16 or 17 December 2026. A live agent uses streaming models,
+which can behave differently. I did not test any.
+
+I listened to one clip, the agreed error above. In 6 of the 162 turns, five or more systems wrote the same number
+and the transcript has another. That clip is one of the six, and its transcript was right. I have not checked
+the other five, and I counted all six as they are.
+
+I changed the scoring after seeing the first results, for the spellings above. As a check I wrote a second
+number reader that shares no code with the first. It gave 129 of 130 for Soniox and Deepgram.
+
+Numbers under five digits, such as most prices and ages, are not in this post. My scoring of those is
+rougher.
+
+## Reproduce
+
+The rule, the scripts and the result tables are in
+[santral-numbers](https://github.com/dorukdumlu/santral-numbers), commit `b728442`. It takes about a minute
+and needs no API key:
+
+```
+git clone https://github.com/dorukdumlu/santral-numbers && cd santral-numbers
+pip install numpy huggingface_hub
+git clone https://github.com/ThinkVoiceAI/ThinkVoice-Santral data/code
+git -C data/code checkout 710f922
+python -X utf8 scripts/fetch.py data/hf
+python -X utf8 scripts/score.py
+python -X utf8 scripts/agreement.py
+```
+
+The dataset is by Uçar, Yavuz, Çufalcı, Hadimlioğlu and Kömeçoğlu, under CC BY 4.0. The transcripts of the
+eight systems are in their [code repository](https://github.com/ThinkVoiceAI/ThinkVoice-Santral). If you run
+two recognizers on live Turkish calls, I would like to know how often they agree.
