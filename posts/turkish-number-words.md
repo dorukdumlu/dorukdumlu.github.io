@@ -3,7 +3,7 @@ title: "Onu" is not 10: Turkish number words that are not numbers
 date: 2026-12-14
 slug: turkish-number-words
 status: published
-summary: In Common Voice's Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are "onu", "onun", "ona" and "yüzünden". Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.
+summary: In Common Voice's Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are "onu", "onun", "ona" and "yüzünden". Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it leaves clock times such as "saat onda", at ten o'clock, in words.
 description: In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are "onu", "ona" and "yüzünden".
 related_prs:
 blocked:
@@ -93,8 +93,10 @@ Mesud", "10'u tanımıyorsunuz". The rules remove 77 of those 78 and cost 16 num
 With the rules, the one word it got wrong is "sağ ellidir" (*is right-handed*), read as `50'dir`. The 8
 are names, the proverb and "altmışlık sayılar" (*sexagesimal numbers*).
 
-For the 319 sentences that came out with digits, I also read the digits back into words with the Turkish
-number grammar. All 319 matched the input apart from apostrophes. This shows that no number was split or
+With the rules, 319 of the 440 sentences came out with a digit somewhere. That is 7 more than the tokens in the
+last column, because the other numbers in a sentence count here too.
+
+I read those digits back into words with the Turkish number grammar. All 319 matched the input apart from apostrophes. This shows that no number was split or
 read with the wrong value. It cannot show that a word should not have been a number: `50'dir` reads back
 as "ellidir". The labels are the only check for that.
 
@@ -114,7 +116,7 @@ On a separate held-out set, 185 checked Wikipedia and Wikinews sentences, the sa
 
 The rule for "on" was measured on encyclopedia text, and encyclopedia text has almost no clock times.
 "Saat" followed by "on" in any form occurs 5 times in the 401,351 lines. A voice agent that books
-appointments hears it all day, and there "onda" and "ona" are 10:
+appointments will hear it, and there "onda" and "ona" are 10:
 
 | input | output |
 |---|---|
@@ -125,7 +127,7 @@ appointments hears it all day, and there "onda" and "ona" are 10:
 | onu da kapatmak istiyorum | onu da kapatmak istiyorum |
 
 I wrote these sentences to show the behaviour; they are not a sample. Each miss is the cheap kind of
-mistake, but a booking agent would meet it in most calls. "Saat" before the number is the context a rule
+mistake, but I expect a booking agent to meet it often. I did not measure how often. "Saat" before the number is the context a rule
 can use. "Ondan sonra arayın" (*call after that*, or *call after ten*) has no such context, and I would
 leave it as words.
 

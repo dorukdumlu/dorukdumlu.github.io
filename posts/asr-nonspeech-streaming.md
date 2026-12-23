@@ -3,14 +3,14 @@ title: A cough should not confirm a payment. A speech gate keeps it out at half 
 date: 2026-12-17
 slug: asr-nonspeech-streaming
 status: published
-summary: On 412 coughs, laughs, footsteps and other sounds on a phone line, Silero in front of Google's Chirp 3 let 2 through as a yes. Waiting for Google's own endpoint let 1 through, but a real short "evet" then waited 2.8 seconds for its transcript instead of 1.3. The benchmark number that started this, 168 yeses from chirp_2, measured how the clips were cut more than the model.
+summary: On 412 coughs, laughs, footsteps and other sounds on a phone line, Silero in front of Google's Chirp 3 let 2 through as a yes. Waiting for Google's own endpoint let 1 through, but a real short "evet" then waited 2.8 seconds for its transcript instead of 1.3. Both paths lost 4 of 21 real yes-answers. The benchmark number that started this, 168 yeses from chirp_2, measured how the clips were cut more than the model.
 description: Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as "evet", at 1.3 s per real answer. Google's own endpoint: 1 of 412, at 2.8 s.
 related_prs:
 stats:
   - 2 | of 412 non-speech sounds became a yes for chirp_3 behind a Silero speech gate
   - 1.3 s | from the end of a real "evet" to its transcript, with the gate
   - 2.8 s | the same wait when Google's own endpoint ends the turn
-  - 168 | of the same 412 got a yes from chirp_2 in a batch benchmark
+  - 4 | of 21 real yes-answers lost by chirp_3, with the gate and with Google's endpoint
 blocked:
 notes:
   - Batch numbers: tr-tts-norm-bench nonspeech/results/*.json, scored with nonspeech/score.py (re-run 2026-12-17, matches the README table).
@@ -32,6 +32,9 @@ What stops it is deciding, before the recognizer, whether anyone spoke. With a S
 Google's `chirp_3`, 2 of 412 coughs, laughs, footsteps and other sounds reached the agent as a yes. Leaving
 the turn to Google's own endpoint let 1 through. The difference is the wait: a real short "evet" got its
 transcript 1.3 seconds after I stopped speaking with the gate, and 2.8 seconds with the endpoint.
+
+Both paths also lost real answers: `chirp_3` did not write a yes for 4 of my 21 yes-answers on either one. That is
+the more common mistake here, and the cheaper one. A lost yes costs one more question. A false yes can move money.
 
 <!-- lint: allow long-sentence -- markup for a figure, not prose -->
 <figure class="fig">
@@ -57,8 +60,8 @@ on a silence timer, without asking whether anyone spoke. I ran all three on the 
 | `chirp_2`: wait after a real yes, median (slowest) | 3.26 s (4.68 s) | 1.53 s (1.95 s) | the timer's length |
 
 None of the 5 real answers that were not a yes came back as one, on any path. The gate's 2 of 412 is 0.5%,
-with a 95% interval of 0.1 to 1.8%. The endpoint's 1 of 412 runs from 0.04 to 1.4%. On this sample the two
-paths are equally safe for `chirp_3`, and the gate answers in half the time.
+with a 95% interval of 0.1 to 1.8%. The endpoint's 1 of 412 runs from 0.04 to 1.4%. With 2 events against 1, this
+sample cannot say which path is safer for `chirp_3`. The gate answers in half the time.
 
 The timer is the path to avoid. `chirp_2` wrote something for every one of the 412 sounds when the stream was
 closed on it. 310 were digit strings, and 85 of those counted from one to ten.
@@ -181,7 +184,7 @@ per turn. A pipeline on either gets close-time text at that limit, or wherever i
 - **Test the gate on short and quiet answers.** It lost 3 controls and 4 of 21 real yes-answers. A lower
   minimum speech length may find them, and it may also let more coughs in. I have not tried it.
 
-The survey agent I built works this way: a speech gate in front of `chirp_3` streaming. Its gate
+The [survey agent I built](/work/phone-survey-agent/) works this way: a speech gate in front of `chirp_3` streaming. Its gate
 also uses loudness and its turn rule also takes stable partial results, so this run is the closest test of
 it, not a measurement of it.
 

@@ -32,7 +32,7 @@
 <div class="hero">
 <p class="kicker"><time datetime="2026-12-14">2026-12-14</time> · 7 min read</p>
 <h1>&quot;Onu&quot; is not 10: Turkish number words that are not numbers</h1>
-<p class="sub">In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it misses the clock times a voice agent hears most.</p>
+<p class="sub">In Common Voice&#x27;s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are &quot;onu&quot;, &quot;onun&quot;, &quot;ona&quot; and &quot;yüzünden&quot;. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it leaves clock times such as &quot;saat onda&quot;, at ten o&#x27;clock, in words.</p>
 
 </div>
 <div class="layout">
@@ -187,8 +187,9 @@ grammar gives you:</p>
 Mesud", "10'u tanımıyorsunuz". The rules remove 77 of those 78 and cost 16 numbers, 319 against 303.</p>
 <p>With the rules, the one word it got wrong is "sağ ellidir" (<em>is right-handed</em>), read as <code>50'dir</code>. The 8
 are names, the proverb and "altmışlık sayılar" (<em>sexagesimal numbers</em>).</p>
-<p>For the 319 sentences that came out with digits, I also read the digits back into words with the Turkish
-number grammar. All 319 matched the input apart from apostrophes. This shows that no number was split or
+<p>With the rules, 319 of the 440 sentences came out with a digit somewhere. That is 7 more than the tokens in the
+last column, because the other numbers in a sentence count here too.</p>
+<p>I read those digits back into words with the Turkish number grammar. All 319 matched the input apart from apostrophes. This shows that no number was split or
 read with the wrong value. It cannot show that a word should not have been a number: <code>50'dir</code> reads back
 as "ellidir". The labels are the only check for that.</p>
 <p>The 37 numbers it left as words have three causes:</p>
@@ -205,7 +206,7 @@ as "ellidir". The labels are the only check for that.</p>
 <h2 id="what-wikipedia-does-not-contain">What Wikipedia does not contain</h2>
 <p>The rule for "on" was measured on encyclopedia text, and encyclopedia text has almost no clock times.
 "Saat" followed by "on" in any form occurs 5 times in the 401,351 lines. A voice agent that books
-appointments hears it all day, and there "onda" and "ona" are 10:</p>
+appointments will hear it, and there "onda" and "ona" are 10:</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -237,7 +238,7 @@ appointments hears it all day, and there "onda" and "ona" are 10:</p>
 </tbody>
 </table></div>
 <p>I wrote these sentences to show the behaviour; they are not a sample. Each miss is the cheap kind of
-mistake, but a booking agent would meet it in most calls. "Saat" before the number is the context a rule
+mistake, but I expect a booking agent to meet it often. I did not measure how often. "Saat" before the number is the context a rule
 can use. "Ondan sonra arayın" (<em>call after that</em>, or <em>call after ten</em>) has no such context, and I would
 leave it as words.</p>
 <h2 id="what-i-would-do-now">What I would do now</h2>
@@ -271,6 +272,7 @@ this sample, so they need a new sample drawn after they are written.</p>
 under <code>data/number-words</code>; its README lists the commands. The grammar is branch
 <a href="https://github.com/dorukdumlu/NeMo-text-processing/tree/tr-itn"><code>tr-itn</code></a> of my NeMo-text-processing fork, commit
 <code>831d9d42</code>. The Common Voice files are not copied; download them at the commit given in the README.</p>
+<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

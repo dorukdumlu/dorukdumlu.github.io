@@ -30,7 +30,7 @@
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="2026-12-21">2026-12-21</time> · 9 min read</p>
+<p class="kicker"><time datetime="2026-12-21">2026-12-21</time> · 10 min read</p>
 <h1>ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</h1>
 <p class="sub">I sent 67 lines a Turkish bank&#x27;s voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got the numbers right in 23 by default and in 64 with one setting. Google read a number before a full stop as an ordinal in 77 of 80 readings.</p>
 <dl class="stats"><div><dt>of 67 lines with the numbers right, ElevenLabs Flash v2.5 with default settings</dt><dd>23</dd></div><div><dt>of 67 with apply_text_normalization set to &quot;on&quot;</dt><dd>64</dd></div><div><dt>of 80 readings ending in a number and a full stop heard as an ordinal, four Google voices</dt><dd>77</dd></div><div><dt>of 67 for Google and Piper with any of three normalizers in front</dt><dd>65–67</dd></div></dl>
@@ -247,11 +247,33 @@ turkce-normalize includes fixes I contributed for failures on these same lines.<
 <h2 id="what-to-check">What to check</h2>
 <ul>
 <li><strong>ElevenLabs:</strong> set <code>apply_text_normalization</code> to <code>"on"</code>. It added 40 to 60 ms on lines with numbers. Still
-  listen to your own numbers: 64 of 67 is not 67.</li>
+  listen to your own numbers: 64 of 67 is not 67. Neither Pipecat nor LiveKit turns it on for you.</li>
 <li><strong>Google:</strong> do not let a number sit right before a full stop. End the sentence with a word, or spell the
   number out before it reaches the TTS. Write times with a colon, and write "TL" or "lira" instead of "₺".</li>
 <li><strong>Google, Cartesia, Piper:</strong> with a normalizer in front, each of them got 65 of 67 or better.</li>
 </ul>
+<p>In Pipecat the setting is not sent unless you set it, and LiveKit's plugin sends <code>auto</code>. This turns it on:</p>
+<pre><code class="language-python"># Pipecat
+tts = ElevenLabsTTSService(
+    api_key=key,
+    settings=ElevenLabsTTSService.Settings(
+        model=&quot;eleven_flash_v2_5&quot;,
+        voice=voice_id,
+        language=Language.TR,
+        apply_text_normalization=&quot;on&quot;,
+    ),
+)
+
+# LiveKit Agents
+tts = elevenlabs.TTS(
+    model=&quot;eleven_flash_v2_5&quot;,
+    voice_id=voice_id,
+    language=&quot;tr&quot;,
+    apply_text_normalization=&quot;on&quot;,
+)
+</code></pre>
+<p>I read this in both projects' code in December 2026. The scores above come from the ElevenLabs API called
+directly, not through either framework.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li>67 lines from banking and insurance, all written by me. One line is worth 1.5 points. There are no
@@ -292,6 +314,7 @@ Credentials.</p>
     a.src = b.dataset.src; a.currentTime = 0; a.play(); on = b; b.setAttribute("aria-pressed", "true");
     b.textContent = b.textContent.replace("▶", "■"); })); })();
 </script>
+<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

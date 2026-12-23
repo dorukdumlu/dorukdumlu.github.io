@@ -168,10 +168,36 @@ turkce-normalize includes fixes I contributed for failures on these same lines.
 ## What to check
 
 - **ElevenLabs:** set `apply_text_normalization` to `"on"`. It added 40 to 60 ms on lines with numbers. Still
-  listen to your own numbers: 64 of 67 is not 67.
+  listen to your own numbers: 64 of 67 is not 67. Neither Pipecat nor LiveKit turns it on for you.
 - **Google:** do not let a number sit right before a full stop. End the sentence with a word, or spell the
   number out before it reaches the TTS. Write times with a colon, and write "TL" or "lira" instead of "₺".
 - **Google, Cartesia, Piper:** with a normalizer in front, each of them got 65 of 67 or better.
+
+In Pipecat the setting is not sent unless you set it, and LiveKit's plugin sends `auto`. This turns it on:
+
+```python
+# Pipecat
+tts = ElevenLabsTTSService(
+    api_key=key,
+    settings=ElevenLabsTTSService.Settings(
+        model="eleven_flash_v2_5",
+        voice=voice_id,
+        language=Language.TR,
+        apply_text_normalization="on",
+    ),
+)
+
+# LiveKit Agents
+tts = elevenlabs.TTS(
+    model="eleven_flash_v2_5",
+    voice_id=voice_id,
+    language="tr",
+    apply_text_normalization="on",
+)
+```
+
+I read this in both projects' code in December 2026. The scores above come from the ElevenLabs API called
+directly, not through either framework.
 
 ## Limits
 
