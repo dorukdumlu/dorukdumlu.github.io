@@ -23,7 +23,7 @@ ANALYTICS = (
     '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
     "data-cf-beacon='{\"token\": \"3a0946388c7f445d8ddcd58e72b1080e\"}'></script>"
 )
-PAGES = ["/", "/work/phone-survey-agent/", "/cv/", "/blog/"]  # non-post pages for the sitemap
+PAGES = ["/", "/work/phone-survey-agent/", "/work/voice-demo/", "/cv/", "/blog/"]  # non-post pages for the sitemap
 
 
 @dataclass

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My parser reads 113 of 120 Turkish survey answers from text. Through the best recognizer it reads 97, and the lost word is &quot;on&quot; · Doruk Dumlu</title>
+<meta name="description" content="120 recorded Turkish survey answers through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.">
+<meta name="author" content="Doruk Dumlu">
+<link rel="canonical" href="https://dorukdumlu.com/blog/short-answers-stt/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="My parser reads 113 of 120 Turkish survey answers from text. Through the best recognizer it reads 97, and the lost word is &quot;on&quot;">
+<meta property="og:description" content="120 recorded Turkish survey answers through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/short-answers-stt/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="article:published_time" content="2026-12-23">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/syne.css">
+<link rel="stylesheet" href="/assets/post.css?v=3">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/blog/">All posts</a>
+</header>
+<div class="hero">
+<p class="kicker"><time datetime="2026-12-23">2026-12-23</time> · 10 min read</p>
+<h1>My parser reads 113 of 120 Turkish survey answers from text. Through the best recognizer it reads 97, and the lost word is &quot;on&quot;</h1>
+<p class="sub">I recorded 120 short Turkish answers to a voice survey and ran them through Whisper, ElevenLabs Scribe v1 and v2, and Google chirp_3. A rule-based reader that gets 113 of them right from text got 68 to 97 right from the transcripts. Word error rate ranked the recognizers differently from the answers, and the errors that reach the survey are dropped words that no parser can put back.</p>
+<dl class="stats"><div><dt>of 120 answers read right from the written text</dt><dd>113</dd></div><div><dt>of the same 120 read right through Google chirp_3 with phrase hints</dt><dd>97</dd></div><div><dt>through ElevenLabs Scribe v2, which has a lower word error rate than Scribe v1 and reads 1 more answer</dt><dd>78</dd></div><div><dt>of 380 single words from 252 other speakers read right through the same recognizer</dt><dd>327</dd></div></dl>
+</div>
+<div class="layout">
+<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<li><a href="#the-test-set">The test set</a></li>
+<li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120 clips</a></li>
+<li><a href="#word-error-rate-did-not-rank-them-by-answers-read">Word error rate did not rank them by answers read</a></li>
+<li><a href="#the-wrong-values-are-dropped-words">The wrong values are dropped words</a></li>
+<li><a href="#252-other-voices-one-word-each">252 other voices, one word each</a></li>
+<li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57 seconds after the audio</a></li>
+<li><a href="#what-i-would-ship">What I would ship</a></li>
+<li><a href="#the-demo-runs-on-this">The demo runs on this</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></nav>
+<main class="post">
+<p>The best score a Turkish caller can give is "on" (<em>ten</em>), and it is one syllable long. I recorded it five
+times and sent the clips to four speech recognizers. On the worst clip, Whisper wrote "Altyazı M.K.", a
+subtitle credit. ElevenLabs Scribe v1 wrote "Evet." (<em>yes</em>) and Scribe v2 wrote "[arka ses]" (<em>background
+sound</em>). Google's <code>chirp_3</code> wrote nothing at all.</p>
+<p>Given a list of phrase hints, <code>chirp_3</code> wrote "10" for that clip and got the other four too. Whisper turbo
+and Scribe v2 each got three of the five.</p>
+<p>I am building a Turkish survey agent with no language model in it. A rule-based reader turns each answer
+into a number, a time or a yes. That is easy to test on text, and text flatters it, because nobody types
+to a voice agent. So I read 120 answers into a laptop microphone and counted how many still came out right.</p>
+<p>From the text, the reader got 113 of 120. From the transcripts it got between 68 and 97, and the 97 is
+Google <code>chirp_3</code> with the hints. The mistakes that worry me are the ones that look like good answers. I
+said "on iki" (<em>twelve</em>), the transcript said "2", and the reader had no reason to doubt it.</p>
+<h2 id="the-test-set">The test set</h2>
+<p>The agent asks six kinds of question. They are consent, a count ("how many glasses a day"), a choice from
+a list, a score from 0 to 10, a clock time, and a drink. I have 720 written answers to those questions, each
+labelled with what it means. Two model agents wrote them in the style of a transcript, with fillers,
+self-corrections and off-topic replies.</p>
+<p>I recorded 120 of the 720 myself, on a laptop microphone. They are the hard ones on purpose: 113 contain
+"on", "onu", "ona", "hayır" or a self-correction such as "yok yok", and 7 were drawn at random. 75 of the 120 are
+three words or shorter.</p>
+<p>"On" is hard for a reason beyond its length. "Onu" is "ten" with a case ending, and it is also the word
+for "it". "Onu veririm" can be "I would give a ten" or "I would give it". The reader does not guess: it
+asks "On mu dediniz?" (<em>Did you say ten?</em>). That only works if the recognizer keeps the word.</p>
+<p>Each answer ends in one of three ways. The reader gets the labelled value (right), it asks again (re-ask),
+or it takes a value the speaker did not say (wrong value). A re-ask costs one turn. A wrong value is a bad
+row in the survey.</p>
+<h2 id="four-recognizers-on-the-same-120-clips">Four recognizers on the same 120 clips</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>120 recorded answers</th>
+<th>Word error rate</th>
+<th>Right</th>
+<th>Re-ask</th>
+<th>Wrong value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The text I read out, no recognizer</td>
+<td></td>
+<td>113</td>
+<td>5</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Whisper large-v3-turbo, local</td>
+<td>47.3%</td>
+<td>69</td>
+<td>36</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Whisper large-v3, local</td>
+<td>50.4%</td>
+<td>68</td>
+<td>42</td>
+<td>10</td>
+</tr>
+<tr>
+<td>ElevenLabs Scribe v1</td>
+<td>38.0%</td>
+<td>77</td>
+<td>36</td>
+<td>7</td>
+</tr>
+<tr>
+<td>ElevenLabs Scribe v2</td>
+<td>29.5%</td>
+<td>78</td>
+<td>33</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Google <code>chirp_3</code></td>
+<td>25.6%</td>
+<td>92</td>
+<td>22</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Google <code>chirp_3</code> with 31 phrase hints</td>
+<td>23.3%</td>
+<td>97</td>
+<td>16</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>All runs are batch, in Turkish, with default settings. The word error rate is counted after digits are
+spelled out, so "10" for "on" is not an error there.</p>
+<p>Google with hints read 97 of 120 right, which is 81%, with a 95% interval of 73 to 87%. Scribe v2 read 78
+of 120, which is 65%, with an interval of 56 to 73%. On the same clips, Google was right and Scribe v2
+was not on 23 answers, and the reverse happened on 4.</p>
+<p>The hints are one list for every question: the number words, "onu", "ona", "buçuk", "çeyrek", "evet",
+"hayır" and a few more. They made 8 answers right that plain <code>chirp_3</code> missed and lost 3 that it had. On
+120 clips that difference could be chance. The 252 other voices below settle it.</p>
+<h2 id="word-error-rate-did-not-rank-them-by-answers-read">Word error rate did not rank them by answers read</h2>
+<p>Scribe v2 has a much lower word error rate than Scribe v1: 114 of 387 words wrong against 147 of 387. It
+read 78 answers where v1 read 77. The words it fixed were not the words the survey needed.</p>
+<p>The short answers show why. 40 of the 120 clips are one or two words long. Plain <code>chirp_3</code> read 30 of
+them right, Whisper turbo 22, Scribe v2 22 and Scribe v1 20. When Scribe could not hear a short clip, it
+wrote a fluent Turkish word that was not said:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>I said</th>
+<th>Whisper turbo</th>
+<th>Scribe v1</th>
+<th>Scribe v2</th>
+<th><code>chirp_3</code> with hints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>on puan</td>
+<td>İzlediğiniz için teşekkür ederim.</td>
+<td>Var.</td>
+<td>Var</td>
+<td>10 puan</td>
+</tr>
+<tr>
+<td>kesin on</td>
+<td>İzlediğiniz için teşekkür ederim.</td>
+<td>İslam.</td>
+<td>Selam.</td>
+<td>kesin oldu.</td>
+</tr>
+<tr>
+<td>on iki</td>
+<td>Teşekkürler.</td>
+<td>İyi, güzel.</td>
+<td>İyi.</td>
+<td>2</td>
+</tr>
+<tr>
+<td>on birde</td>
+<td>Birden.</td>
+<td>İyi günler.</td>
+<td>İlber</td>
+<td>1'den</td>
+</tr>
+<tr>
+<td>dört</td>
+<td>4</td>
+<td>Lord.</td>
+<td>Dört</td>
+<td>4</td>
+</tr>
+<tr>
+<td>yeşil</td>
+<td>Yeşil.</td>
+<td>İyi hisset.</td>
+<td>Yeşil</td>
+<td>yeşil</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whisper's "İzlediğiniz için teşekkür ederim" (<em>thank you for watching</em>) is a line from video subtitles.</p>
+<p>Scribe v2 also tagged four answers as a sound, such as "[müzik]" for "onun hakkı on". For the survey, an
+invented word and a sound tag are the safe failures: the reader finds no number and asks again. They cost
+a turn each, and Scribe needed 33 of them.</p>
+<h2 id="the-wrong-values-are-dropped-words">The wrong values are dropped words</h2>
+<p>The dangerous failure is a transcript that still parses. Google with hints gave 7 wrong values. Two of
+them are the reader's own mistakes, wrong on the written text too. The other 5 are these:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>I said</th>
+<th><code>chirp_3</code> wrote</th>
+<th>The reader took</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>on iki</td>
+<td>2</td>
+<td>2 instead of 12</td>
+</tr>
+<tr>
+<td>on on beş bardak</td>
+<td>15 bardak</td>
+<td>15 instead of "10 to 15"</td>
+</tr>
+<tr>
+<td>gece on birde</td>
+<td>11'den</td>
+<td>11:00 instead of 23:00</td>
+</tr>
+<tr>
+<td>on birde</td>
+<td>1'den</td>
+<td>1:00 instead of 11:00</td>
+</tr>
+<tr>
+<td>günde onu bulur</td>
+<td>Günde 10'u bulur.</td>
+<td>10, with no "did you say ten"</td>
+</tr>
+</tbody>
+</table></div>
+<p>In four of the five the recognizer dropped a word, and three times that word was "on". No rule can repair
+"2" back into "on iki". 7 of 120 is 5.8%, with an interval of 2.9 to 11.6%, on clips chosen to be hard.</p>
+<p>One kind of wrong value I could fix in the reader. For "akşam on bire on var" (<em>ten to eleven in the
+evening</em>), plain <code>chirp_3</code> wrote "Akşam 11.10 var.": a clock the speaker did not say, with the "var" left over.
+The reader now takes a written clock followed by "var" as minutes to the hour. That fix came from these
+clips, so the table above is after it, and the clips are development data from here on.</p>
+<h2 id="252-other-voices-one-word-each">252 other voices, one word each</h2>
+<p>One speaker is one voice. I could not record other people, so I took single words from the Multilingual
+Spoken Words Corpus. Its Turkish test split has eleven number words, "evet", "hayır", "onu" and "ona" as
+one-second clips cut out of Common Voice sentences. I took at most 40 clips a word: 380 clips from 252
+speakers.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>380 single words, 252 speakers</th>
+<th>Right</th>
+<th>Re-ask</th>
+<th>Wrong value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whisper large-v3-turbo, local</td>
+<td>99</td>
+<td>271</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Google <code>chirp_3</code></td>
+<td>298</td>
+<td>60</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Google <code>chirp_3</code> with 31 phrase hints</td>
+<td>327</td>
+<td>31</td>
+<td>22</td>
+</tr>
+</tbody>
+</table></div>
+<p>The order held, and <code>chirp_3</code> with hints landed in the same place. It read 327 of 380 right, which is
+86%, with an interval of 82 to 89%. Its 22 wrong values are 5.8%, with an interval of 3.9 to 8.6%.</p>
+<p>Here the hints earned their place. They made 29 clips right that plain <code>chirp_3</code> missed, and lost none.</p>
+<p>Whisper wrote a line from video subtitles for 143 of the 380 clips: "İzlediğiniz için teşekkür ederim",
+"Altyazı M.K.", "Teşekkürler", "Hoşçakalın". The reader finds no number in those and asks again. That is
+why Whisper has the fewest wrong values in this table and 271 re-asks.</p>
+<p>10 of the 22 wrong values from <code>chirp_3</code> with hints are a hundred where a unit was said: "900" for "dokuz", "600"
+for "altı". That is the clip and not the recognizer. I set the last 0.4 seconds of each of the 10 clips
+to silence, and 8 came back as the unit. The word had been cut from a sentence that went on with "yüz".
+Without those 8, the wrong values are 14 of 380, which is 3.7%.</p>
+<p>The corpus has no "on". Its shortest keyword is three letters long. So this set supports the ranking
+and the size of the error, and says nothing about the word my own recordings were chosen for.</p>
+<h2 id="streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57 seconds after the audio</h2>
+<p>An agent can stream, and the table is batch. I sent the 120 clips again through <code>chirp_3</code>'s streaming
+call, in 100 ms chunks at real-time speed, with the same hints. 119 of the 120 transcripts were identical
+to batch, and the other differed by a full stop.</p>
+<p>On 40 of the clips I timed the final transcript from the moment the last chunk was sent and the stream
+closed. The median was 0.57 seconds and the slowest was 0.66. That is the recognizer's share of the
+agent's reply time when the agent's own speech detector ends the turn.</p>
+<h2 id="what-i-would-ship">What I would ship</h2>
+<ul>
+<li><strong>Recognizer:</strong> <code>chirp_3</code>, streaming, with the phrase list. Not Whisper for this: it gave 15 wrong
+  values of 120.</li>
+<li><strong>Confirm every number and time.</strong> "Akşam on birde, doğru mu?" The 5 dropped-word errors above all
+  parse cleanly, so only the speaker can catch them.</li>
+<li><strong>Keep "onu" unclear.</strong> The reader asks "On mu dediniz?" when it sees "onu" in a score answer. Of the
+  22 clips with "onu", the word survived in 12 through <code>chirp_3</code> with hints and in 13 through Scribe v2.</li>
+<li><strong>Score recognizers on the answers.</strong> Word error rate put Scribe v2 well ahead of v1. The answers put
+  them 1 apart, 78 against 77.</li>
+</ul>
+<h2 id="the-demo-runs-on-this">The demo runs on this</h2>
+<p>I put the result into <a href="/work/voice-demo/">a demo you can talk to</a>: four questions about tea and coffee, in
+Turkish, with <code>chirp_3</code> and a phrase list doing the listening. It sends each answer as one request, since
+streaming changed nothing but a full stop.</p>
+<p>Answer "onu veririm" to the score question and it asks if you said ten. Say "on birde" and it reads the
+time back before it writes it down. For plain numbers I went lighter than my own advice above. The agent
+repeats the number at the start of its next line and moves on. If it got you wrong, say "yok yok, dört" over
+the next question and it goes back and takes the four.</p>
+<p>What I am missing is other people. Whole answers in this post come from one voice, mine. If you speak
+Turkish, give the demo your shortest answers. The transcript is on the screen, so if it is wrong, send me
+what you said and what it wrote.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Whole answers come from one speaker, one laptop microphone, 120 clips, one run per recognizer. The
+  ranking of Google over Scribe rests on 23 against 4 paired answers.</li>
+<li>The 252 other speakers said single words inside sentences, and the clips were cut out by forced
+  alignment. That is not an answer to a question. Scribe was not run on them, and "on" is not among them.</li>
+<li>The clips are a hard subset, picked for "on", "onu" and self-corrections. A typical caller's answers
+  would read better than this.</li>
+<li>I read the answers from a screen. Read speech is cleaner than a real reply.</li>
+<li>Google got phrase hints in one row. Scribe supports keyterms and I did not use them, so the best Google
+  row and the Scribe rows are not like for like. Plain <code>chirp_3</code> against Scribe v2 is: 92 against 78.</li>
+<li>I did not run Scribe's realtime endpoint.</li>
+<li>The written answers and their labels were produced by model agents, not by survey respondents. I
+  audited the labels of the first 420 and changed 4.</li>
+<li>The reader was changed after seeing these transcripts (the clock fix above and digit forms such as
+  "7 buçuk"). The counts are after those changes. On 300 written answers it had never seen, its first run
+  got 263 right and 9 wrong.</li>
+<li>Nothing here measures what happens after the confirm question: how many wrong values a caller lets
+  through, and how many turns a survey takes.</li>
+<li>The 0.57 seconds includes the network from Istanbul to Google's <code>eu</code> endpoint and no speech detector.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>The transcripts are in the repository, so the first table needs no account and no audio:</p>
+<pre><code class="language-bash">python -X utf8 bench/score.py whisper-turbo elevenlabs-scribe-v2 google-chirp3 google-chirp3-hints --voice human-doruk
+</code></pre>
+<p>The recordings are my voice and are not in it. <code>bench/record.py</code> records the same 120 answers from any
+speaker.</p>
+<pre><code class="language-bash">python -X utf8 bench/record.py --speaker &lt;name&gt; --n 120
+python -X utf8 bench/transcribe.py google-chirp3-hints --voices human-&lt;name&gt;
+python -X utf8 bench/transcribe.py google-chirp3-stream --voices human-&lt;name&gt;
+SCRIBE_MODEL=scribe_v2 python -X utf8 bench/transcribe.py elevenlabs-scribe --voices human-&lt;name&gt;
+python -X utf8 bench/score.py google-chirp3-hints elevenlabs-scribe --show 20
+python -X utf8 bench/latency.py --n 40
+python -X utf8 bench/mswc.py build   # after unpacking the MSWC Turkish test split, see the file's header
+python -X utf8 bench/transcribe.py google-chirp3-hints --voices mswc
+python -X utf8 bench/mswc.py report google-chirp3-hints
+</code></pre>
+<p>Repository: <a href="https://github.com/dorukdumlu/turkce-cevap">turkce-cevap</a>, commit 54e0078. Google runs: Speech-to-Text v2, <code>tr-TR</code>, recognizer <code>_</code>,
+<code>chirp_3</code> on the <code>eu</code> endpoint. ElevenLabs runs: <code>scribe_v1</code> and <code>scribe_v2</code>, <code>language_code=tur</code>,
+<code>tag_audio_events</code> on. Whisper: faster-whisper, beam 5. All on 17 and 18 December 2026.</p>
+</main>
+</div>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
+</body>
+</html>
