@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartesia read a two-decimal Turkish price like a price once in 14 tries · Doruk Dumlu</title>
-<meta name="description" content="Cartesia sonic-3&#x27;s Turkish word timestamps are within tens of milliseconds of two reference models. Its two-decimal prices read right in 1 of 14.">
+<meta name="description" content="Cartesia sonic-3 read two-decimal Turkish prices right in 1 of 14 tries, spelled-out prices in 4 of 4. Its word timestamps are close to two reference models.">
 <meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/cartesia-turkish-prices/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="Cartesia read a two-decimal Turkish price like a price once in 14 tries">
-<meta property="og:description" content="Cartesia sonic-3&#x27;s Turkish word timestamps are within tens of milliseconds of two reference models. Its two-decimal prices read right in 1 of 14.">
+<meta property="og:description" content="Cartesia sonic-3 read two-decimal Turkish prices right in 1 of 14 tries, spelled-out prices in 4 of 4. Its word timestamps are close to two reference models.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/cartesia-turkish-prices/">
 <meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
 <meta property="article:published_time" content="2026-12-21">
@@ -32,15 +32,15 @@
 <div class="hero">
 <p class="kicker"><time datetime="2026-12-21">2026-12-21</time> · 5 min read</p>
 <h1>Cartesia read a two-decimal Turkish price like a price once in 14 tries</h1>
-<p class="sub">I checked Cartesia sonic-3&#x27;s Turkish word timestamps after a LiveKit change and found them within a few tens of milliseconds of two reference models. The bigger problem was the audio. Prices with two decimals came out the way a Turkish speaker reads a price in 1 of 14 syntheses, and &quot;249,90&quot; in none of 8.</p>
+<p class="sub">Cartesia sonic-3 read Turkish prices with two decimals the way a Turkish speaker would in 1 of 14 syntheses, and &quot;249,90&quot; in none of 8. Spelled out as &quot;249 lira 90 kuruş&quot; or in words, the price was read right in 4 of 4. The word timestamps I had set out to check were within a few tens of milliseconds of two reference models.</p>
 
 </div>
 <div class="layout">
 <nav class="toc" aria-label="Sections"><p>In this post</p><ol>
-<li><a href="#word-timestamps-are-within-tens-of-milliseconds-of-two-reference-models">Word timestamps are within tens of milliseconds of two reference models</a></li>
-<li><a href="#normalized-timestamps-break-livekits-word-matching-on-numbers">Normalized timestamps break LiveKit's word matching on numbers</a></li>
 <li><a href="#prices">Prices</a></li>
 <li><a href="#what-to-send-instead">What to send instead</a></li>
+<li><a href="#word-timestamps-are-within-tens-of-milliseconds-of-two-reference-models">Word timestamps are within tens of milliseconds of two reference models</a></li>
+<li><a href="#normalized-timestamps-break-livekits-word-matching-on-numbers">Normalized timestamps break LiveKit's word matching on numbers</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
@@ -49,12 +49,71 @@
 Once it said "iki yüz kırk dokuz virgül dokuz lira", two hundred forty-nine point nine. Another time it said
 "iki yüz kırk", paused, and then said "dokuz virgül dokuz". On a phone line that can be heard as 240 and 9.9.</p>
 <p>A Turkish speaker would read the price as "iki yüz kırk dokuz lira doksan kuruş", or "… virgül doksan".</p>
-<p>I was measuring something else when I found this. My LiveKit pull request
+<p>I found this while checking something else, Cartesia's Turkish word timestamps. The timestamps were close to two
+reference models. The prices were the problem.</p>
+<h2 id="prices">Prices</h2>
+<p>The 249,90 line was one sentence, so I wrote 12 price and decimal lines and synthesized each twice in the
+default mode. I listened to all 24 and wrote down what I heard. "Read right" means the way I would expect a
+Turkish speaker to read it to a caller.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>written</th>
+<th>read right</th>
+<th>what I heard instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>249,90 lira, ₺249,90, 249,90 TL, 12,50 TL, 1.250,75 lira, 0,99 lira</td>
+<td>1 of 12</td>
+<td>"virgül dokuz", "virgül beş", "yedi beş", "dokuz dokuz"; "lira" moved before the number for ₺; "TL" read as "T" or not read</td>
+</tr>
+<tr>
+<td>249.90 lira (dot)</td>
+<td>0 of 2</td>
+<td>"iki dört dokuz, dokuz sıfır"</td>
+</tr>
+<tr>
+<td>3,5 kilo and %3,5</td>
+<td>4 of 4</td>
+<td></td>
+</tr>
+<tr>
+<td>249 lira 90 kuruş</td>
+<td>2 of 2</td>
+<td></td>
+</tr>
+<tr>
+<td>249 lira</td>
+<td>2 of 2</td>
+<td></td>
+</tr>
+<tr>
+<td>the amount in words</td>
+<td>2 of 2</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The one right reading was "12,50 TL". Every reading of 249,90 was wrong, 8 of 8 counting the two
+above. Over all 14 syntheses of two-decimal prices, 1 was read right. They come from 7 different texts,
+and the two tries of the same text often came out identical. This is a clear pattern on a small sample,
+not a measured rate.</p>
+<p>Most of these readings keep the value, since 249,9 and 249,90 are the same number. They are still wrong for an
+agent reading out a bill, and "sıfır, dokuz dokuz lira" is hard to follow on a phone. In a
+<a href="../tts-numbers/index.html">later test with 67 bank lines</a> and another Cartesia voice, the recognisers heard
+"2450.75 TL", written with a dot, read digit by digit, like 249.90 here.</p>
+<h2 id="what-to-send-instead">What to send instead</h2>
+<p>Spell the price out before it reaches the TTS: "249 lira 90 kuruş", or the whole amount in words. Both were
+read right in 2 of 2 tries. "3,5", as kilos and as a percentage, was read right in 4 of 4.</p>
+<p>If your agent reads Turkish prices through Cartesia, listen to five of them before you ship.</p>
+<h2 id="word-timestamps-are-within-tens-of-milliseconds-of-two-reference-models">Word timestamps are within tens of milliseconds of two reference models</h2>
+<p>This is what I had set out to measure. My LiveKit pull request
 <a href="https://github.com/livekit/agents/pull/6735">livekit/agents#6735</a> removed a warning that said Cartesia word
 timestamps only work in English, German, Spanish and French, unless you use a preview model. In the PR thread,
 chenghao-mou tested 214 model and language pairs: all 210 that returned audio also returned word timestamps.
 That shows timestamps arrive. It does not show they are right, so I measured that next.</p>
-<h2 id="word-timestamps-are-within-tens-of-milliseconds-of-two-reference-models">Word timestamps are within tens of milliseconds of two reference models</h2>
 <p>I wrote 40 Turkish sentences, most of them chosen to be hard: long suffixed words, apostrophes on names,
 dotted and dotless i, numbers, abbreviations and questions. A few plain and short ones are there as
 controls. I synthesized each with sonic-3 and timed its words in the audio two ways. One is torchaudio's MMS
@@ -115,63 +174,6 @@ abbreviation.</p>
 lost its space in 3 of the 4 that changed. The agent transcript read "Toplantıon dört otuz'da başlayacak…". It
 happens in English too: "Your total istwo hundred and forty nine dollars…". The option is off by default, and
 I have a fix open as <a href="https://github.com/livekit/agents/pull/9088">livekit/agents#9088</a>.</p>
-<h2 id="prices">Prices</h2>
-<p>The 249,90 result was one sentence, so I wrote 12 price and decimal lines and synthesized each twice in the
-default mode. I listened to all 24 and wrote down what I heard. "Read right" means the way I would expect a
-Turkish speaker to read it to a caller.</p>
-<div class="table"><table>
-<thead>
-<tr>
-<th>written</th>
-<th>read right</th>
-<th>what I heard instead</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>249,90 lira, ₺249,90, 249,90 TL, 12,50 TL, 1.250,75 lira, 0,99 lira</td>
-<td>1 of 12</td>
-<td>"virgül dokuz", "virgül beş", "yedi beş", "dokuz dokuz"; "lira" moved before the number for ₺; "TL" read as "T" or not read</td>
-</tr>
-<tr>
-<td>249.90 lira (dot)</td>
-<td>0 of 2</td>
-<td>"iki dört dokuz, dokuz sıfır"</td>
-</tr>
-<tr>
-<td>3,5 kilo and %3,5</td>
-<td>4 of 4</td>
-<td></td>
-</tr>
-<tr>
-<td>249 lira 90 kuruş</td>
-<td>2 of 2</td>
-<td></td>
-</tr>
-<tr>
-<td>249 lira</td>
-<td>2 of 2</td>
-<td></td>
-</tr>
-<tr>
-<td>the amount in words</td>
-<td>2 of 2</td>
-<td></td>
-</tr>
-</tbody>
-</table></div>
-<p>The one right reading was "12,50 TL". Every reading of 249,90 was wrong, 8 of 8 counting the two from the
-first test. Over all 14 syntheses of two-decimal prices, 1 was read right. They come from 7 different texts,
-and the two tries of the same text often came out identical. This is a clear pattern on a small sample,
-not a measured rate.</p>
-<p>Most of these readings keep the value, since 249,9 and 249,90 are the same number. They are still wrong for an
-agent reading out a bill, and "sıfır, dokuz dokuz lira" is hard to follow on a phone. In a
-<a href="../tts-numbers/index.html">later test with 67 bank lines</a> and another Cartesia voice, the recognisers heard
-"2450.75 TL", written with a dot, read digit by digit, like 249.90 here.</p>
-<h2 id="what-to-send-instead">What to send instead</h2>
-<p>Spell the price out before it reaches the TTS: "249 lira 90 kuruş", or the whole amount in words. Both were
-read right in 2 of 2 tries. "3,5", as kilos and as a percentage, was read right in 4 of 4.</p>
-<p>If your agent reads Turkish prices through Cartesia, listen to five of them before you ship.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li>One model (sonic-3), one voice (<code>fa7bfcdc-603c-4bf1-a600-a371400d2f8c</code>), API version 2025-04-16,
@@ -199,6 +201,7 @@ python lk_repro.py   # needs livekit-agents and livekit-plugins-cartesia from li
 <a href="https://github.com/dorukdumlu/tr-tts-norm-bench/commit/e5b1ee3f1b559a427c178f738d23799a539633d9"><code>e5b1ee3</code></a>. It needs <code>CARTESIA_API_KEY</code> in the environment. The timestamps Cartesia returned and the reports are in
 <code>cartesia/out/</code> and <code>cartesia/out-money/</code>, and what I heard is in <code>cartesia/money_listen.csv</code>. The audio is not
 in the repository.</p>
+<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

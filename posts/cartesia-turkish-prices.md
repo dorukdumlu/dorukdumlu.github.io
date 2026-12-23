@@ -3,8 +3,8 @@ title: Cartesia read a two-decimal Turkish price like a price once in 14 tries
 date: 2026-12-21
 slug: cartesia-turkish-prices
 status: published
-summary: I checked Cartesia sonic-3's Turkish word timestamps after a LiveKit change and found them within a few tens of milliseconds of two reference models. The bigger problem was the audio. Prices with two decimals came out the way a Turkish speaker reads a price in 1 of 14 syntheses, and "249,90" in none of 8.
-description: Cartesia sonic-3's Turkish word timestamps are within tens of milliseconds of two reference models. Its two-decimal prices read right in 1 of 14.
+summary: Cartesia sonic-3 read Turkish prices with two decimals the way a Turkish speaker would in 1 of 14 syntheses, and "249,90" in none of 8. Spelled out as "249 lira 90 kuruş" or in words, the price was read right in 4 of 4. The word timestamps I had set out to check were within a few tens of milliseconds of two reference models.
+description: Cartesia sonic-3 read two-decimal Turkish prices right in 1 of 14 tries, spelled-out prices in 4 of 4. Its word timestamps are close to two reference models.
 related_prs:
   - livekit/agents#6735
   - livekit/agents#9088
@@ -26,13 +26,48 @@ Once it said "iki yüz kırk dokuz virgül dokuz lira", two hundred forty-nine p
 
 A Turkish speaker would read the price as "iki yüz kırk dokuz lira doksan kuruş", or "… virgül doksan".
 
-I was measuring something else when I found this. My LiveKit pull request
+I found this while checking something else, Cartesia's Turkish word timestamps. The timestamps were close to two
+reference models. The prices were the problem.
+
+## Prices
+
+The 249,90 line was one sentence, so I wrote 12 price and decimal lines and synthesized each twice in the
+default mode. I listened to all 24 and wrote down what I heard. "Read right" means the way I would expect a
+Turkish speaker to read it to a caller.
+
+| written | read right | what I heard instead |
+|---|---|---|
+| 249,90 lira, ₺249,90, 249,90 TL, 12,50 TL, 1.250,75 lira, 0,99 lira | 1 of 12 | "virgül dokuz", "virgül beş", "yedi beş", "dokuz dokuz"; "lira" moved before the number for ₺; "TL" read as "T" or not read |
+| 249.90 lira (dot) | 0 of 2 | "iki dört dokuz, dokuz sıfır" |
+| 3,5 kilo and %3,5 | 4 of 4 | |
+| 249 lira 90 kuruş | 2 of 2 | |
+| 249 lira | 2 of 2 | |
+| the amount in words | 2 of 2 | |
+
+The one right reading was "12,50 TL". Every reading of 249,90 was wrong, 8 of 8 counting the two
+above. Over all 14 syntheses of two-decimal prices, 1 was read right. They come from 7 different texts,
+and the two tries of the same text often came out identical. This is a clear pattern on a small sample,
+not a measured rate.
+
+Most of these readings keep the value, since 249,9 and 249,90 are the same number. They are still wrong for an
+agent reading out a bill, and "sıfır, dokuz dokuz lira" is hard to follow on a phone. In a
+[later test with 67 bank lines](../tts-numbers/index.html) and another Cartesia voice, the recognisers heard
+"2450.75 TL", written with a dot, read digit by digit, like 249.90 here.
+
+## What to send instead
+
+Spell the price out before it reaches the TTS: "249 lira 90 kuruş", or the whole amount in words. Both were
+read right in 2 of 2 tries. "3,5", as kilos and as a percentage, was read right in 4 of 4.
+
+If your agent reads Turkish prices through Cartesia, listen to five of them before you ship.
+
+## Word timestamps are within tens of milliseconds of two reference models
+
+This is what I had set out to measure. My LiveKit pull request
 [livekit/agents#6735](https://github.com/livekit/agents/pull/6735) removed a warning that said Cartesia word
 timestamps only work in English, German, Spanish and French, unless you use a preview model. In the PR thread,
 chenghao-mou tested 214 model and language pairs: all 210 that returned audio also returned word timestamps.
 That shows timestamps arrive. It does not show they are right, so I measured that next.
-
-## Word timestamps are within tens of milliseconds of two reference models
 
 I wrote 40 Turkish sentences, most of them chosen to be hard: long suffixed words, apostrophes on names,
 dotted and dotless i, numbers, abbreviations and questions. A few plain and short ones are there as
@@ -74,38 +109,6 @@ The user can see the result. Running the real plugin on 5 sentences, the word be
 lost its space in 3 of the 4 that changed. The agent transcript read "Toplantıon dört otuz'da başlayacak…". It
 happens in English too: "Your total istwo hundred and forty nine dollars…". The option is off by default, and
 I have a fix open as [livekit/agents#9088](https://github.com/livekit/agents/pull/9088).
-
-## Prices
-
-The 249,90 result was one sentence, so I wrote 12 price and decimal lines and synthesized each twice in the
-default mode. I listened to all 24 and wrote down what I heard. "Read right" means the way I would expect a
-Turkish speaker to read it to a caller.
-
-| written | read right | what I heard instead |
-|---|---|---|
-| 249,90 lira, ₺249,90, 249,90 TL, 12,50 TL, 1.250,75 lira, 0,99 lira | 1 of 12 | "virgül dokuz", "virgül beş", "yedi beş", "dokuz dokuz"; "lira" moved before the number for ₺; "TL" read as "T" or not read |
-| 249.90 lira (dot) | 0 of 2 | "iki dört dokuz, dokuz sıfır" |
-| 3,5 kilo and %3,5 | 4 of 4 | |
-| 249 lira 90 kuruş | 2 of 2 | |
-| 249 lira | 2 of 2 | |
-| the amount in words | 2 of 2 | |
-
-The one right reading was "12,50 TL". Every reading of 249,90 was wrong, 8 of 8 counting the two from the
-first test. Over all 14 syntheses of two-decimal prices, 1 was read right. They come from 7 different texts,
-and the two tries of the same text often came out identical. This is a clear pattern on a small sample,
-not a measured rate.
-
-Most of these readings keep the value, since 249,9 and 249,90 are the same number. They are still wrong for an
-agent reading out a bill, and "sıfır, dokuz dokuz lira" is hard to follow on a phone. In a
-[later test with 67 bank lines](../tts-numbers/index.html) and another Cartesia voice, the recognisers heard
-"2450.75 TL", written with a dot, read digit by digit, like 249.90 here.
-
-## What to send instead
-
-Spell the price out before it reaches the TTS: "249 lira 90 kuruş", or the whole amount in words. Both were
-read right in 2 of 2 tries. "3,5", as kilos and as a percentage, was read right in 4 of 4.
-
-If your agent reads Turkish prices through Cartesia, listen to five of them before you ship.
 
 ## Limits
 

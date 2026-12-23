@@ -32,8 +32,8 @@
 <div class="hero">
 <p class="kicker"><time datetime="2026-12-17">2026-12-17</time> · 13 min read</p>
 <h1>A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</h1>
-<p class="sub">On 412 coughs, laughs, footsteps and other sounds on a phone line, Silero in front of Google&#x27;s Chirp 3 let 2 through as a yes. Waiting for Google&#x27;s own endpoint let 1 through, but a real short &quot;evet&quot; then waited 2.8 seconds for its transcript instead of 1.3. The benchmark number that started this, 168 yeses from chirp_2, measured how the clips were cut more than the model.</p>
-<dl class="stats"><div><dt>of 412 non-speech sounds became a yes for chirp_3 behind a Silero speech gate</dt><dd>2</dd></div><div><dt>from the end of a real &quot;evet&quot; to its transcript, with the gate</dt><dd>1.3 s</dd></div><div><dt>the same wait when Google&#x27;s own endpoint ends the turn</dt><dd>2.8 s</dd></div><div><dt>of the same 412 got a yes from chirp_2 in a batch benchmark</dt><dd>168</dd></div></dl>
+<p class="sub">On 412 coughs, laughs, footsteps and other sounds on a phone line, Silero in front of Google&#x27;s Chirp 3 let 2 through as a yes. Waiting for Google&#x27;s own endpoint let 1 through, but a real short &quot;evet&quot; then waited 2.8 seconds for its transcript instead of 1.3. Both paths lost 4 of 21 real yes-answers. The benchmark number that started this, 168 yeses from chirp_2, measured how the clips were cut more than the model.</p>
+<dl class="stats"><div><dt>of 412 non-speech sounds became a yes for chirp_3 behind a Silero speech gate</dt><dd>2</dd></div><div><dt>from the end of a real &quot;evet&quot; to its transcript, with the gate</dt><dd>1.3 s</dd></div><div><dt>the same wait when Google&#x27;s own endpoint ends the turn</dt><dd>2.8 s</dd></div><div><dt>of 21 real yes-answers lost by chirp_3, with the gate and with Google&#x27;s endpoint</dt><dd>4</dd></div></dl>
 </div>
 <div class="layout">
 <nav class="toc" aria-label="Sections"><p>In this post</p><ol>
@@ -55,6 +55,8 @@ build Turkish phone agents, so I measured how often that happens and what stops 
 Google's <code>chirp_3</code>, 2 of 412 coughs, laughs, footsteps and other sounds reached the agent as a yes. Leaving
 the turn to Google's own endpoint let 1 through. The difference is the wait: a real short "evet" got its
 transcript 1.3 seconds after I stopped speaking with the gate, and 2.8 seconds with the endpoint.</p>
+<p>Both paths also lost real answers: <code>chirp_3</code> did not write a yes for 4 of my 21 yes-answers on either one. That is
+the more common mistake here, and the cheaper one. A lost yes costs one more question. A false yes can move money.</p>
 <figure class="fig">
 <svg viewBox="0 0 400 290" role="img" aria-labelledby="fig1t"><title id="fig1t">Median wait after a real yes-answer, and yes-words from 412 non-speech sounds, for Google endpoint and Silero gate, chirp_3 and chirp_2</title><g font-size="13" fill="var(--muted)"><rect x="0" y="4" width="14" height="10" rx="2" fill="var(--violet)"/><text x="20" y="13">Silero gate, turn ended by the agent</text><rect x="250" y="4" width="14" height="10" rx="2" fill="#7a746b"/><text x="270" y="13">Google endpoint</text></g><g><title>chirp_3, Google's endpoint: median wait 2.81 s, a yes-word for 1 of 412 non-speech sounds</title><text x="0" y="44" font-size="14" fill="var(--ink)">chirp_3, Google's endpoint</text><rect x="0" y="53" width="175.6" height="16" rx="4" fill="#7a746b"/><text x="183.6" y="66" font-size="14"><tspan font-weight="700" fill="var(--ink)">2.81 s</tspan><tspan fill="var(--muted)"> · 1 of 412 as a yes</tspan></text></g><g><title>chirp_3, Silero gate: median wait 1.32 s, a yes-word for 2 of 412 non-speech sounds</title><text x="0" y="102" font-size="14" fill="var(--ink)">chirp_3, Silero gate</text><rect x="0" y="111" width="82.5" height="16" rx="4" fill="var(--violet)"/><text x="90.5" y="124" font-size="14"><tspan font-weight="700" fill="var(--ink)">1.32 s</tspan><tspan fill="var(--muted)"> · 2 of 412 as a yes</tspan></text></g><g><title>chirp_2, Google's endpoint: median wait 3.26 s, a yes-word for 4 of 412 non-speech sounds</title><text x="0" y="160" font-size="14" fill="var(--ink)">chirp_2, Google's endpoint</text><rect x="0" y="169" width="203.8" height="16" rx="4" fill="#7a746b"/><text x="211.8" y="182" font-size="14"><tspan font-weight="700" fill="var(--ink)">3.26 s</tspan><tspan fill="var(--muted)"> · 4 of 412 as a yes</tspan></text></g><g><title>chirp_2, Silero gate: median wait 1.53 s, a yes-word for 7 of 412 non-speech sounds</title><text x="0" y="218" font-size="14" fill="var(--ink)">chirp_2, Silero gate</text><rect x="0" y="227" width="95.6" height="16" rx="4" fill="var(--violet)"/><text x="103.6" y="240" font-size="14"><tspan font-weight="700" fill="var(--ink)">1.53 s</tspan><tspan fill="var(--muted)"> · 7 of 412 as a yes</tspan></text></g><g font-size="12" fill="var(--muted)"><line x1="0.0" x2="0.0" y1="48" y2="270" stroke="var(--rule)"/><text x="0.0" y="284" text-anchor="middle">0 s</text><line x1="62.5" x2="62.5" y1="48" y2="270" stroke="var(--rule)"/><text x="62.5" y="284" text-anchor="middle">1 s</text><line x1="125.0" x2="125.0" y1="48" y2="270" stroke="var(--rule)"/><text x="125.0" y="284" text-anchor="middle">2 s</text><line x1="187.5" x2="187.5" y1="48" y2="270" stroke="var(--rule)"/><text x="187.5" y="284" text-anchor="middle">3 s</text><line x1="250.0" x2="250.0" y1="48" y2="270" stroke="var(--rule)"/><text x="250.0" y="284" text-anchor="middle">4 s</text></g></svg>
 <figcaption>Median wait from the end of a real short yes-answer to its transcript, over the answers each path heard, and how many of 412 non-speech sounds came back as a yes on the same path. The table below holds the same numbers.</figcaption>
@@ -125,8 +127,8 @@ on a silence timer, without asking whether anyone spoke. I ran all three on the 
 </tbody>
 </table></div>
 <p>None of the 5 real answers that were not a yes came back as one, on any path. The gate's 2 of 412 is 0.5%,
-with a 95% interval of 0.1 to 1.8%. The endpoint's 1 of 412 runs from 0.04 to 1.4%. On this sample the two
-paths are equally safe for <code>chirp_3</code>, and the gate answers in half the time.</p>
+with a 95% interval of 0.1 to 1.8%. The endpoint's 1 of 412 runs from 0.04 to 1.4%. With 2 events against 1, this
+sample cannot say which path is safer for <code>chirp_3</code>. The gate answers in half the time.</p>
 <p>The timer is the path to avoid. <code>chirp_2</code> wrote something for every one of the 412 sounds when the stream was
 closed on it. 310 were digit strings, and 85 of those counted from one to ten.</p>
 <h2 id="the-test-set">The test set</h2>
@@ -265,7 +267,7 @@ per turn. A pipeline on either gets close-time text at that limit, or wherever i
 <li><strong>Test the gate on short and quiet answers.</strong> It lost 3 controls and 4 of 21 real yes-answers. A lower
   minimum speech length may find them, and it may also let more coughs in. I have not tried it.</li>
 </ul>
-<p>The survey agent I built works this way: a speech gate in front of <code>chirp_3</code> streaming. Its gate
+<p>The <a href="/work/phone-survey-agent/">survey agent I built</a> works this way: a speech gate in front of <code>chirp_3</code> streaming. Its gate
 also uses loudness and its turn rule also takes stable partial results, so this run is the closest test of
 it, not a measurement of it.</p>
 <h2 id="limits">Limits</h2>
@@ -299,6 +301,7 @@ python nonspeech/gate_stream_eval.py
 <p>Repository: <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>, commit 9ef2b76. Google
 runs: Speech-to-Text v2, <code>tr-TR</code>, recognizer <code>_</code>, <code>chirp_2</code> in <code>us-central1</code>, <code>chirp_3</code> in <code>us</code>, November
 and December 2026.</p>
+<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
