@@ -17,6 +17,7 @@ notes:
   - Hand-accepted as right, not by the scorer: Google's IBAN and 2024-118734 in pairs of digits (id-02, id-03, each Google voice); ElevenLabs "on" IBAN grouped as thousands (id-02). Values checked digit by digit.
   - Period rate: asr/probe_period.py --score results/tts_input/period/*.json, balbal-v2 and Whisper large-v3-turbo, 77 of 80 each, 80 of 80 by either, 74 by both. dot-02 ("3480."): balbal "seksen iki" on 3 voices, Whisper "sekseninci" on all 4.
   - ElevenLabs docs read 2026-12-21: api-reference/text-to-speech/convert (apply_text_normalization, default auto) and best-practices/prompting/normalization, which now redirects to overview/capabilities/text-to-speech/best-practices#text-normalization ("Normalization is enabled by default for all TTS models"). Both re-read 2026-12-21 before publishing; quote unchanged. The convert page also lists optimize_streaming_latency 4 as "text normalizer turned off for even more latency savings" (deprecated).
+  - ElevenLabs models page (docs/overview/models) read 2026-12-22: "By default, normalization is disabled for Flash v2.5 to maintain low latency", and it recommends Multilingual v2 for numbers. Missed in the first version; added 2026-12-23.
   - Doruk listened to el-flash-v2-5-daniel zero-02 (0718) and money-02 (1.000 TL) on 2026-12-21; both garbled.
   - Listening sample: 15 of the 44 el-flash-v2-5-daniel raw misses, random.seed(20261221), ids and verdicts in tr-tts-norm-bench results/tts_input/listen_el_default.json. Doruk, 2026-12-21: 3 wrong number (ctrl-02, dec-04, money-06), 12 garbled, 0 right. Wilson 0/15: 0–20%.
   - Intervals: Wilson 95%.
@@ -90,17 +91,21 @@ kişi". The other 12 were too garbled to make out a number at all, two more cont
 <div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-on.wav" aria-pressed="false">▶ Normalization on</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd>Doğrulama kodunuz sıfır yedi bir sekiz.</dd></dl></div>
 </div>
 
-The setting is `apply_text_normalization`, and it takes `auto`, `on` or `off`. ElevenLabs'
+The setting is `apply_text_normalization`, and it takes `auto`, `on` or `off`. ElevenLabs' own docs disagree
+about the default. The
 [normalization guide](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices#text-normalization) says "Normalization is
-enabled by default for all TTS models". For Turkish on Flash, `auto` did not behave like `on`. With `"on"`, the
-same voice got 64 of 67 (88–98%). The three it still missed are times read with the zeros spoken, such as
-"sıfır dokuz sıfır sıfır" for 09:00.
+enabled by default for all TTS models". The [models page](https://elevenlabs.io/docs/overview/models) says it is
+"disabled for Flash v2.5 to maintain low latency", and that you can turn it on with this setting. My Turkish
+lines fit the models page.
 
-`"on"` costs little time. On lines with numbers, the first audio came 59 ms later over HTTP and 42 ms later over
+With `"on"`, the same voice got 64 of 67 (88–98%). The three it still missed are times
+read with the zeros spoken, such as "sıfır dokuz sıfır sıfır" for 09:00.
+
+Turning it on costs little time. On lines with numbers, the first audio came 59 ms later over HTTP and 42 ms later over
 the WebSocket. Those are medians, 50 and 40 pairs of requests, with `auto` at 202 and 326 ms. On lines without
 numbers it added about 20 ms.
 
-The same guide points to Multilingual v2 for reading numbers in a more natural way. In Turkish it got 24 of 67
+Both pages point to Multilingual v2 for reading numbers better. In Turkish it got 24 of 67
 (25–48%), and v3 got 33 (38–61%). Neither got `language_code`: Multilingual v2 does not accept it, and I left
 it out for v3. I only tried `"on"` with Flash, so I cannot say what it does for the other two.
 

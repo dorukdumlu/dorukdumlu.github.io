@@ -171,7 +171,8 @@ per turn. A pipeline on either gets close-time text at that limit, or wherever i
 
 - **Gate the recognizer with your own speech detector, and end the turn yourself.** On this set it kept
   `chirp_3` to 2 yeses in 412 sounds at about 1.3 seconds per answer.
-- **Use `chirp_3`, not `chirp_2`, for Turkish yes and no.** `chirp_2` wrote "evet" for coughs on every path.
+- **Use `chirp_3`, not `chirp_2`, for Turkish yes and no.** `chirp_2` wrote "evet" for the
+  same sneeze on all three paths.
 - **Never close the stream on a timer without a gate.** That path gave `chirp_2` text for every sound.
 - **Ask for the full sentence before anything irreversible.** No run returned "onaylıyorum" for any of the
   412 sounds. A one-word "evet" is not enough for a payment.

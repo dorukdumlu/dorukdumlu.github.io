@@ -105,7 +105,8 @@ library will not guess it: <code>num2words(3, lang="tr")</code> is "üç", and y
 <p>I wrote a Turkish grammar for NVIDIA's rule-based normalizer, NeMo-text-processing
 (<a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">#547</a>, in review), which reads ordinals along with
 money, dates and times. I also measured what happens without rules. On 102 formats a bank's voice agent produces,
-num2words reads 10 right. Qwen 2.5 7B gets 17 and Qwen 2.5 72B gets 43. All the numbers are in
+num2words reads 10 right. It writes a number as one word ("binikiyüzelli"), and if you ignore the missing spaces it
+gets 31. Qwen 2.5 7B gets 17 and Qwen 2.5 72B gets 43. All the numbers are in
 <a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>.</p>
 <p><strong>What to check:</strong> score your normalizer on the formats your own agent writes, not on a public benchmark. The
 formats come from your templates and your backend, and there are fewer of them than you think.</p>
