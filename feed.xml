@@ -6,7 +6,14 @@
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>My parser reads 113 of 120 Turkish survey answers from text. Through the best recognizer it reads 97, and the lost word is "on"</title>
+<link>https://dorukdumlu.com/blog/short-answers-stt/</link>
+<guid>https://dorukdumlu.com/blog/short-answers-stt/</guid>
+<pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+<description>120 recorded Turkish survey answers through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.</description>
+</item>
 <item>
 <title>ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</title>
 <link>https://dorukdumlu.com/blog/tts-numbers/</link>
