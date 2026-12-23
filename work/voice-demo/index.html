@@ -116,7 +116,8 @@ audio { width: 100%; margin-top: 16px; }
     language model decides your answers: rules read them, and every rule it applies shows up here
     as it happens.</p>
     <p>Your microphone audio goes to the agent and its speech-to-text service for the length of the call.
-    Nothing is recorded or kept.</p>
+    Your voice and your words are not recorded or kept. I keep a few counts for each call: how far it got,
+    how often the agent asked again, how long the call and its answers took, and whether it came from a phone.</p>
     <div id="turnstile"></div>
     <button class="go" id="start" type="button">Start the call</button>
     <p class="state" id="state" role="status" aria-live="polite"></p>
@@ -158,6 +159,8 @@ audio { width: 100%; margin-top: 16px; }
 </main>
 
 <script type="module">
+import { newTally, count, summary } from "./tally.js";
+
 const PIN = { client: "1.19.0", daily: "1.8.0", small: "1.12.0" };
 const demo = document.getElementById("demo");
 const local = new URLSearchParams(location.search).get("agent") === "local";
@@ -245,6 +248,18 @@ const loadDaily = () => import(`https://esm.sh/@pipecat-ai/daily-transport@${PIN
 let client = null;
 let resting = false;  // the agent said its recognizer quota for today is used up
 
+let call = null;   // the Worker's number for this call, good for one report
+let tally = null;
+function report() {
+  if (!tally) return;
+  const counts = summary(tally, Date.now(), matchMedia("(pointer: coarse)").matches);
+  tally = null;
+  if (local) { console.info("call counts", JSON.stringify(counts)); return; }
+  // a beacon still leaves when the tab is being closed
+  if (call) navigator.sendBeacon(`${worker}/report`, JSON.stringify({ call, ...counts }));
+}
+addEventListener("pagehide", report);
+
 // Before the bot check and the session: a refusal must not cost one of the visitor's daily calls.
 async function askForMicrophone() {
   try {
@@ -283,6 +298,7 @@ async function start() {
     const { DailyTransport } = await loadDaily();
     transport = new DailyTransport();
     params = { url: s.room, token: s.token };
+    call = s.call ?? null;
   }
 
   // a second call starts with an empty page
@@ -290,6 +306,7 @@ async function start() {
   $("slots").replaceChildren();
   $("lat").textContent = "-";
   $("latnote").textContent = "";
+  tally = newTally(Date.now());
   client = new PipecatClient({
     transport, enableMic: true, enableCam: false,
     callbacks: {
@@ -304,6 +321,7 @@ async function start() {
       onDeviceError: () => say("The microphone stopped working. Check it, then start again."),
       onServerMessage: (m) => {
         const d = m?.data ?? m;
+        if (tally) count(tally, d);
         // The agent's own figure: the browser only learns that you stopped once the words are recognized,
         // which is a moment before the agent answers.
         if (d?.type === "latency") {
@@ -325,6 +343,7 @@ async function start() {
         }
       },
       onDisconnected: () => {
+        report();
         say(resting ? "The demo is resting for today: its daily speech budget is used up. Come back tomorrow." : "Call ended.");
         if (resting) { $("start").hidden = true; return; }
         $("start").disabled = false;
