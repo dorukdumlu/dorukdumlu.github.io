@@ -233,8 +233,10 @@ Soniox groups digits. If one of them comes back wrong, two recognizers that hear
 <p>I found one more fault only after publishing this post. "Yedi yüz yirmi dört yüz elli üç" is 720 453 or
 724 153. The words are the same, and what tells them apart is where the caller pauses. My reader always took the
 longest number, 724153, in the transcript too.</p>
-<p>14 of the 162 turns have words like these, and in 6 of them the longest number is the wrong one. In one of the
-six, the caller had said "yedi yüz yirmi" on its own two turns earlier, so it is 720. All five systems that write
+<p>If you ignore commas, 21 of the 162 turns have words like these. In 6 of them the longest number is the wrong one,
+and one of the six is the chicken price above. Until 24 December 2026 this post said 14, because my script had skipped
+seven turns with a comma after the units.</p>
+<p>In another of the six, the caller had said "yedi yüz yirmi" on its own two turns earlier, so it is 720. All five systems that write
 digits had it right, and I had counted all five as wrong.</p>
 <p>Deepgram wrote words here. In 4 turns those words fit the right number, but a parser that takes the longest
 number gets another one. Every word is correct, so word error rate does not show it. A system that writes digits
@@ -272,7 +274,7 @@ As a check I wrote a second number reader that shares no code with the first. Wi
 rougher.</p>
 <h2 id="reproduce">Reproduce</h2>
 <p>The rule, the scripts and the result tables are in
-<a href="https://github.com/dorukdumlu/santral-numbers">santral-numbers</a>, commit <code>8c79b18</code>. It takes about a minute
+<a href="https://github.com/dorukdumlu/santral-numbers">santral-numbers</a>, commit <code>3f72577</code>. It takes about a minute
 and needs no API key:</p>
 <pre><code>git clone https://github.com/dorukdumlu/santral-numbers &amp;&amp; cd santral-numbers
 pip install numpy huggingface_hub
