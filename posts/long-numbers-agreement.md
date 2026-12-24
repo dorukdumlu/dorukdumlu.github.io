@@ -155,8 +155,11 @@ I found one more fault only after publishing this post. "Yedi yüz yirmi dört y
 724 153. The words are the same, and what tells them apart is where the caller pauses. My reader always took the
 longest number, 724153, in the transcript too.
 
-14 of the 162 turns have words like these, and in 6 of them the longest number is the wrong one. In one of the
-six, the caller had said "yedi yüz yirmi" on its own two turns earlier, so it is 720. All five systems that write
+If you ignore commas, 21 of the 162 turns have words like these. In 6 of them the longest number is the wrong one,
+and one of the six is the chicken price above. Until 24 December 2026 this post said 14, because my script had skipped
+seven turns with a comma after the units.
+
+In another of the six, the caller had said "yedi yüz yirmi" on its own two turns earlier, so it is 720. All five systems that write
 digits had it right, and I had counted all five as wrong.
 
 Deepgram wrote words here. In 4 turns those words fit the right number, but a parser that takes the longest
@@ -208,7 +211,7 @@ rougher.
 ## Reproduce
 
 The rule, the scripts and the result tables are in
-[santral-numbers](https://github.com/dorukdumlu/santral-numbers), commit `8c79b18`. It takes about a minute
+[santral-numbers](https://github.com/dorukdumlu/santral-numbers), commit `3f72577`. It takes about a minute
 and needs no API key:
 
 ```
