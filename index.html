@@ -51,6 +51,9 @@ a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoratio
   transform-origin: 0 50%; transform: scaleX(0); color: var(--ink); }
 header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center;
   justify-content: space-between; padding: 32px; color: var(--ink); transition: color .4s; }
+/* The bar spans the page and must not take clicks meant for the text under it. */
+header.top { pointer-events: none; }
+header.top a, header.top button { pointer-events: auto; }
 body.on-dark header.top, body.on-dark #progress { color: var(--night-ink); }
 .mark { display: flex; align-items: center; gap: 16px; }
 .mark:hover { text-decoration: none; }
@@ -393,17 +396,9 @@ went from 0 of 25 Turkish time questions to 25.</p>
 <div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>every fix gets a write-up, with the numbers behind it</h2></div>
 <div class="b fade">
 <ul class="plain">
-<li><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a> <span class="muted">· 2026-12-27</span></li>
-<li><a href="/blog/number-check-blind-spot/">My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s</a> <span class="muted">· 2026-12-27</span></li>
-<li><a href="/blog/same-words-two-numbers/">Every word was right and the number was still wrong</a> <span class="muted">· 2026-12-27</span></li>
-<li><a href="/blog/long-numbers-agreement/">When Soniox and Deepgram wrote the same long number, it was right 126 times out of 128</a> <span class="muted">· 2026-12-23</span></li>
-<li><a href="/blog/short-answers-stt/">My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</a> <span class="muted">· 2026-12-23</span></li>
-<li><a href="/blog/cartesia-turkish-prices/">Cartesia read a two-decimal Turkish price like a price once in 14 tries</a> <span class="muted">· 2026-12-21</span></li>
-<li><a href="/blog/tts-numbers/">ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</a> <span class="muted">· 2026-12-21</span></li>
 <li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</a> <span class="muted">· 2026-12-17</span></li>
 <li><a href="/blog/esl-content-length-bytes/">Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</a> <span class="muted">· 2026-12-15</span></li>
-<li><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a> <span class="muted">· 2026-12-14</span></li>
-<li><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a> <span class="muted">· 2026-12-08</span></li>
+<li><a href="/blog/tts-numbers/">ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</a> <span class="muted">· 2026-12-21</span></li>
 <li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a> <span class="muted">· 2026-12-04</span></li>
 </ul>
 <p><a href="/blog/">All posts</a> · <a href="/feed.xml">RSS</a></p>

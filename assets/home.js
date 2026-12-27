@@ -121,6 +121,7 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
+    if (a.id === "hint") { e.preventDefault(); step(1); return; }
     const k = sections.findIndex((s) => "#" + s.id === a.getAttribute("href"));
     if (k < 0) return;
     e.preventDefault();
