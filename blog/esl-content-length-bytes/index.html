@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -50,6 +50,20 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#bytes-not-characters">Bytes, not characters</a></li>
+<li><a href="#where-a-turkish-letter-could-come-from">Where a Turkish letter could come from</a></li>
+<li><a href="#what-the-old-parser-did">What the old parser did</a></li>
+<li><a href="#what-it-would-have-cost">What it would have cost</a></li>
+<li><a href="#the-lost-reply-shifts-the-queue">The lost reply shifts the queue</a></li>
+<li><a href="#one-more-way-it-could-fail">One more way it could fail</a></li>
+<li><a href="#why-the-tests-could-not-see-it">Why the tests could not see it</a></li>
+<li><a href="#the-fix">The fix</a></li>
+<li><a href="#what-the-timeout-does-not-fix">What the timeout does not fix</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
 <p>In November I reviewed the call engine I built for a Turkish phone-survey agent. One finding was in
 the code that reads FreeSWITCH's event socket: it counted characters where the protocol counts bytes.</p>
@@ -63,7 +77,7 @@ reply as well. That call's next event would do it again.</p>
 headers, a blank line, and a body of exactly <code>Content-Length</code> bytes. FreeSWITCH <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1447-L1452">computes that number
 with <code>strlen</code></a>. In ASCII bytes and characters are the same number, so a client can count the wrong one
 for months and never see it.</p>
-<p>Turkish breaks that. "Ayşe Öztürk" is 11 characters and 14 bytes in UTF-8: ş, Ö and ü each take two.</p>
+<p>Turkish breaks that. "<span lang="tr">Ayşe Öztürk</span>" is 11 characters and 14 bytes in UTF-8: ş, Ö and ü each take two.</p>
 <h2 id="where-a-turkish-letter-could-come-from">Where a Turkish letter could come from</h2>
 <p>The engine subscribed to events in JSON. In plain-text events FreeSWITCH <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/switch_event.c#L1546-L1655">URL-encodes header
 values, but not an event's own body</a>: <code>DETECTED_SPEECH</code> results and <code>BACKGROUND_JOB</code> output arrive as raw
@@ -280,6 +294,11 @@ client. The engine got away with it because its own data happened to be ASCII. I
 names with ç, ñ, ü or ø, the check takes five minutes. Send your client an event with one of those
 letters in a name, then another call's hangup, and see whether the hangup arrives.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</a></li>
+<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a></li>
+<li><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

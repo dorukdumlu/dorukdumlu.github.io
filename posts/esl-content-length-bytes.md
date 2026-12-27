@@ -7,6 +7,10 @@ summary: FreeSWITCH's event socket counts Content-Length in bytes. A Node client
 description: FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.
 related_prs:
 blocked:
+related:
+  - asr-nonspeech-streaming
+  - one-dot-three-bugs
+  - count-the-digits
 ---
 
 In November I reviewed the call engine I built for a Turkish phone-survey agent. One finding was in

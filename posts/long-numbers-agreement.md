@@ -22,6 +22,10 @@ notes:
   - Second reader, scripts/replicate.py, gives 149 of 172 for Deepgram and for Soniox, and 128 of 130 for the pair. It has the same correction.
   - Turn level and number level differ. Deepgram has 148 of 167 numbers and 142 of 162 turns.
   - Dataset CC BY 4.0, code and outputs MIT. Role cards are fictional according to the dataset card.
+related:
+  - same-words-two-numbers
+  - count-the-digits
+  - phone-asr-agreement
 ---
 
 A caller on a phone line reads out a customer number: "iki yüz kırk bir sekiz yüz altı" (*two hundred

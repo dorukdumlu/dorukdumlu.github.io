@@ -20,6 +20,10 @@ notes:
   - The 11 cut turns come from 9 calls and are the same 11 in both rounds.
   - Intro turn is AJ_zJ4Zu4DNbvZ4_U007, 733962018, ecom_tracking. Nova ended it after "yedi yüz otuz üç" in both rounds.
   - Vapi default read in its docs on 2026-12-27.
+related:
+  - long-numbers-agreement
+  - same-words-two-numbers
+  - asr-nonspeech-streaming
 ---
 
 A caller reads out an order number: "Yedi yüz otuz üç" (*seven hundred thirty-three*). Then they stop for a

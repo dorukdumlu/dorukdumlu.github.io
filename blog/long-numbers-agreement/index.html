@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -47,8 +47,19 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#the-calls-and-the-rule">The calls and the rule</a></li>
+<li><a href="#eight-systems-on-167-long-numbers">Eight systems on 167 long numbers</a></li>
+<li><a href="#what-agreement-catches">What agreement catches</a></li>
+<li><a href="#noisy-calls">Noisy calls</a></li>
+<li><a href="#compare-digits-not-text">Compare digits, not text</a></li>
+<li><a href="#the-same-words-two-numbers">The same words, two numbers</a></li>
+<li><a href="#what-i-would-do-now">What I would do now</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
-<p>A caller on a phone line reads out a customer number: "iki yüz kırk bir sekiz yüz altı" (<em>two hundred
+<p>A caller on a phone line reads out a customer number: "<span lang="tr">iki yüz kırk bir sekiz yüz altı</span>" (<em>two hundred
 forty-one, eight hundred six</em>). That is 241806. Soniox writes "241.800". OpenAI writes "241 816". Both have
 six digits, so a length check lets them through, and both could be somebody else's account.</p>
 <p>Deepgram got that number right, and so did four other systems. An agent with one recognizer cannot tell
@@ -71,7 +82,7 @@ are invented. The authors corrected the transcripts by ear.</p>
 asked a question <a href="https://arxiv.org/abs/2612.36347">their paper</a> does not: whether the whole number came
 through.</p>
 <p>A long number here is five or more digits in a row. It counts as right only if every digit is there, in
-order, with nothing added. How it is written does not matter: "beş yüz yirmi yedi dokuz yüz on dört" and
+order, with nothing added. How it is written does not matter: "<span lang="tr">beş yüz yirmi yedi dokuz yüz on dört</span>" and
 "527 914" are the same number. I wrote this rule down and committed it before I scored any output.</p>
 <h2 id="eight-systems-on-167-long-numbers">Eight systems on 167 long numbers</h2>
 <div class="table"><table>
@@ -171,11 +182,11 @@ number.</p>
 match it. Deepgram was right in 16 of those 43 and Soniox in 11, so in 27 turns the caller would repeat a
 number that one system already had.</p>
 <p>There were two agreed errors.</p>
-<p>In one the caller says "yetmiş sekiz otuz dört altmış bir sıfır iki", 78346102, in pairs. I listened to the
+<p>In one the caller says "<span lang="tr">yetmiş sekiz otuz dört altmış bir sıfır iki</span>", 78346102, in pairs. I listened to the
 clip, and the transcript is right. Soniox and Deepgram both wrote 65 where the caller says 61.
 So did AssemblyAI, Google, OpenAI and Speechmatics. Only ElevenLabs and Whisper wrote 61. Six systems made
 the same mistake, so a majority vote of all eight would have accepted it too.</p>
-<p>In the other nobody misheard. The caller bought chicken for "bir iki yüz, üç yüz liralık", about two or three
+<p>In the other nobody misheard. The caller bought chicken for "<span lang="tr">bir iki yüz, üç yüz liralık</span>", about two or three
 hundred lira. Both systems wrote those words without the comma, and my number reader made 1203100 out of them.</p>
 <p>I scored all 28 pairs. The weakest was OpenAI with Speechmatics, right in 91 of 98 agreed turns. The
 strongest was Deepgram with Whisper, right in all 107.</p>
@@ -217,8 +228,8 @@ the phone's keypad.</p>
 into digit strings. My first version, built on the text normalizer that the authors use for word error rate,
 marked right answers as wrong for these spellings:</p>
 <ul>
-<li><strong>"Iki yüz kırk bir".</strong> Deepgram sometimes starts a sentence with a plain capital I. Turkish lowercasing
-  makes that "ıki", which is not a word, and 241 becomes 141.</li>
+<li><strong>"<span lang="tr">Iki yüz kırk bir</span>".</strong> Deepgram sometimes starts a sentence with a plain capital I. Turkish lowercasing
+  makes that "<span lang="tr">ıki</span>", which is not a word, and 241 becomes 141.</li>
 <li><strong>"14 bin 800".</strong> ElevenLabs and Speechmatics mix digits with the word for thousand. It was read
   as 14000800.</li>
 <li><strong>"84.09'da".</strong> A case ending on the last group cut the 9 off.</li>
@@ -228,7 +239,7 @@ reference numbers had been misread too. The results of the first version are in 
 counted as errors in the authors' word error rates. Across all words, not only numbers, that was 0.1 points at most. I
 <a href="https://github.com/ThinkVoiceAI/ThinkVoice-Santral/issues/1">reported both</a> with a patch and the numbers per system,
 and the authors fixed them and updated their tables the same day.</p>
-<p><strong>What to check:</strong> give your number parser "Iki yüz kırk bir", "14 bin 800 lira", "84.09'da" and "241.806", the way
+<p><strong>What to check:</strong> give your number parser "<span lang="tr">Iki yüz kırk bir</span>", "14 bin 800 lira", "84.09'da" and "241.806", the way
 Soniox groups digits. If one of them comes back wrong, two recognizers that heard the same thing will look like they disagree.</p>
 <h2 id="the-same-words-two-numbers">The same words, two numbers</h2>
 <p>I found one more fault only after publishing this post. "Yedi yüz yirmi dört yüz elli üç" is 720 453 or
@@ -241,7 +252,7 @@ seven turns with a comma after the units.</p>
 digits had it right, and I had counted all five as wrong.</p>
 <p>Deepgram wrote words here. In 4 turns those words fit the right number, but a parser that takes the longest
 number gets another one. Every word is correct, so word error rate does not show it. A system that writes digits
-has to choose as well, and it can choose wrong. For "beş yüz üç, yüz yetmiş iki", which is 503172, Soniox wrote
+has to choose as well, and it can choose wrong. For "<span lang="tr">beş yüz üç, yüz yetmiş iki</span>", which is 503172, Soniox wrote
 "500'ü 372".</p>
 <p>Agreement does not help when both systems write words. Deepgram and Speechmatics wrote the same number words
 in 9 turns where two numbers fit.</p>
@@ -290,6 +301,11 @@ python -X utf8 scripts/two_readings.py
 eight systems are in their <a href="https://github.com/ThinkVoiceAI/ThinkVoice-Santral">code repository</a>. If you run
 two recognizers on live Turkish calls, I would like to know how often they agree.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/same-words-two-numbers/">Every word was right and the number was still wrong</a></li>
+<li><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a></li>
+<li><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

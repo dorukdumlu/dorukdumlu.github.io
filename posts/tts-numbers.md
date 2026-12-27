@@ -23,6 +23,10 @@ notes:
   - Intervals: Wilson 95%.
   - Latency: tr-tts-norm-bench asr/latency_elevenlabs.py --score results/latency/*.json, run 2026-12-22, auto against on. HTTP 50 pairs per group, +59 ms (47 to 76) with numbers, +18 (10 to 26) without; WebSocket 40 pairs, +42 (5 to 61) and +22 (6 to 37). Median of paired differences, bootstrap 95%.
   - Fact check by a separate review pass on 2026-12-21; its fixes are applied. Prose rewritten 2026-12-21, numbers unchanged.
+related:
+  - one-dot-three-bugs
+  - cartesia-turkish-prices
+  - number-check-blind-spot
 ---
 
 Ask ElevenLabs Flash v2.5 to say "Doğrulama kodunuz 0718." (*"Your verification code is 0718."*) with Turkish

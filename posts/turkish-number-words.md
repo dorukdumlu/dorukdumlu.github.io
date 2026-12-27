@@ -7,6 +7,10 @@ summary: In Common Voice's Turkish sentences, a third of the words that a number
 description: In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are "onu", "ona" and "yüzünden".
 related_prs:
 blocked:
+related:
+  - same-words-two-numbers
+  - short-answers-stt
+  - one-dot-three-bugs
 ---
 
 A voice agent hears "onu da kapatmak istiyorum" (*I want to close that one too*). Some recognisers write

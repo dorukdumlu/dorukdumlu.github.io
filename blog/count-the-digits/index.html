@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -45,10 +45,19 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#165-turns-with-a-long-number">165 turns with a long number</a></li>
+<li><a href="#waiting-a-second-after-a-number">Waiting a second after a number</a></li>
+<li><a href="#smart-turn-does-not-know-what-an-order-number-is">Smart Turn does not know what an order number is</a></li>
+<li><a href="#letting-the-agent-count">Letting the agent count</a></li>
+<li><a href="#if-you-want-to-try-this">If you want to try this</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
 <p>A caller reads out an order number: "Yedi yüz otuz üç" (<em>seven hundred thirty-three</em>). Then they stop for a
-moment. An agent that waits half a second starts talking now. The rest was going to be "dokuz yüz altmış iki, sıfır on
-sekiz", so the order is 733962018 and the agent is off looking for 733.</p>
+moment. An agent that waits half a second starts talking now. The rest was going to be "<span lang="tr">dokuz yüz altmış iki, sıfır on
+sekiz</span>", so the order is 733962018 and the agent is off looking for 733.</p>
 <p>You can make the agent wait longer. Then it also waits longer after every "evet" (<em>yes</em>), and the whole call feels
 slow. But an agent that asked for a nine-digit number and got three digits does not have to guess from the silence. The
 caller is not done.</p>
@@ -200,6 +209,11 @@ can take noise for speech, and the agent would sit there waiting for words that 
 streams. Smart Turn runs on a CPU, but the comparison uses the words from those streams.</p>
 <p>If you run a phone agent, I would like to know how long yours waits after a number.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/long-numbers-agreement/">When Soniox and Deepgram wrote the same long number, it was right 126 times out of 128</a></li>
+<li><a href="/blog/same-words-two-numbers/">Every word was right and the number was still wrong</a></li>
+<li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

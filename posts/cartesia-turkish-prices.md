@@ -18,6 +18,10 @@ notes:
   - livekit/agents#9088 was open with no maintainer reply on 2026-12-21. The post only mentions it as open; it is not about it.
   - Fact check by a separate review pass on 2026-12-21; its fixes are applied (title, intro sentence, end-edge timing, 210 of 214, warning wording, controls, independence of repeats).
   - Overlap with tts-numbers: that post ran a different voice (Kerem) on the 67 bank lines and gives Cartesia one paragraph. This one is about the timestamps and two-decimal prices, and links to it.
+related:
+  - tts-numbers
+  - number-check-blind-spot
+  - one-dot-three-bugs
 ---
 
 Send Cartesia's sonic-3 this line: "Siparişinizin tutarı 249,90 lira." (*"Your order total is 249.90 lira."*)

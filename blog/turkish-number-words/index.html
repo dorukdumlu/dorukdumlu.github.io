@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -44,13 +44,21 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#how-often-a-number-word-is-not-a-number">How often a number word is not a number</a></li>
+<li><a href="#rules-and-what-they-cost">Rules, and what they cost</a></li>
+<li><a href="#what-wikipedia-does-not-contain">What Wikipedia does not contain</a></li>
+<li><a href="#what-i-would-do-now">What I would do now</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
 <p>A voice agent hears "onu da kapatmak istiyorum" (<em>I want to close that one too</em>). Some recognisers write
 numbers in words: models trained on spoken-form transcripts, which is common for CTC and transducer
 models. The step after them, inverse text normalization, turns those words into digits. If
 that step reads "onu" as "on" (<em>ten</em>) with a suffix, the customer just asked to close 10. Whisper and the
 large cloud APIs write digits themselves, so this post is about the first kind of stack.</p>
-<p>An LLM reading the transcript understands "on beş bin" as well as "15000". Digits still matter for the
+<p>An LLM reading the transcript understands "<span lang="tr">on beş bin</span>" as well as "15000". Digits still matter for the
 code around it: slot values that are checked without a model, logs and analytics, captions. And the two
 mistakes an inverse normalizer can make do not cost the same. A number left in words is still read
 correctly downstream. A word turned into a number changes what the customer said. Every rule below trades
@@ -67,7 +75,7 @@ words ("on", "yirmi", "yüz", "bin", "milyon"), and the same words with any suff
 ("onu", "yüzünden", "binden"). There are 33,098 such tokens.</p>
 <p>Numbers below ten are left out. NeMo keeps them as words when they stand alone in its other languages too
 (English keeps 0 to 12). In Turkish they also hold the worst homographs: "bir" (<em>one</em>, and the article
-<em>a</em>), "altı" (<em>six</em>, and <em>under</em>), "yedi" (<em>seven</em>, and <em>ate</em>). Inside a longer number ("yirmi altı") the
+<em>a</em>), "<span lang="tr">altı</span>" (<em>six</em>, and <em>under</em>), "yedi" (<em>seven</em>, and <em>ate</em>). Inside a longer number ("<span lang="tr">yirmi altı</span>") the
 grammar still reads them, and I did not measure that case here.</p>
 <p>I drew a fixed random sample of 440 of the 33,098, 20 to 40 from each word, and labelled each one in its
 sentence:</p>
@@ -138,8 +146,8 @@ makes up about 8,200 of the 11,100. "Yüz" with a suffix, the face or the postpo
 makes up most of the rest. "Bin" is the verb <em>to get on</em> ("otobüse bindi") and, in Wikipedia, the Arabic
 patronym ("Abdullah bin Mesud"). The tens are safe: 0 of 20 for each of "yirmi" to "doksan".</p>
 <p>22 of the 440 are numbers that Turkish writes in words. They are names ("On Dört Madde", "Otuzlar"), a
-proverb ("yetmiş kazaya uğrar"), "binde üç" (<em>three per thousand</em>), "onluk sistem" (<em>decimal system</em>) and
-vague amounts ("birkaç bin", "yarım milyar").
+proverb ("<span lang="tr">yetmiş kazaya uğrar</span>"), "binde üç" (<em>three per thousand</em>), "onluk sistem" (<em>decimal system</em>) and
+vague amounts ("birkaç bin", "<span lang="tr">yarım milyar</span>").
 Writing them in digits keeps the value but not the way anyone writes them.</p>
 <h2 id="rules-and-what-they-cost">Rules, and what they cost</h2>
 <p>The grammar has one rule for each of the large groups above:</p>
@@ -184,9 +192,9 @@ grammar gives you:</p>
 </tbody>
 </table></div>
 <p>Without the rules, all 78 non-numbers became digits: "otobüse beyaz bir erkek 1000'di", "Abdullah 1000
-Mesud", "10'u tanımıyorsunuz". The rules remove 77 of those 78 and cost 16 numbers, 319 against 303.</p>
-<p>With the rules, the one word it got wrong is "sağ ellidir" (<em>is right-handed</em>), read as <code>50'dir</code>. The 8
-are names, the proverb and "altmışlık sayılar" (<em>sexagesimal numbers</em>).</p>
+Mesud", "<span lang="tr">10'u tanımıyorsunuz</span>". The rules remove 77 of those 78 and cost 16 numbers, 319 against 303.</p>
+<p>With the rules, the one word it got wrong is "<span lang="tr">sağ ellidir</span>" (<em>is right-handed</em>), read as <code>50'dir</code>. The 8
+are names, the proverb and "<span lang="tr">altmışlık sayılar</span>" (<em>sexagesimal numbers</em>).</p>
 <p>With the rules, 319 of the 440 sentences came out with a digit somewhere. That is 7 more than the tokens in the
 last column, because the other numbers in a sentence count here too.</p>
 <p>I read those digits back into words with the Turkish number grammar. All 319 matched the input apart from apostrophes. This shows that no number was split or
@@ -194,11 +202,11 @@ read with the wrong value. It cannot show that a word should not have been a num
 as "ellidir". The labels are the only check for that.</p>
 <p>The 37 numbers it left as words have three causes:</p>
 <ul>
-<li>16 are ordinals and decimals ("on dokuzuncu yüzyıl", "dört virgül altı milyar"), which this grammar
+<li>16 are ordinals and decimals ("<span lang="tr">on dokuzuncu yüzyıl</span>", "<span lang="tr">dört virgül altı milyar</span>"), which this grammar
   does not read yet;</li>
 <li>12 are bare "yüz": "yüz metre", "yüz kopya". "Yüz" alone was a face in only 3 of 30 sampled
   sentences, so this rule is wrong more often than it is right;</li>
-<li>9 are ranges ("yirmi otuz adım"), "bin" alone ("bin sterlin") and "yüzde" (<em>percent</em>), which this
+<li>9 are ranges ("<span lang="tr">yirmi otuz adım</span>"), "bin" alone ("bin sterlin") and "yüzde" (<em>percent</em>), which this
   grammar does not read yet.</li>
 </ul>
 <p>On a separate held-out set, 185 checked Wikipedia and Wikinews sentences, the same grammar wrote 233 of
@@ -239,12 +247,12 @@ appointments will hear it, and there "onda" and "ona" are 10:</p>
 </table></div>
 <p>I wrote these sentences to show the behaviour; they are not a sample. Each miss is the cheap kind of
 mistake, but I expect a booking agent to meet it often. I did not measure how often. "Saat" before the number is the context a rule
-can use. "Ondan sonra arayın" (<em>call after that</em>, or <em>call after ten</em>) has no such context, and I would
+can use. "<span lang="tr">Ondan sonra arayın</span>" (<em>call after that</em>, or <em>call after ten</em>) has no such context, and I would
 leave it as words.</p>
 <h2 id="what-i-would-do-now">What I would do now</h2>
 <p>Read "on" with a suffix as 10 after "saat". Read bare "yüz" as 100 when a counted noun or a unit follows
-it ("metre", "kişi", "kopya"). In this sample the 3 faces were in phrases such a rule does not match:
-"yüz kasları" (<em>facial muscles</em>), "dış yüz" (<em>outer face</em>), "eğimli yüz şeklinde". Both rules come from
+it ("metre", "<span lang="tr">kişi</span>", "kopya"). In this sample the 3 faces were in phrases such a rule does not match:
+"<span lang="tr">yüz kasları</span>" (<em>facial muscles</em>), "<span lang="tr">dış yüz</span>" (<em>outer face</em>), "<span lang="tr">eğimli yüz şeklinde</span>". Both rules come from
 this sample, so they need a new sample drawn after they are written.</p>
 <p>If you convert Turkish recogniser output to digits, count how often your converter touches "onu", "ona",
 "onun" and "yüzünden". In this sample they occurred 7, 5, 12 and 12 times, and none of them was a number.</p>
@@ -257,7 +265,7 @@ this sample, so they need a new sample drawn after they are written.</p>
   posterior and weights it by the word's count.</li>
 <li>The labels were drafted with an AI assistant. A second labelling, by a different model that saw only
   the token and its sentence, agreed on 432 of 440 (Cohen's kappa 0.95). Only 1 of the 8 differences
-  moved a token between number and not a number: "yüzde altılık" (<em>six percent</em>), now a number. I checked
+  moved a token between number and not a number: "<span lang="tr">yüzde altılık</span>" (<em>six percent</em>), now a number. I checked
   the 8 differences, the 9 rows the second labeller marked as unsure and 20 random rows where both
   agreed, and changed none. The other 383 rows rest on the two labellings agreeing.</li>
 <li>The grammar was run on the same 440 sentences that were labelled. Its rules were written before I drew
@@ -273,6 +281,11 @@ under <code>data/number-words</code>; its README lists the commands. The grammar
 <a href="https://github.com/dorukdumlu/NeMo-text-processing/tree/tr-itn"><code>tr-itn</code></a> of my NeMo-text-processing fork, commit
 <code>831d9d42</code>. The Common Voice files are not copied; download them at the commit given in the README.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/same-words-two-numbers/">Every word was right and the number was still wrong</a></li>
+<li><a href="/blog/short-answers-stt/">My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</a></li>
+<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

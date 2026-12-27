@@ -21,6 +21,10 @@ notes:
   - My 30 labels, 2026-12-27, 29 of 29 agree (Wilson 88 to 100%), one left blank.
   - Haiku is claude-haiku-5-5. Qwen is qwen2.5:7b-instruct, Q4_K_M, median 1.10 s per line. Intervals are Wilson 95%.
   - The dot rule in normalize() is the maintainer's (d9b3157, 0.1.0). The ordinal test in dogrula() is mine (d5e7fa8).
+related:
+  - tts-numbers
+  - cartesia-turkish-prices
+  - one-dot-three-bugs
 ---
 
 I asked Claude Haiku 5.5 to write a line about policy 0001-4482-7719 in words, for a Turkish voice to read. It wrote

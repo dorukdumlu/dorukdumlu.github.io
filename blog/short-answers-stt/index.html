@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -48,9 +48,21 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#the-test-set">The test set</a></li>
+<li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120 clips</a></li>
+<li><a href="#33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</a></li>
+<li><a href="#the-wrong-values-are-dropped-words">The wrong values are dropped words</a></li>
+<li><a href="#252-other-voices-one-word-each">252 other voices, one word each</a></li>
+<li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57 seconds after the audio</a></li>
+<li><a href="#what-i-would-ship">What I would ship</a></li>
+<li><a href="#the-demo-runs-on-this">The demo runs on this</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
 <p>The best score a Turkish caller can give is "on" (<em>ten</em>), and it is one syllable long. I recorded it five
-times and sent the clips to four speech recognizers. On the worst clip, Whisper wrote "Altyazı M.K.", a
+times and sent the clips to four speech recognizers. On the worst clip, Whisper wrote "<span lang="tr">Altyazı M.K.</span>", a
 subtitle credit. ElevenLabs Scribe v1 wrote "Evet." (<em>yes</em>) and Scribe v2 wrote "[arka ses]" (<em>background
 sound</em>). Google's <code>chirp_3</code> wrote nothing at all.</p>
 <p>Given a list of phrase hints, <code>chirp_3</code> wrote "10" for that clip and got the other four too. Whisper turbo
@@ -67,7 +79,7 @@ a list, a score from 0 to 10, a clock time, and a drink. I have 720 written answ
 labelled with what it means. Two model agents wrote them in the style of a transcript, with fillers,
 self-corrections and off-topic replies.</p>
 <p>I recorded 120 of the 720 myself, on a laptop microphone. They are the hard ones on purpose: 113 contain
-"on", "onu", "ona", "hayır" or a self-correction such as "yok yok", and 7 were drawn at random. 75 of the 120 are
+"on", "onu", "ona", "<span lang="tr">hayır</span>" or a self-correction such as "yok yok", and 7 were drawn at random. 75 of the 120 are
 three words or shorter.</p>
 <p>"On" is hard for a reason beyond its length. "Onu" is "ten" with a case ending, and it is also the word
 for "it". "Onu veririm" can be "I would give a ten" or "I would give it". The reader does not guess: it
@@ -146,7 +158,7 @@ of 120, which is 65%, with an interval of 56 to 73%. Scribe got no hints, so the
 <code>chirp_3</code>. On the same clips it was right and Scribe v2 was not on 18 answers, and the reverse happened
 on 4.</p>
 <p>The hints are one list for every question: the number words, "onu", "ona", "buçuk", "çeyrek", "evet",
-"hayır", and short phrases such as "on iki", "on puan" and "onu veririm". 19 of the 120 answers are on the
+"<span lang="tr">hayır</span>", and short phrases such as "on iki", "on puan" and "onu veririm". 19 of the 120 answers are on the
 list word for word. The hints made 8 answers right that plain <code>chirp_3</code> missed and lost 3 that it had. On
 120 clips that difference could be chance. The 252 other voices below are a bigger test.</p>
 <h2 id="33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</h2>
@@ -213,13 +225,13 @@ wrote a fluent Turkish word that was not said:</p>
 </tr>
 </tbody>
 </table></div>
-<p>Whisper's "İzlediğiniz için teşekkür ederim" (<em>thank you for watching</em>) is a line from video subtitles.</p>
-<p>Scribe v2 also tagged four answers as a sound, such as "[müzik]" for "onun hakkı on". When the question
+<p>Whisper's "<span lang="tr">İzlediğiniz için teşekkür ederim</span>" (<em>thank you for watching</em>) is a line from video subtitles.</p>
+<p>Scribe v2 also tagged four answers as a sound, such as "[müzik]" for "<span lang="tr">onun hakkı on</span>". When the question
 wants a number, an invented word or a sound tag is the safe failure: the reader finds no number and asks
 again. That costs a turn, and Scribe v2 needed 33 re-asks.</p>
-<p>On the consent question an invented word is not safe. I said "yok yok sonra yapalım" (<em>no, no, we can do
+<p>On the consent question an invented word is not safe. I said "<span lang="tr">yok yok sonra yapalım</span>" (<em>no, no, we can do
 it later</em>). Scribe v2 wrote "Yok yok sorun yok efendim" (<em>no, no, no problem</em>), and the reader took it as a
-yes. Whisper large-v3 wrote "Aynen." (<em>exactly</em>) for "hayır" (<em>no</em>), and that became a yes too. 18 of the
+yes. Whisper large-v3 wrote "Aynen." (<em>exactly</em>) for "<span lang="tr">hayır</span>" (<em>no</em>), and that became a yes too. 18 of the
 120 clips are consent answers, and Google gave no wrong value on them.</p>
 <h2 id="the-wrong-values-are-dropped-words">The wrong values are dropped words</h2>
 <p>The dangerous failure is a transcript that still parses. Google with hints gave 7 wrong values. Two of
@@ -262,13 +274,13 @@ them are the reader's own mistakes, wrong on the written text too. The other 5 a
 </table></div>
 <p>In four of the five the recognizer dropped a word, and three times that word was "on". No rule can repair
 "2" back into "on iki". 7 of 120 is 5.8%, with an interval of 2.9 to 11.6%, on clips chosen to be hard.</p>
-<p>One kind of wrong value I could fix in the reader. For "akşam on bire on var" (<em>ten to eleven in the
-evening</em>), plain <code>chirp_3</code> wrote "Akşam 11.10 var.": a clock the speaker did not say, with the "var" left over.
+<p>One kind of wrong value I could fix in the reader. For "<span lang="tr">akşam on bire on var</span>" (<em>ten to eleven in the
+evening</em>), plain <code>chirp_3</code> wrote "<span lang="tr">Akşam 11.10 var.</span>": a clock the speaker did not say, with the "var" left over.
 The reader now takes a written clock followed by "var" as minutes to the hour. That fix came from these
 clips, so the table above is after it, and the clips are development data from here on.</p>
 <h2 id="252-other-voices-one-word-each">252 other voices, one word each</h2>
 <p>One speaker is one voice. I could not record other people, so I took single words from the Multilingual
-Spoken Words Corpus. Its Turkish test split has eleven number words, "evet", "hayır", "onu" and "ona" as
+Spoken Words Corpus. Its Turkish test split has eleven number words, "evet", "<span lang="tr">hayır</span>", "onu" and "ona" as
 one-second clips cut out of Common Voice sentences. I took at most 40 clips a word: 380 clips from 252
 speakers.</p>
 <div class="table"><table>
@@ -307,11 +319,11 @@ to 8.6%.</p>
 <p>Here the hints earned their place. They made 29 clips right that plain <code>chirp_3</code> missed, and lost none.
 All 15 words in this set are on the hint list, though. This shows that hints help with the words you put
 in them, and says nothing about the words you leave out.</p>
-<p>Whisper wrote a line from video subtitles for 143 of the 380 clips: "İzlediğiniz için teşekkür ederim",
-"Altyazı M.K.", "Teşekkürler", "Hoşçakalın". The reader finds no number in those and asks again. That is
+<p>Whisper wrote a line from video subtitles for 143 of the 380 clips: "<span lang="tr">İzlediğiniz için teşekkür ederim</span>",
+"<span lang="tr">Altyazı M.K.</span>", "<span lang="tr">Teşekkürler</span>", "<span lang="tr">Hoşçakalın</span>". The reader finds no number in those and asks again. That is
 why Whisper has the fewest wrong values in this table and 271 re-asks.</p>
 <p>10 of the 22 wrong values from <code>chirp_3</code> with hints are a hundred where a unit was said: "900" for "dokuz", "600"
-for "altı". That is the clip and not the recognizer. I set the last 0.4 seconds of each of the 10 clips
+for "<span lang="tr">altı</span>". That is the clip and not the recognizer. I set the last 0.4 seconds of each of the 10 clips
 to silence, and 8 came back as the unit. The word had been cut from a sentence that went on with "yüz".
 Without those 8, the wrong values are 14 of 380, which is 3.7%.</p>
 <p>The corpus has no "on". Its shortest keyword is three letters long. So this set supports Google over
@@ -328,7 +340,7 @@ agent's reply time when the agent's own speech detector ends the turn. With a de
 <ul>
 <li><strong>Recognizer:</strong> <code>chirp_3</code>, streaming, with the phrase list. Not Whisper for this: turbo gave 15 wrong
   values of 120 and large-v3 gave 10.</li>
-<li><strong>Confirm every number and time.</strong> "Akşam on birde, doğru mu?" The 5 dropped-word errors above all
+<li><strong>Confirm every number and time.</strong> "<span lang="tr">Akşam on birde, doğru mu?</span>" The 5 dropped-word errors above all
   parse cleanly, so only the speaker can catch them.</li>
 <li><strong>Keep "onu" unclear.</strong> The reader asks "On mu dediniz?" when it sees "onu" in a score answer. Of the
   22 clips with "onu", the word survived in 12 through <code>chirp_3</code> with hints and in 13 through Scribe v2.</li>
@@ -393,6 +405,11 @@ python -X utf8 bench/mswc.py report google-chirp3-hints
 <code>chirp_3</code> on the <code>eu</code> endpoint. ElevenLabs runs: <code>scribe_v1</code> and <code>scribe_v2</code>, <code>language_code=tur</code>,
 <code>tag_audio_events</code> on. Whisper: faster-whisper, beam 5. All on 17 and 18 December 2026.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</a></li>
+<li><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a></li>
+<li><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

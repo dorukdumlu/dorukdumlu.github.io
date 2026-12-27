@@ -15,6 +15,8 @@ Front matter is a small subset of YAML, parsed here so the scripts need no YAML 
       - Doruk checks the client contract.
     stats:                   # optional, up to 4 numbers shown under the summary
       - 168 of 412 | coughs and footsteps read as a yes
+    related:                 # optional, slugs of the posts to read next
+      - tts-numbers
     ---
 
 Scalars are `key: value`. Lists are `key:` followed by `  - item` lines. A `#` starts a comment
@@ -27,7 +29,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-LIST_KEYS = {"related_prs", "blocked", "notes", "stats"}
+LIST_KEYS = {"related_prs", "blocked", "notes", "stats", "related"}
 REQUIRED = ("title", "date", "slug", "status", "summary")
 STATUSES = ("draft", "published")
 

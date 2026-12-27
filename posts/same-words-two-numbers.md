@@ -26,6 +26,10 @@ notes:
   - damga documents its choice in CHANGELOG.md, "Known limitations", read at c0c0850. 0532 in out/parsers.txt. damga 1.0.6.
   - libphonenumber v9.0.46, TR mobile pattern accepts 530 223 45 67 and 532 123 45 67, checked on 2026-12-27.
   - Pauses in out/pauses.txt, rule and bars in pauses/PROTOCOL.md, committed at 98dfb35 before measuring.
+related:
+  - long-numbers-agreement
+  - count-the-digits
+  - turkish-number-words
 ---
 
 A caller on a bank's phone line reads a number back: "yedi yüz yirmi dört yüz elli üç on sekiz. Doğru mu?"

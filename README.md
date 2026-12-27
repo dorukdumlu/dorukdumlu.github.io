@@ -46,7 +46,13 @@ Drafts and the post backlog (`PLAN.md`) live in a separate private repo, cloned 
    writes `blog/<slug>/index.html`, and prints the line to add to the Writing list in `index.html`.
 
 5. Rebuild the index, feed and sitemap: `python scripts/build_index.py`. It reads every
-   `blog/<slug>/index.html` and writes `blog/index.html`, `feed.xml` and `sitemap.xml`.
+   `blog/<slug>/index.html` and writes `blog/index.html`, `feed.xml` and `sitemap.xml`. The four posts under
+   "Start here" are the `START` list in that script; keep them the same as the Writing list in `index.html`.
+6. Check everything: `python scripts/check_site.py`. It finds links, sounds and sections that do not exist and
+   pages that were not rebuilt. `--external` also opens every outside link.
+
+`related:` in the front matter lists the slugs shown under "Read next". After a change to `templates/post.html`,
+rebuild every post; `check_site.py` names the ones that are out of date.
 
 Posts, the blog index and `404.html` share `assets/post.css`. The share image `assets/og.png` is
 rendered from `templates/og.html` (the render command is in that file).

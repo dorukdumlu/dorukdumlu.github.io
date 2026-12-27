@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -43,14 +43,21 @@
 <li><a href="#what-i-would-do-now">What I would do now</a></li>
 <li><a href="#limits">Limits</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#what-the-spot-check-found">What the spot check found</a></li>
+<li><a href="#why-agreement-fails-here">Why agreement fails here</a></li>
+<li><a href="#a-third-model-from-another-family">A third model from another family</a></li>
+<li><a href="#what-i-would-do-now">What I would do now</a></li>
+<li><a href="#limits">Limits</a></li>
+</ol></details>
 <main class="post">
 <p>A caller on a phone line answers a voice agent. One Whisper model writes "üç" (<em>three</em>). A second
-Whisper model writes "Çok teşekkürler, kendinize iyi bakın." (<em>"Thanks a lot, take care."</em>) for the same
+Whisper model writes "<span lang="tr">Çok teşekkürler, kendinize iyi bakın.</span>" (<em>"Thanks a lot, take care."</em>) for the same
 audio. The agent repeats "üç" back, so my labelling rule accepts "üç" as the answer. When I listened to
 the clip, I could not tell what the caller said.</p>
 <p>I was building a small Turkish test set from real phone calls: callers answering a voice agent with
 numbers and yes/no, over a G.711 line at 8 kHz. Public Turkish speech data (Common Voice, FLEURS) is
-read speech recorded on microphones. It says little about how a recogniser handles "yetmiş beş" on a
+read speech recorded on microphones. It says little about how a recogniser handles "<span lang="tr">yetmiş beş</span>" on a
 bad mobile connection.</p>
 <p>The source was test calls that volunteers made to a voice survey agent between July and December 2026,
 recorded for evaluation alongside its production traffic.
@@ -78,18 +85,18 @@ not touch the entity.</p>
 </thead>
 <tbody>
 <tr>
-<td>"Anlamdan yaklaşık 75-80 yaşını, ne bileyim." (<em>roughly: "…about 75-80 years, I don't know"</em>)</td>
-<td>"Allah'ım ben yaşlı 75-80 yaşındayım. Ne bileyim." (<em>"My God, I'm old, I'm 75-80. I don't know."</em>)</td>
+<td>"<span lang="tr">Anlamdan yaklaşık 75-80 yaşını, ne bileyim.</span>" (<em>roughly: "…about 75-80 years, I don't know"</em>)</td>
+<td>"<span lang="tr">Allah'ım ben yaşlı 75-80 yaşındayım. Ne bileyim.</span>" (<em>"My God, I'm old, I'm 75-80. I don't know."</em>)</td>
 <td>both models: 75, 80</td>
 </tr>
 <tr>
-<td>"Efendim? Evet benim. Eğiline." (<em>"Sorry? Yes, it's me." + a non-word</em>)</td>
-<td>"Efendim? Evet, eminim. İyi günler." (<em>"Sorry? Yes, I'm sure. Good day."</em>)</td>
+<td>"<span lang="tr">Efendim? Evet benim. Eğiline.</span>" (<em>"Sorry? Yes, it's me." + a non-word</em>)</td>
+<td>"<span lang="tr">Efendim? Evet, eminim. İyi günler.</span>" (<em>"Sorry? Yes, I'm sure. Good day."</em>)</td>
 <td>both models: yes</td>
 </tr>
 <tr>
 <td>"üç" (<em>"three"</em>)</td>
-<td>"Çok teşekkürler, kendinize iyi bakın." (<em>"Thanks a lot, take care."</em>)</td>
+<td>"<span lang="tr">Çok teşekkürler, kendinize iyi bakın.</span>" (<em>"Thanks a lot, take care."</em>)</td>
 <td>agent repeated "üç" back</td>
 </tr>
 </tbody>
@@ -127,7 +134,7 @@ turbo got 48.</p>
 <li>It agreed with turbo on 21 clips, and turbo was right on all 21.</li>
 <li>It never agreed with turbo when turbo was wrong (0 of 3), and it never agreed on any of the 3
   unintelligible clips that had passed my rules. On those it wrote fragments such as
-  "efendimevet hemi eyvime" and "ıplarlhaggiyanalın bide afka".</li>
+  "efendimevet hemi eyvime" and "<span lang="tr">ıplarlhaggiyanalın bide afka</span>".</li>
 <li>The cost: it disagreed on 27 of the 48 clips where turbo was right, mostly by producing no number
   or yes/no at all (21 of the 27).</li>
 </ul>
@@ -162,6 +169,11 @@ training data and the same kind of decoder, so on a bad line they can make the s
 agree on a number, check it with a person listening or with a model from another family, not with a
 third Whisper.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/long-numbers-agreement/">When Soniox and Deepgram wrote the same long number, it was right 126 times out of 128</a></li>
+<li><a href="/blog/short-answers-stt/">My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</a></li>
+<li><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

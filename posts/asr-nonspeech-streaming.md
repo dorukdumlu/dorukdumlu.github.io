@@ -22,6 +22,10 @@ notes:
   - Real answers: recordings in Documents/bench-kayit (private), labels in results/answers2/_answers.json.
   - Pipecat: src/pipecat/services/google/stt.py (d18c43bba). LiveKit: livekit-plugins-google stt.py (acc26709f).
   - Intervals are Wilson 95%.
+related:
+  - short-answers-stt
+  - count-the-digits
+  - esl-content-length-bytes
 ---
 
 A voice agent asks "Ödeme talimatını onaylıyor musunuz?" (*Do you confirm the payment order?*) and the

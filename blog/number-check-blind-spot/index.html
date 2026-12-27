@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -44,9 +44,17 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#the-measurement">The measurement</a></li>
+<li><a href="#the-mistake-it-lets-through">The mistake it lets through</a></li>
+<li><a href="#what-would-be-spoken">What would be spoken</a></li>
+<li><a href="#what-to-check-in-your-own-guard">What to check in your own guard</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
 <p>I asked Claude Haiku 5.5 to write a line about policy 0001-4482-7719 in words, for a Turkish voice to read. It wrote
-"Sıfır sıfır sıfır bir dört dört sekiz iki yedi bir dokuz". One seven is missing, and nothing in the sentence shows it.</p>
+"<span lang="tr">Sıfır sıfır sıfır bir dört dört sekiz iki yedi bir dokuz</span>". One seven is missing, and nothing in the sentence shows it.</p>
 <p>I wrote a check for this kind of mistake. It reads the numbers back out of the words and compares them with the digits
 in the source. It needs no reference reading and no second model. When it refuses a line, a rule-based reading can be
 spoken instead.</p>
@@ -137,7 +145,7 @@ numbers matched. It objected to 63 of the same 82.</p>
 <h2 id="the-mistake-it-lets-through">The mistake it lets through</h2>
 <p>In Turkish, a dot after a number makes it an ordinal. "3. lig" (<em>"3rd league"</em>) is read "üçüncü lig". A dot also ends a
 sentence, and the next sentence starts with a capital letter.</p>
-<p>Names have capitals too. In "Türkiye 3. Lig takımı" (<em>"a team in Turkey's 3rd League"</em>) the right reading is still
+<p>Names have capitals too. In "<span lang="tr">Türkiye 3. Lig takımı</span>" (<em>"a team in Turkey's 3rd League"</em>) the right reading is still
 "üçüncü". The rules take the dot for a possible full stop and say "üç", plain three. My check cannot tell which one is
 meant either, so before a capital letter it accepts both. The package documents this, but I had not counted what it lets
 through.</p>
@@ -165,7 +173,7 @@ through.</p>
 </tbody>
 </table></div>
 <p>This is milder than a missing digit. The value is still 3, and the listener hears "three league". It is wrong all the
-same, and Haiku makes it too. The one Haiku mistake that got through is "50. İngiliz filmi" (<em>"50th British film"</em>),
+same, and Haiku makes it too. The one Haiku mistake that got through is "<span lang="tr">50. İngiliz filmi</span>" (<em>"50th British film"</em>),
 read as plain fifty.</p>
 <h2 id="what-would-be-spoken">What would be spoken</h2>
 <p>When the check refuses a line, the caller hears the fallback, so I counted that too.</p>
@@ -243,6 +251,11 @@ dogrula(&quot;Türkiye 3. lig takımı.&quot;, &quot;Türkiye üç lig takımı.
 dogrula(&quot;Türkiye 3. Lig takımı.&quot;, &quot;Türkiye üç Lig takımı.&quot;)  # True, and it should be &quot;üçüncü&quot;
 </code></pre>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/tts-numbers/">ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</a></li>
+<li><a href="/blog/cartesia-turkish-prices/">Cartesia read a two-decimal Turkish price like a price once in 14 tries</a></li>
+<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

@@ -8,6 +8,10 @@ description: I labelled Turkish phone answers where two Whisper models agreed. I
 related_prs:
 no_repro: the clips are volunteers' voices and stay private; the method is described in full instead
 blocked:
+related:
+  - long-numbers-agreement
+  - short-answers-stt
+  - turkish-number-words
 ---
 
 A caller on a phone line answers a voice agent. One Whisper model writes "üç" (*three*). A second

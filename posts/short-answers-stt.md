@@ -27,6 +27,10 @@ notes:
   - The 720 answers were written by two separate model agents and labelled by meaning; see the tr-voice-demo README.
   - Other voices: tr-voice-demo bench/mswc.py report, commit 2d12947. 380 clips, 252 speakers; whisper-turbo 99/271/10, chirp_3 298/60/22, chirp_3+hints 327/31/22; hints right where plain is not 29, reverse 0; 143 Whisper transcripts match izlediğiniz|altyazı|teşekkür|hoşçakal; 10 of the 22 hinted wrong values match a digit followed by 00; with the last 0.4 s silenced 8 of the 10 read as the unit (scratch run 2026-12-21, tr-voice-demo README at 7c44d67).
   - Intervals are Wilson 95%.
+related:
+  - asr-nonspeech-streaming
+  - turkish-number-words
+  - phone-asr-agreement
 ---
 
 The best score a Turkish caller can give is "on" (*ten*), and it is one syllable long. I recorded it five

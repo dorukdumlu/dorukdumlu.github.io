@@ -15,7 +15,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); background-color: var(--paper);
   background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0); background-size: 15px 15px;
-  font: 400 18px/1.65 var(--read); }
+  font: 400 18px/1.65 var(--read); font-variant-numeric: lining-nums; }
 a { color: var(--violet); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
 
@@ -58,11 +58,17 @@ ul.plain { list-style: none; padding: 0; }
 ol.posts { list-style: none; margin: 0; padding: 0; }
 ol.posts li { padding: 28px 0; border-top: 1px solid var(--rule); }
 ol.posts li:first-child { border-top: 0; padding-top: 0; }
-ol.posts time { font-size: 15px; color: var(--muted); }
+ol.posts .when { font-size: 15px; color: var(--muted); }
 ol.posts a { display: block; font-family: "Syne", var(--read); font-size: 28px; line-height: 1.2; font-weight: 500;
   text-decoration: none; margin: 4px 0 8px; }
 ol.posts a:hover { text-decoration: underline; }
 ol.posts p { margin: 0; }
+ul.start { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+main.post ul.start li { margin: 0; display: grid; }
+ul.start a { display: block; padding: 18px 20px 20px; background: var(--code); border-radius: 10px; text-decoration: none;
+  font: 500 19px/1.3 "Syne", var(--read); font-variant-numeric: lining-nums; }
+ul.start a:hover { text-decoration: underline; }
+ul.start span { display: inline-block; width: 100%; font: 400 14px/1.4 var(--read); color: var(--muted); margin-bottom: 8px; }
 
 footer.site { max-width: 720px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-wrap: wrap;
   gap: 8px 24px; border-top: 1px solid var(--rule); font-family: "Syne", var(--read); font-size: 16px; }
@@ -77,6 +83,7 @@ footer.site a:hover { text-decoration: underline; }
   main.post { padding-top: 40px; }
   main.post h2 { font-size: 26px; }
   ol.posts a { font-size: 23px; }
+  ul.start { grid-template-columns: 1fr; }
 }
 /* reading aids: progress bar, numbers under the summary, section list beside the text */
 .progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: var(--violet); z-index: 5;
@@ -89,7 +96,7 @@ footer.site a:hover { text-decoration: underline; }
   max-width: 980px; border-top: 1px solid rgba(249, 249, 249, .16); }
 .stats div { padding: 18px 24px 0 0; }
 .stats dd { margin: 0; order: -1; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; font-weight: 600;
-  letter-spacing: -0.02em; color: var(--soft); font-variant-numeric: tabular-nums; }
+  letter-spacing: -0.02em; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
 .stats div { display: flex; flex-direction: column; }
 .stats dt { font-family: var(--read); font-size: 15px; line-height: 1.4; margin-top: 10px; opacity: .78; max-width: 16em; }
 
@@ -107,8 +114,26 @@ footer.site a:hover { text-decoration: underline; }
 }
 main.post h2 { scroll-margin-top: 24px; }
 
+/* the same list, opened by hand, where the side list does not fit */
+.toc-m { max-width: 672px; margin: 32px auto -24px; border: 1px solid var(--rule); border-radius: 10px;
+  font-family: "Syne", var(--read); font-size: 16px; line-height: 1.35; }
+.toc-m summary { padding: 14px 18px; cursor: pointer; color: var(--violet); font-weight: 500; }
+.toc-m ol { list-style: none; margin: 0; padding: 0 18px 10px; }
+.toc-m a { display: block; padding: 11px 0; color: var(--ink); text-decoration: none; border-top: 1px solid var(--rule); }
+@media (max-width: 720px) { .toc-m { margin: 24px 24px -12px; } }
+@media (min-width: 1240px) { .toc-m { display: none; } }
+
+/* where to go after the last line */
+.related { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 28px; }
+main.post .related h2 { font-size: 22px; margin: 0 0 6px; }
+.related ul { list-style: none; margin: 0; padding: 0; }
+main.post .related li { margin: 0; }
+.related a { display: block; padding: 10px 0; font: 500 19px/1.35 "Syne", var(--read); font-variant-numeric: lining-nums;
+  text-decoration: none; }
+.related a:hover { text-decoration: underline; }
+
 /* tables: aligned figures, the first column as the row's name */
-table { font-variant-numeric: tabular-nums; }
+table { font-variant-numeric: lining-nums tabular-nums; }
 td:first-child { color: var(--ink); font-weight: 500; }
 tbody tr:hover td { background: var(--code); }
 

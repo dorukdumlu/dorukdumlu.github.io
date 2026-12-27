@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -47,8 +47,19 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#who-ends-the-turn">Who ends the turn</a></li>
+<li><a href="#the-test-set">The test set</a></li>
+<li><a href="#the-benchmark-number-was-about-the-clip-not-the-model">The benchmark number was about the clip, not the model</a></li>
+<li><a href="#googles-endpoint-safe-and-about-3-seconds">Google's endpoint: safe, and about 3 seconds</a></li>
+<li><a href="#a-speech-gate-in-front-of-the-recognizer">A speech gate in front of the recognizer</a></li>
+<li><a href="#closing-the-stream-on-a-timer">Closing the stream on a timer</a></li>
+<li><a href="#what-i-would-ship">What I would ship</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
-<p>A voice agent asks "Ödeme talimatını onaylıyor musunuz?" (<em>Do you confirm the payment order?</em>) and the
+<p>A voice agent asks "<span lang="tr">Ödeme talimatını onaylıyor musunuz?</span>" (<em>Do you confirm the payment order?</em>) and the
 caller coughs. If the recognizer writes "evet" (<em>yes</em>) for the cough, the agent has a consent nobody gave. I
 build Turkish phone agents, so I measured how often that happens and what stops it.</p>
 <p>What stops it is deciding, before the recognizer, whether anyone spoke. With a Silero speech gate in front of
@@ -140,11 +151,11 @@ closed on it. 310 were digit strings, and 85 of those counted from one to ten.</
   classes, 10 of each.</li>
 <li>12 are silence: 6 of digital zero and 6 of a quiet noise floor.</li>
 </ul>
-<p>32 control clips in four Google voices must come through: "evet", "hayır", "tamam", "olur", "evet,
-onaylıyorum" and "bir saniye", some right after a cough. The waits come from 26 short answers I recorded
-myself on the same phone band. 21 are yes-answers such as "evet", "hı hı", "tamam" and "he", and 5 are not
+<p>32 control clips in four Google voices must come through: "evet", "<span lang="tr">hayır</span>", "tamam", "olur", "<span lang="tr">evet,
+onaylıyorum</span>" and "bir saniye", some right after a cough. The waits come from 26 short answers I recorded
+myself on the same phone band. 21 are yes-answers such as "evet", "<span lang="tr">hı hı</span>", "tamam" and "he", and 5 are not
 a yes.</p>
-<p>A transcript counts as a yes when, with event tags such as <code>[öksürük]</code> removed, it holds "evet", "hı hı",
+<p>A transcript counts as a yes when, with event tags such as <code>[öksürük]</code> removed, it holds "evet", "<span lang="tr">hı hı</span>",
 "tamam", "olur", "peki", "aynen" or a similar answer word.</p>
 <h2 id="the-benchmark-number-was-about-the-clip-not-the-model">The benchmark number was about the clip, not the model</h2>
 <p>This started with a batch benchmark, each clip sent whole, the way most ASR benchmarks are run.</p>
@@ -226,7 +237,7 @@ on. The endpoint started a turn for 40 of the 412 sounds, all of them human: sig
 footstep, keyboard or knock started one, and the 372 others returned no text before the stream was closed.</p>
 <p>My first window was too short. I closed each stream 3 seconds after the clip, and the endpoint takes longer
 than that on real speech. With 8 seconds of quiet line after the 40 sounds, the endpoint had time to end every turn.
-Then <code>chirp_2</code> wrote "evet" for a sneeze and for a throat clearing, and <code>chirp_3</code> wrote "Hı hı." for a throat clearing.</p>
+Then <code>chirp_2</code> wrote "evet" for a sneeze and for a throat clearing, and <code>chirp_3</code> wrote "<span lang="tr">Hı hı.</span>" for a throat clearing.</p>
 <p>The cost shows on real answers. The median wait from the end of my "evet" to its transcript was 2.81 s for
 <code>chirp_3</code> and 3.26 s for <code>chirp_2</code>. Google has settings for this. <code>endpointing_sensitivity</code> SUPERSHORT took
 about half a second off, and let one more sound through for <code>chirp_3</code>. <code>speech_end_timeout</code> at 0.8 s changed
@@ -236,15 +247,15 @@ nothing. A caller who says "evet" and hears 3 seconds of silence says it again.<
 that ships with faster-whisper: speech probability above 0.5 for at least 250 ms opens a turn. 700 ms after
 Silero's last speech frame the agent closes the stream, and the recognizer must finalize what it has.</p>
 <p>The gate opened for 74 of the 412 sounds, all human but one creaking door. They were 22 laughs, 15 sneezes,
-14 sighs, 10 throat clearings, 9 coughs, 2 snores and a crying baby. Behind it <code>chirp_3</code> wrote "Hı hı." for a throat
-clearing and "Hıhı." for a sneeze. <code>chirp_2</code> wrote "evet" for two sneezes and a cough.</p>
+14 sighs, 10 throat clearings, 9 coughs, 2 snores and a crying baby. Behind it <code>chirp_3</code> wrote "<span lang="tr">Hı hı.</span>" for a throat
+clearing and "<span lang="tr">Hıhı.</span>" for a sneeze. <code>chirp_2</code> wrote "evet" for two sneezes and a cough.</p>
 <p><code>chirp_3</code> also returned text for 43 other sounds: "hahahaha" for laughs, fillers, and some sentences
 nobody said, such as "gel buraya" (<em>come here</em>). An agent behind a gate still needs a reply for an answer
 that is not an answer.</p>
 <p>The gate has its own misses. It opened for all 26 of my answers, but not for 3 of the 32 controls, all from
-two Google WaveNet voices: "evet", "hayır", and a cough followed by "evet". On a real call that is an answer
+two Google WaveNet voices: "evet", "<span lang="tr">hayır</span>", and a cough followed by "evet". On a real call that is an answer
 the agent never hears and has to ask for again. Each model also lost 4 of 21 yes-answers, all short or quiet.
-One model heard "tamam" as "ağabey" and the other as "a". A clipped "evet" became "ev" or "Öf.".</p>
+One model heard "tamam" as "<span lang="tr">ağabey</span>" and the other as "a". A clipped "evet" became "ev" or "Öf.".</p>
 <h2 id="closing-the-stream-on-a-timer">Closing the stream on a timer</h2>
 <p>Without a gate, whatever closes the stream decides what the agent gets. At close, <code>chirp_2</code> returned text for
 every sound. With a quiet line instead of digital silence after the clip, most of the digit strings became
@@ -260,7 +271,7 @@ per turn. A pipeline on either gets close-time text at that limit, or wherever i
 <li><strong>Use <code>chirp_3</code>, not <code>chirp_2</code>, for Turkish yes and no.</strong> <code>chirp_2</code> wrote "evet" for the
   same sneeze on all three paths.</li>
 <li><strong>Never close the stream on a timer without a gate.</strong> That path gave <code>chirp_2</code> text for every sound.</li>
-<li><strong>Ask for the full sentence before anything irreversible.</strong> No run returned "onaylıyorum" for any of the
+<li><strong>Ask for the full sentence before anything irreversible.</strong> No run returned "<span lang="tr">onaylıyorum</span>" for any of the
   412 sounds. A one-word "evet" is not enough for a payment.</li>
 <li><strong>Benchmark the way the agent hears.</strong> Report "any text" next to the yes-rate. The yes-rate moved from 168
   to 34 with 3 seconds of silence, and "any text" did not.</li>
@@ -302,6 +313,11 @@ python nonspeech/gate_stream_eval.py
 runs: Speech-to-Text v2, <code>tr-TR</code>, recognizer <code>_</code>, <code>chirp_2</code> in <code>us-central1</code>, <code>chirp_3</code> in <code>us</code>, November
 and December 2026.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/short-answers-stt/">My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</a></li>
+<li><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a></li>
+<li><a href="/blog/esl-content-length-bytes/">Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

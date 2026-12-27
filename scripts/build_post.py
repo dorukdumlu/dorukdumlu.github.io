@@ -45,7 +45,45 @@ def render_toc(body_html: str) -> str:
     if len(items) < 3:
         return ""
     links = "\n".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
-    return f'<nav class="toc" aria-label="Sections"><p>In this post</p><ol>\n{links}\n</ol></nav>'
+    # The side list needs a wide screen; below that the same list opens from a line above the text.
+    return (
+        f'<nav class="toc" aria-label="Sections"><p>In this post</p><ol>\n{links}\n</ol></nav>\n'
+        f'<details class="toc-m"><summary>In this post</summary><ol>\n{links}\n</ol></details>'
+    )
+
+
+def render_related(slugs) -> str:
+    """Front matter `related:` slugs, as links under the text. The titles come from the built pages."""
+    if not slugs:
+        return ""
+    items = []
+    for slug in slugs:
+        page = ROOT / "blog" / slug / "index.html"
+        title = re.search(r'<meta property="og:title" content="([^"]*)"', page.read_text(encoding="utf-8")).group(1)
+        items.append(f'<li><a href="/blog/{slug}/">{title}</a></li>')
+    return '<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>\n' + "\n".join(items) + "\n</ul></nav>"
+
+
+# Letters that Turkish has and the other languages quoted in the posts do not (ç, ö and ü are shared).
+TURKISH = re.compile("[ğışĞİŞ]")
+
+
+def mark_turkish(body_html: str) -> str:
+    """Put lang="tr" on quoted Turkish, so a screen reader switches voice. Code is left alone."""
+    skip = 0
+    out = []
+    for part in re.split(r"(<[^>]+>)", body_html):
+        tag = re.match(r"<(/?)(pre|code|script|style|svg)\b", part)
+        if tag:
+            skip += -1 if tag.group(1) else 1
+        elif not part.startswith("<") and not skip:
+            part = re.sub(
+                r'"[^"]+"',
+                lambda m: f'"<span lang="tr">{m[0][1:-1]}</span>"' if TURKISH.search(m[0]) else m[0],
+                part,
+            )
+        out.append(part)
+    return "".join(out)
 
 
 def render_stats(stats) -> str:
@@ -67,7 +105,7 @@ def reading_minutes(md_text: str) -> int:
 def render(post) -> str:
     meta = post.meta
     url = f"{SITE}/blog/{meta['slug']}/"
-    body = render_body(post.body).strip()
+    body = mark_turkish(render_body(post.body).strip())
     values = {
         "title": html.escape(meta["title"], quote=True),
         # The meta description is what search results show, cut near 160 characters. A post can give a
@@ -79,6 +117,7 @@ def render(post) -> str:
         "body": body,
         "toc": render_toc(body),
         "stats": render_stats(meta.get("stats")),
+        "related": render_related(meta.get("related")),
         "minutes": str(reading_minutes(post.body)),
     }
     page = TEMPLATE.read_text(encoding="utf-8")
@@ -106,6 +145,10 @@ def main(argv=None) -> int:
         return 2
 
     slug = post.meta["slug"]
+    for other in post.meta.get("related", []):
+        if not (ROOT / "blog" / other / "index.html").is_file():
+            print(f"{args.source}: related: no post at blog/{other}/", file=sys.stderr)
+            return 2
     if args.preview:
         out = ROOT / "_preview" / slug / "index.html"
         write(out, render(post))

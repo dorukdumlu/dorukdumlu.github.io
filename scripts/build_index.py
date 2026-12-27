@@ -24,6 +24,13 @@ ANALYTICS = (
     "data-cf-beacon='{\"token\": \"3a0946388c7f445d8ddcd58e72b1080e\"}'></script>"
 )
 PAGES = ["/", "/work/phone-survey-agent/", "/work/voice-demo/", "/cv/", "/blog/"]  # non-post pages for the sitemap
+# The posts a newcomer should open first, above the dated list. Same four as the Writing list on the home page.
+START = [
+    ("asr-nonspeech-streaming", "Turn-taking"),
+    ("esl-content-length-bytes", "Telephony"),
+    ("tts-numbers", "Text to speech"),
+    ("one-dot-three-bugs", "The whole pipeline"),
+]
 
 
 @dataclass
@@ -32,6 +39,7 @@ class Entry:
     title: str  # HTML-escaped, as in the page
     summary: str  # HTML-escaped, as in the page
     date: str  # YYYY-MM-DD
+    minutes: str = ""  # reading time, when the page shows one
 
     @property
     def url(self) -> str:
@@ -49,20 +57,28 @@ def read_entries(root: Path = ROOT) -> list[Entry]:
     entries = []
     for page_path in sorted((root / "blog").glob("*/index.html")):
         page = page_path.read_text(encoding="utf-8")
+        minutes = re.search(r"(\d+) min read", page)
         entries.append(
             Entry(
                 slug=page_path.parent.name,
                 title=_meta(page, "property", "og:title"),
                 summary=_meta(page, "name", "description"),
                 date=_meta(page, "property", "article:published_time"),
+                minutes=minutes.group(1) if minutes else "",
             )
         )
     return sorted(entries, key=lambda e: (e.date, e.slug), reverse=True)
 
 
 def blog_index(entries: list[Entry]) -> str:
+    by_slug = {e.slug: e for e in entries}
+    start = "\n".join(
+        f'<li><a href="/blog/{slug}/"><span>{topic}</span>{by_slug[slug].title}</a></li>'
+        for slug, topic in START
+        if slug in by_slug
+    )
     items = "\n".join(
-        f'<li><time datetime="{e.date}">{e.date}</time><a href="/blog/{e.slug}/">{e.title}</a><p>{e.summary}</p></li>'
+        f'<li><p class="when"><time datetime="{e.date}">{e.date}</time>{f" · {e.minutes} min read" if e.minutes else ""}</p><a href="/blog/{e.slug}/">{e.title}</a><p>{e.summary}</p></li>'
         for e in entries
     )
     return f"""<!doctype html>
@@ -86,7 +102,7 @@ def blog_index(entries: list[Entry]) -> str:
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=2">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -98,6 +114,11 @@ def blog_index(entries: list[Entry]) -> str:
 <h1>What goes wrong when a phone agent speaks Turkish, measured</h1>
 </div>
 <main class="post">
+<h2 id="start">Start here</h2>
+<ul class="start" aria-labelledby="start">
+{start}
+</ul>
+<h2 id="all">All posts</h2>
 <ol class="posts">
 {items}
 </ol>

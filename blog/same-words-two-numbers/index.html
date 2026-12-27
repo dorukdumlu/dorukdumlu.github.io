@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -47,8 +47,19 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#one-word-that-fits-two-groups">One word that fits two groups</a></li>
+<li><a href="#20-turns-in-17-calls">20 turns in 17 calls</a></li>
+<li><a href="#after-0530-the-words-often-fit-two-mobile-numbers">After 0530, the words often fit two mobile numbers</a></li>
+<li><a href="#return-every-reading">Return every reading</a></li>
+<li><a href="#read-one-back-then-the-other">Read one back, then the other</a></li>
+<li><a href="#a-small-language-model-picks-one">A small language model picks one</a></li>
+<li><a href="#what-i-would-do-now">What I would do now</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
-<p>A caller on a bank's phone line reads a number back: "yedi yüz yirmi dört yüz elli üç on sekiz. Doğru mu?"
+<p>A caller on a bank's phone line reads a number back: "<span lang="tr">yedi yüz yirmi dört yüz elli üç on sekiz. Doğru mu?</span>"
 (<em>"Is that right?"</em>)</p>
 <p>The caller means 72045318. Deepgram wrote every word correctly, and a parser can still turn those words into
 72415318. An agent with that parser would tell the caller that the correct number is wrong.</p>
@@ -108,8 +119,8 @@ Turkish.</p>
 <p>Pauses alone do not settle it. In 308 places where grammar allows one split, the longer gap between words marked the
 right split 243 times. Always guessing the same side was right 157 times.</p>
 <h2 id="after-0530-the-words-often-fit-two-mobile-numbers">After 0530, the words often fit two mobile numbers</h2>
-<p>A Turkish mobile number is often read as 0530, then a group of three, then two pairs. "Sıfır beş yüz otuz iki yüz
-yirmi üç kırk beş altmış yedi" is 0530 223 45 67 or 0532 123 45 67. Both have 11 digits and both start with a mobile
+<p>A Turkish mobile number is often read as 0530, then a group of three, then two pairs. "<span lang="tr">Sıfır beş yüz otuz iki yüz
+yirmi üç kırk beş altmış yedi</span>" is 0530 223 45 67 or 0532 123 45 67. Both have 11 digits and both start with a mobile
 prefix. Google's <a href="https://github.com/google/libphonenumber">libphonenumber</a> accepts both.</p>
 <p>After 0530 or 0540, 800 of the 900 groups from 100 to 999 have words that also fit another mobile number. After 0532
 to 0539 it is 100 of the 900, the ones that start with 1. After 0531 it is none. This counts all possible groups, not
@@ -194,8 +205,8 @@ readings.</p>
 <p>It found two readings in 12 turns and not in 20, because a comma or a full stop settles the other 8. In 6 of the 13
 wrong ones the number has the right length, so a length check does not catch them. In the 1,597 turns without
 a long number it never returned two readings.</p>
-<p>Call it when the agent has just asked for a number, and check the length if you know it. A price range such as "üç
-yüz beş yüz lira" (<em>"three to five hundred lira"</em>) looks like one long number. "Bir dakika" (<em>"one minute"</em>) after
+<p>Call it when the agent has just asked for a number, and check the length if you know it. A price range such as "<span lang="tr">üç
+yüz beş yüz lira</span>" (<em>"three to five hundred lira"</em>) looks like one long number. "Bir dakika" (<em>"one minute"</em>) after
 the number adds a 1. An ending that it does not know, as in "üçü", turns the last digit into 0. It skips a number
 with "bin" (thousand). An empty list means that it could not read a number, not that the number is safe.</p>
 <h2 id="read-one-back-then-the-other">Read one back, then the other</h2>
@@ -205,14 +216,14 @@ question. It reads the greedy reading digit by digit:</p>
 <p>Yedi iki dört, bir beş üç, bir sekiz. Doğru mu?</p>
 <p>(<em>"Seven two four, one five three, one eight. Is that right?"</em>)</p>
 </blockquote>
-<p>If the caller says no, it reads the other one: "Yedi iki sıfır, dört beş üç, bir sekiz. Doğru mu?" Digit by digit,
+<p>If the caller says no, it reads the other one: "<span lang="tr">Yedi iki sıfır, dört beş üç, bir sekiz. Doğru mu?</span>" Digit by digit,
 all 144,000 numbers from the count above have only one reading. When two readings fit, a second no means that a word
 was misheard. With four readings I would also stop after two. Then the agent asks for the number digit by digit.</p>
 <p>With Deepgram's words, the first read-back is right in 9 of the 12 turns and the second in the other 3. So this costs
 one more read-back in 3 of the 161 turns. I also ran the function on what Speechmatics wrote for the same calls. It
 found more than one reading in 23 turns. The first was right in 12 and the second in 3. In 8 none was right.</p>
-<p>Some callers who reject a number say it again at once: "Yok, yanlış aldın. Beş yüz doksan dokuz sekiz yüz otuz altı
-on elli iki." (<em>"No, you got it wrong. Five hundred ninety-nine..."</em>). In 19 places a caller says the same long
+<p>Some callers who reject a number say it again at once: "<span lang="tr">Yok, yanlış aldın. Beş yüz doksan dokuz sekiz yüz otuz altı
+on elli iki.</span>" (<em>"No, you got it wrong. Five hundred ninety-nine..."</em>). In 19 places a caller says the same long
 number, or a long amount, again later in the call. In 14 of them the words are the same.</p>
 <p>So when the repeat gives the same readings and there is no yes, treat it as a no and read the other one. Check for the
 yes first, because one caller confirms with "Evet" (<em>"yes"</em>) and the number. None of the 14 has two readings, so this rule is
@@ -225,7 +236,7 @@ did not.</p>
 Claude models 48 turns, and in 24 of them the words fit two numbers. For each turn the model could save the number or
 ask. Each model ran twice.</p>
 <p>Haiku 5.5 saved a number in 42 of its 48 tries where two fit. It asked about as often, 5 of 48, when only one fits.
-In 7 of the 42 it saved a third number that the words cannot be. "İki yüz elli dört yüz on yedi" is 250 417 or 254
+In 7 of the 42 it saved a third number that the words cannot be. "<span lang="tr">İki yüz elli dört yüz on yedi</span>" is 250 417 or 254
 117, and Haiku wrote 254 417, using "dört" twice. Sonnet 5.6 and Opus 5.6 asked in 95 of 96. They never asked when
 only one number fits.</p>
 <p>These are 24 turns from one vendor's models, all in one prompt that offers "ask" as an option. That is too little for
@@ -275,6 +286,11 @@ python -X utf8 llm/measure.py score
 the audio and the recognizer. The calls are by Uçar, Yavuz, Çufalcı, Hadimlioğlu and Kömeçoğlu, under CC BY 4.0.</p>
 <p>If you have counted how often callers miss a wrong digit in a read-back, I would like to know the number.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/long-numbers-agreement/">When Soniox and Deepgram wrote the same long number, it was right 126 times out of 128</a></li>
+<li><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a></li>
+<li><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>

@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=3">
+<link rel="stylesheet" href="/assets/post.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -46,10 +46,20 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></nav>
+<details class="toc-m"><summary>In this post</summary><ol>
+<li><a href="#the-measurement">The measurement</a></li>
+<li><a href="#elevenlabs-the-default-gets-23-of-67">ElevenLabs: the default gets 23 of 67</a></li>
+<li><a href="#google-a-full-stop-after-a-number-makes-it-an-ordinal">Google: a full stop after a number makes it an ordinal</a></li>
+<li><a href="#cartesia-and-piper">Cartesia and Piper</a></li>
+<li><a href="#with-a-normalizer-first">With a normalizer first</a></li>
+<li><a href="#what-to-check">What to check</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
 <main class="post">
-<p>Ask ElevenLabs Flash v2.5 to say "Doğrulama kodunuz 0718." (<em>"Your verification code is 0718."</em>) with Turkish
+<p>Ask ElevenLabs Flash v2.5 to say "<span lang="tr">Doğrulama kodunuz 0718.</span>" (<em>"Your verification code is 0718."</em>) with Turkish
 set as the language. You will not hear a number. One speech recogniser wrote down "sinks", the other "SYNX".</p>
-<p>Spell the code out as "sıfır yedi bir sekiz" and the same voice says it fine. Leave the digits in and set
+<p>Spell the code out as "<span lang="tr">sıfır yedi bir sekiz</span>" and the same voice says it fine. Leave the digits in and set
 <code>apply_text_normalization</code> to <code>"on"</code>, and it says it fine too. The default is <code>"auto"</code>.</p>
 <p>I went in with a narrow question. Does a Turkish voice agent still need a text normalizer between the LLM and
 the TTS, now that the big TTS services normalize text themselves? So I sent them lines the way an LLM writes
@@ -172,7 +182,7 @@ the audio, not the recognisers. I did not run the control for the three ElevenLa
 </tr>
 </tbody>
 </table></div>
-<p>The numbers in brackets also accept a decimal read without "virgül" (<em>comma</em>), like "otuz dört yetmiş beş"
+<p>The numbers in brackets also accept a decimal read without "virgül" (<em>comma</em>), like "<span lang="tr">otuz dört yetmiş beş</span>"
 for <code>34,75</code>. People say prices that way, but my list of accepted readings does not include it.</p>
 <p>Three readings my scorer rejects are in the table as right. Google reads the IBAN and the policy number
 <code>2024-118734</code> in pairs of digits, and ElevenLabs with <code>"on"</code> reads the IBAN in groups of three. I checked them
@@ -180,11 +190,11 @@ digit by digit, and the values are correct. That is 2 lines on each Google row a
 <h2 id="elevenlabs-the-default-gets-23-of-67">ElevenLabs: the default gets 23 of 67</h2>
 <p>With default settings, Flash v2.5 got 23 of 67 lines right (95% interval 24–46%). A second voice got 21
 (22–43%). Most of the misses are not near misses. The number is dropped, or it turns into some other sound.</p>
-<p>"1.000 TL" came back as "bir dibin değil". "14.03.1988" came back as "on dört bin yüz sekiz". Some things the
+<p>"1.000 TL" came back as "<span lang="tr">bir dibin değil</span>". "14.03.1988" came back as "on dört bin yüz sekiz". Some things the
 default reads well: all five ordinals, <code>%15</code> and <code>14:45</code>. Written the other way round, <code>15%</code> failed.</p>
 <p>A recogniser can be wrong, so I listened to 15 of the 44 misses, picked at random. In none of them did I hear
-the right number (0 of 15, 0–20%). Three said a wrong number. One was a plain control sentence: "1.250 kişi" came out as "bir birki yüz elli
-kişi". The other 12 were too garbled to make out a number at all, two more controls among them.</p>
+the right number (0 of 15, 0–20%). Three said a wrong number. One was a plain control sentence: "<span lang="tr">1.250 kişi</span>" came out as "<span lang="tr">bir birki yüz elli
+kişi</span>". The other 12 were too garbled to make out a number at all, two more controls among them.</p>
 <div class="listen fig" data-listen>
 <div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-default.wav" aria-pressed="false">▶ Default</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd class="yes">Doğrulama kodunuz sinks.</dd></dl></div>
 <div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-on.wav" aria-pressed="false">▶ Normalization on</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd>Doğrulama kodunuz sıfır yedi bir sekiz.</dd></dl></div>
@@ -197,7 +207,7 @@ enabled by default for all TTS models". The <a href="https://elevenlabs.io/docs/
 "disabled for Flash v2.5 to maintain low latency", and that you can turn it on with this setting. My Turkish
 lines fit the models page.</p>
 <p>With <code>"on"</code>, the same voice got 64 of 67 (88–98%). The three it still missed are times
-read with the zeros spoken, such as "sıfır dokuz sıfır sıfır" for 09:00.</p>
+read with the zeros spoken, such as "<span lang="tr">sıfır dokuz sıfır sıfır</span>" for 09:00.</p>
 <p>Turning it on costs little time. On lines with numbers, the first audio came 59 ms later over HTTP and 42 ms later over
 the WebSocket. Those are medians, 50 and 40 pairs of requests, with <code>auto</code> at 202 and 326 ms. On lines without
 numbers it added about 20 ms.</p>
@@ -217,30 +227,30 @@ happens, I wrote 20 sentences that end in an amount, a count or a code. Each wen
 with and without the full stop, and the same two recognisers transcribed them. With the full stop, each heard 77
 of 80 readings as ordinals (90–99%), and at least one of them heard an ordinal in all 80. Without it, neither
 heard any (0–5%).</p>
-<p>balbal-v2's three exceptions are one sentence, "Bu ayki ekstre tutarınız 3480.", which it wrote as "seksen iki".
+<p>balbal-v2's three exceptions are one sentence, "<span lang="tr">Bu ayki ekstre tutarınız 3480.</span>", which it wrote as "seksen iki".
 Whisper wrote "sekseninci" for the same audio. Whisper's three are readings it wrote in digits. The 67 lines show the same thing. Every
-Google voice ended "Kartınızın son dört hanesi 4821." with "yirmi birinci" (<em>twenty-first</em>).</p>
+Google voice ended "<span lang="tr">Kartınızın son dört hanesi 4821.</span>" with "yirmi birinci" (<em>twenty-first</em>).</p>
 <p>This matters because an LLM ends its sentences with a full stop, and an amount is often the last thing in the
-sentence. The same rule turns "saat 14.45'te" into "saat on dördüncü kırk beşte". With a colon, <code>14:45</code> is read
+sentence. The same rule turns "saat 14.45'te" into "<span lang="tr">saat on dördüncü kırk beşte</span>". With a colon, <code>14:45</code> is read
 correctly. Google also drops the lira sign, so "₺250" and "49,90₺" come out as bare numbers.</p>
 <p>It is the dot from <a href="../one-dot-three-bugs/index.html">One dot, three bugs</a>, at the other end of the pipeline.
 There, a sentence splitter took the dot in "3." for the end of a sentence. Here, the end of a sentence gets read
 as "3.".</p>
 <p>I reported it to Google as <a href="https://issuetracker.google.com/issues/599361209">issue 599361209</a>.</p>
 <h2 id="cartesia-and-piper">Cartesia and Piper</h2>
-<p>Cartesia Sonic 3 got 47 of 67 (58–80%). It read some amounts digit by digit, so "2450.75 TL" became "iki dört
-beş sıfır yedi beş". It said <code>15%</code> as "on beş yüzde", and it skipped a digit in a phone number.</p>
+<p>Cartesia Sonic 3 got 47 of 67 (58–80%). It read some amounts digit by digit, so "2450.75 TL" became "<span lang="tr">iki dört
+beş sıfır yedi beş</span>". It said <code>15%</code> as "<span lang="tr">on beş yüzde</span>", and it skipped a digit in a phone number.</p>
 <p>Piper passes the text to espeak-ng and got 42 of 67 (51–73%). All 6 dates written with dots came out with
-"nokta" (<em>point</em>) between the parts: "on dört nokta sıfır üç nokta…". The two dates written with a slash and a
+"nokta" (<em>point</em>) between the parts: "<span lang="tr">on dört nokta sıfır üç nokta…</span>". The two dates written with a slash and a
 dash were wrong as well. It dropped the ordinal in all 4 cases written with a dot, so "3. taksiti" became "üç
-taksiti". And "09:00" came out as "dokuz sıfır sıfır".</p>
+taksiti". And "09:00" came out as "<span lang="tr">dokuz sıfır sıfır</span>".</p>
 <h2 id="with-a-normalizer-first">With a normalizer first</h2>
 <p>I put the three normalizers in front of the four Google voices and Piper, and turkce-normalize in front of
 Cartesia. Every one of those runs scored 65 to 67. I did not put a normalizer in front of ElevenLabs.</p>
 <p>Most of the lines still missed are the normalizers' own mistakes. trnorm-js reads <code>2024-118734</code> with "ila"
 (<em>to</em>), as if it were a range. It also reads the tracking number <code>7340 1129 58</code> as thousands. normalizer-tr reads
 <code>2024-118734</code> as two large numbers with "tire" (<em>dash</em>) between them.</p>
-<p>Some misses were the TTS's. Given "sıfır beş üç iki" followed by six "sıfır" and a "bir", Chirp 3 HD Kore was heard
+<p>Some misses were the TTS's. Given "<span lang="tr">sıfır beş üç iki</span>" followed by six "<span lang="tr">sıfır</span>" and a "bir", Chirp 3 HD Kore was heard
 saying seven zeros. Both Chirp 3 HD voices added a digit to a long run of single digits at least once.</p>
 <p>I am not ranking the normalizers here. They are within two lines of each other, the lines are mine, and
 turkce-normalize includes fixes I contributed for failures on these same lines.</p>
@@ -315,6 +325,11 @@ Credentials.</p>
     b.textContent = b.textContent.replace("▶", "■"); })); })();
 </script>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a></li>
+<li><a href="/blog/cartesia-turkish-prices/">Cartesia read a two-decimal Turkish price like a price once in 14 tries</a></li>
+<li><a href="/blog/number-check-blind-spot/">My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s</a></li>
+</ul></nav>
 </main>
 </div>
 <footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
