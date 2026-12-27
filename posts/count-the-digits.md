@@ -20,7 +20,6 @@ notes:
   - The 11 cut turns come from 9 calls and are the same 11 in both rounds.
   - Intro turn is AJ_zJ4Zu4DNbvZ4_U007, 733962018, ecom_tracking. Nova ended it after "yedi yüz otuz üç" in both rounds.
   - Vapi default read in its docs on 2026-12-27.
-  - numhold is github.com/Rehansanjay/numhold, created 2026-11-12, README read on 2026-12-27.
 ---
 
 A caller reads out an order number: "Yedi yüz otuz üç" (*seven hundred thirty-three*). Then they stop for a
@@ -107,9 +106,6 @@ the number, and not in a global setting.
 Counting has a useful side effect. In about 8 of the 165 turns the 2 seconds ran out and digits were still missing.
 In some of them the caller had said everything and nova-3 had dropped a digit. Without counting, the agent would have
 gone on with a wrong number. With it, the agent can ask for the last digits again.
-
-Others had the idea before me, and a project called numhold has measured it on Indian English and Hindi. I have not
-seen numbers for Turkish.
 
 ## If you want to try this
 
