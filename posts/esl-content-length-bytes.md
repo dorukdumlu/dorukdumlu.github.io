@@ -3,7 +3,7 @@ title: Ğ is two bytes: how one caller's name could drop another call's hangup
 date: 2026-12-15
 slug: esl-content-length-bytes
 status: published
-summary: FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, then every event after it up to the next command reply, on every call sharing the connection. It never showed up, because nothing in the engine's own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.
+summary: FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call's next event, on every call sharing the connection. It never showed up, because nothing in the engine's own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.
 description: FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.
 related_prs:
 blocked:
@@ -16,24 +16,26 @@ I have no failed call to show for it. Every value the engine put on a call was A
 sign in the logs I still have that it ever fired. I am writing it up anyway because of how it
 fails. One Turkish letter in one caller's display name would not only break that caller's event. It
 would drop the events after it, from any call on the switch, until the next command reply, and that
-reply as well.
+reply as well. That call's next event would do it again.
 
 ## Bytes, not characters
 
 FreeSWITCH talks to the rest of a voice agent over its event socket (ESL). Each message is a block of
-headers, a blank line, and a body of exactly `Content-Length` bytes. FreeSWITCH computes that number
-with `strlen`. In ASCII bytes and characters are the same number, so a client can count the wrong one
+headers, a blank line, and a body of exactly `Content-Length` bytes. FreeSWITCH [computes that number
+with `strlen`](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1447-L1452). In ASCII bytes and characters are the same number, so a client can count the wrong one
 for months and never see it.
 
 Turkish breaks that. "Ayşe Öztürk" is 11 characters and 14 bytes in UTF-8: ş, Ö and ü each take two.
 
 ## Where a Turkish letter could come from
 
-The engine subscribed to events in JSON. In plain-text events FreeSWITCH URL-encodes every header
-value, so the body is ASCII. In JSON events the values arrive as they are, in UTF-8.
+The engine subscribed to events in JSON. In plain-text events FreeSWITCH [URL-encodes header
+values, but not an event's own body](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/switch_event.c#L1546-L1655): `DETECTED_SPEECH` results and `BACKGROUND_JOB` output arrive as raw
+UTF-8, and so do `api` responses. In JSON events the values arrive as they are, in UTF-8.
 
 So the question is what goes into an event. Channel events carry the caller profile, including the
-caller and callee names. Some event types also carry every variable on the channel: answer, hangup,
+caller and callee names. Some event types
+[also carry every variable on the channel](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/switch_channel.c#L2759-L2799): answer, hangup,
 playback and a few dozen others, but not DTMF or background jobs.
 
 Everything the engine set itself was ASCII: the call UUID, the numbers, the direction, a survey ID.
@@ -47,8 +49,8 @@ string and cut the body with `substring(start, start + contentLength)`. With 14 
 in the name, the parser reads three characters past the end of the body. They belong to the next
 message.
 
-Which characters, depends on FreeSWITCH's header order. Command replies start with `Content-Type`.
-Events start with `Content-Length`. So after a Turkish event, the parser eats the start of the next
+Which characters, depends on FreeSWITCH's header order. [Command replies](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L2750) start with
+`Content-Type`. [Events](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1452) start with `Content-Length`. So after a Turkish event, the parser eats the start of the next
 event's length line:
 
 - The Turkish event's body now ends in "Con", so `JSON.parse` fails and the event is dropped.
@@ -61,18 +63,24 @@ The chain stops at the next message that starts with `Content-Type`: a command r
 answer. The leftover JSON runs into its type line, and it is dropped as well.
 
 The inbound connection had no event filter, so it carried every call on the switch. In the script
-under Reproduce, call A is answered by Ayşe Öztürk. Call B hangs up a moment later:
+under Reproduce, call A is answered by Ayşe Öztürk. Calls B and C hang up a moment later. This is what it prints,
+shortened:
 
-```
-sent    : [ 'A: CHANNEL_ANSWER', 'B: CHANNEL_HANGUP', 'B: CHANNEL_HANGUP_COMPLETE',
-            'reply to a command', 'A: PLAYBACK_START' ]
-as text : [ 'lost: JSON.parse failed', 'lost: JSON.parse failed', 'lost: JSON.parse failed',
-            'lost: no Content-Type', 'A: PLAYBACK_START' ]
-as bytes: [ 'A: CHANNEL_ANSWER', 'B: CHANNEL_HANGUP', 'B: CHANNEL_HANGUP_COMPLETE',
-            'reply to a command', 'A: PLAYBACK_START' ]
-```
+| Sent | Read as text | Read as bytes |
+|---|---|---|
+| A: CHANNEL_ANSWER | lost | arrives |
+| B: CHANNEL_HANGUP | lost | arrives |
+| B: CHANNEL_HANGUP_COMPLETE | lost | arrives |
+| reply to a command | lost | arrives |
+| A: PLAYBACK_START | lost | arrives |
+| C: CHANNEL_HANGUP | lost | arrives |
+| reply to a command | lost | arrives |
+| C: CHANNEL_HANGUP_COMPLETE | arrives | arrives |
 
-Call B did nothing wrong, and its hangup is gone. On a busy switch the engine sends commands all the
+Calls B and C did nothing wrong, and their hangups are gone. The reply ends the first chain. Then call A's next event
+carries the same name and starts a second one.
+
+On a busy switch the engine sends commands all the
 time, so the chain would usually be short. On a quiet one it runs until the next command.
 
 ## What it would have cost
@@ -170,19 +178,23 @@ Save this as `esl-repro.js` and run `node esl-repro.js` (Node 18 or later). It n
 
 ```js
 // One inbound ESL connection carries events for every call on the switch.
-// Call A is answered by someone whose display name has Turkish letters; call B hangs up a moment later.
+// Call A is answered by someone whose display name has Turkish letters; calls B and C hang up a moment later.
 // FreeSWITCH frames events with Content-Length first and command replies with Content-Type first,
 // and Content-Length counts bytes.
 const ev = (name, call, extra = {}) => JSON.stringify({ 'Event-Name': name, 'Unique-ID': call, ...extra });
 const event = (body) => `Content-Length: ${Buffer.byteLength(body)}\nContent-Type: text/event-json\n\n${body}`;
 const reply = 'Content-Type: command/reply\nReply-Text: +OK\n\n';
 
+const name = { 'Caller-Callee-ID-Name': 'Ayşe Öztürk' };   // on every channel event of call A
 const sent = [
-  ['A: CHANNEL_ANSWER', event(ev('CHANNEL_ANSWER', 'A', { 'Caller-Callee-ID-Name': 'Ayşe Öztürk' }))],
+  ['A: CHANNEL_ANSWER', event(ev('CHANNEL_ANSWER', 'A', name))],
   ['B: CHANNEL_HANGUP', event(ev('CHANNEL_HANGUP', 'B', { 'Hangup-Cause': 'NORMAL_CLEARING' }))],
   ['B: CHANNEL_HANGUP_COMPLETE', event(ev('CHANNEL_HANGUP_COMPLETE', 'B'))],
   ['reply to a command', reply],
-  ['A: PLAYBACK_START', event(ev('PLAYBACK_START', 'A'))],
+  ['A: PLAYBACK_START', event(ev('PLAYBACK_START', 'A', name))],
+  ['C: CHANNEL_HANGUP', event(ev('CHANNEL_HANGUP', 'C', { 'Hangup-Cause': 'NORMAL_CLEARING' }))],
+  ['reply to a command', reply],
+  ['C: CHANNEL_HANGUP_COMPLETE', event(ev('CHANNEL_HANGUP_COMPLETE', 'C'))],
 ];
 
 function parse(input, asText) {   // asText: setEncoding('utf8') and string slicing, as the old client did

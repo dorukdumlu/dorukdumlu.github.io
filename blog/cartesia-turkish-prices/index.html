@@ -30,7 +30,7 @@
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="2026-12-21">2026-12-21</time> · 5 min read</p>
+<p class="kicker"><time datetime="2026-12-21">2026-12-21</time> · 6 min read</p>
 <h1>Cartesia read a two-decimal Turkish price like a price once in 14 tries</h1>
 <p class="sub">Cartesia sonic-3 read Turkish prices with two decimals the way a Turkish speaker would in 1 of 14 syntheses, and &quot;249,90&quot; in none of 8. Spelled out as &quot;249 lira 90 kuruş&quot; or in words, the price was read right in 4 of 4. The word timestamps I had set out to check were within a few tens of milliseconds of two reference models.</p>
 
@@ -49,6 +49,12 @@
 Once it said "iki yüz kırk dokuz virgül dokuz lira", two hundred forty-nine point nine. Another time it said
 "iki yüz kırk", paused, and then said "dokuz virgül dokuz". On a phone line that can be heard as 240 and 9.9.</p>
 <p>A Turkish speaker would read the price as "iki yüz kırk dokuz lira doksan kuruş", or "… virgül doksan".</p>
+<div class="listen fig" data-listen>
+<div class="row"><button type="button" data-src="/assets/audio/cartesia-prices/249-90-virgul.wav" aria-pressed="false">▶ First reading</button><dl><dt>sent</dt><dd>Siparişinizin tutarı 249,90 lira.</dd><dt>heard</dt><dd class="yes">… iki yüz kırk dokuz virgül dokuz lira</dd></dl></div>
+<div class="row"><button type="button" data-src="/assets/audio/cartesia-prices/249-90-pause.wav" aria-pressed="false">▶ Second reading</button><dl><dt>sent</dt><dd>Siparişinizin tutarı 249,90 lira.</dd><dt>heard</dt><dd class="yes">… iki yüz kırk, dokuz virgül dokuz …</dd></dl></div>
+<div class="row"><button type="button" data-src="/assets/audio/cartesia-prices/249-lira-90-kurus.wav" aria-pressed="false">▶ Spelled out</button><dl><dt>sent</dt><dd>Toplam tutar 249 lira 90 kuruş.</dd><dt>heard</dt><dd>… iki yüz kırk dokuz lira doksan kuruş</dd></dl></div>
+</div>
+
 <p>I found this while checking something else, Cartesia's Turkish word timestamps. The timestamps were close to two
 reference models. The prices were the problem.</p>
 <h2 id="prices">Prices</h2>
@@ -189,6 +195,10 @@ I have a fix open as <a href="https://github.com/livekit/agents/pull/9088">livek
 </ul>
 <h2 id="reproduce">Reproduce</h2>
 <pre><code class="language-bash">cd cartesia
+python measure.py report   # rebuilds the timing tables from the saved files, no key or audio needed
+
+# the full run: the scripts skip a sentence that has a saved .json, so remove those first
+rm out/default/*.json out/normalized/*.json out-money/*.json
 pip install torch torchaudio numpy aiohttp faster-whisper
 python measure.py synth --voice fa7bfcdc-603c-4bf1-a600-a371400d2f8c
 python measure.py align
@@ -199,8 +209,17 @@ python lk_repro.py   # needs livekit-agents and livekit-plugins-cartesia from li
 </code></pre>
 <p>Repository: <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>, folder <code>cartesia/</code>, commit
 <a href="https://github.com/dorukdumlu/tr-tts-norm-bench/commit/e5b1ee3f1b559a427c178f738d23799a539633d9"><code>e5b1ee3</code></a>. It needs <code>CARTESIA_API_KEY</code> in the environment. The timestamps Cartesia returned and the reports are in
-<code>cartesia/out/</code> and <code>cartesia/out-money/</code>, and what I heard is in <code>cartesia/money_listen.csv</code>. The audio is not
-in the repository.</p>
+<code>cartesia/out/</code> and <code>cartesia/out-money/</code>, and what I heard is in <code>cartesia/money_listen.csv</code>. Apart from the
+three clips above, the audio is not published.</p>
+<script>
+(() => { const a = new Audio(); a.preload = "none"; let on = null;
+  const stop = () => { if (on) { on.setAttribute("aria-pressed", "false"); on.textContent = on.textContent.replace("■", "▶"); on = null; } };
+  a.addEventListener("ended", stop);
+  document.querySelectorAll("[data-listen] button").forEach(b => b.addEventListener("click", () => {
+    const same = on === b; a.pause(); stop(); if (same) return;
+    a.src = b.dataset.src; a.currentTime = 0; a.play(); on = b; b.setAttribute("aria-pressed", "true");
+    b.textContent = b.textContent.replace("▶", "■"); })); })();
+</script>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
 </main>
 </div>

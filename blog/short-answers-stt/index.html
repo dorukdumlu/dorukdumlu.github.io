@@ -379,12 +379,12 @@ shares of the 120 answers, and the table above has the counts:</p>
 </code></pre>
 <p>The recordings are my voice and are not in it. <code>bench/record.py</code> records the same 120 answers from any
 speaker.</p>
-<pre><code class="language-bash">python -X utf8 bench/record.py --speaker &lt;name&gt; --n 120
+<pre><code class="language-bash">export PYTHONPATH=.   # transcribe.py does not find the survey package without it
+python -X utf8 bench/record.py --speaker &lt;name&gt; --n 120
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices human-&lt;name&gt;
 python -X utf8 bench/transcribe.py google-chirp3-stream --voices human-&lt;name&gt;
 SCRIBE_MODEL=scribe_v2 python -X utf8 bench/transcribe.py elevenlabs-scribe --voices human-&lt;name&gt;
-python -X utf8 bench/score.py google-chirp3-hints elevenlabs-scribe --show 20
-python -X utf8 bench/latency.py --n 40
+python -X utf8 bench/score.py google-chirp3-hints elevenlabs-scribe --voice human-&lt;name&gt; --show 20
 python -X utf8 bench/mswc.py build   # after unpacking the MSWC Turkish test split, see the file's header
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices mswc
 python -X utf8 bench/mswc.py report google-chirp3-hints

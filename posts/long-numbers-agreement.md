@@ -91,6 +91,8 @@ number.
 | Deepgram wrote one | 162 | 142 | 20 |
 | both wrote the same one | 128 | 126 | 2 |
 
+I had committed to this pair before scoring: the two systems with the lowest word error rate.
+
 The 95% interval for 126 of 128 is 94.5% to 99.6%. For Deepgram alone, 142 of 162, it is 81.7% to 91.9%.
 
 The price is asking again. In 43 turns at least one of the two wrote a long number and the other did not

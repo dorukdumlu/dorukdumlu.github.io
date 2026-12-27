@@ -26,6 +26,13 @@ Once it said "iki yüz kırk dokuz virgül dokuz lira", two hundred forty-nine p
 
 A Turkish speaker would read the price as "iki yüz kırk dokuz lira doksan kuruş", or "… virgül doksan".
 
+<!-- lint: allow long-sentence -- markup for a figure, not prose -->
+<div class="listen fig" data-listen>
+<div class="row"><button type="button" data-src="/assets/audio/cartesia-prices/249-90-virgul.wav" aria-pressed="false">▶ First reading</button><dl><dt>sent</dt><dd>Siparişinizin tutarı 249,90 lira.</dd><dt>heard</dt><dd class="yes">… iki yüz kırk dokuz virgül dokuz lira</dd></dl></div>
+<div class="row"><button type="button" data-src="/assets/audio/cartesia-prices/249-90-pause.wav" aria-pressed="false">▶ Second reading</button><dl><dt>sent</dt><dd>Siparişinizin tutarı 249,90 lira.</dd><dt>heard</dt><dd class="yes">… iki yüz kırk, dokuz virgül dokuz …</dd></dl></div>
+<div class="row"><button type="button" data-src="/assets/audio/cartesia-prices/249-lira-90-kurus.wav" aria-pressed="false">▶ Spelled out</button><dl><dt>sent</dt><dd>Toplam tutar 249 lira 90 kuruş.</dd><dt>heard</dt><dd>… iki yüz kırk dokuz lira doksan kuruş</dd></dl></div>
+</div>
+
 I found this while checking something else, Cartesia's Turkish word timestamps. The timestamps were close to two
 reference models. The prices were the problem.
 
@@ -127,6 +134,10 @@ I have a fix open as [livekit/agents#9088](https://github.com/livekit/agents/pul
 
 ```bash
 cd cartesia
+python measure.py report   # rebuilds the timing tables from the saved files, no key or audio needed
+
+# the full run: the scripts skip a sentence that has a saved .json, so remove those first
+rm out/default/*.json out/normalized/*.json out-money/*.json
 pip install torch torchaudio numpy aiohttp faster-whisper
 python measure.py synth --voice fa7bfcdc-603c-4bf1-a600-a371400d2f8c
 python measure.py align
@@ -138,5 +149,16 @@ python lk_repro.py   # needs livekit-agents and livekit-plugins-cartesia from li
 
 Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), folder `cartesia/`, commit
 [`e5b1ee3`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/e5b1ee3f1b559a427c178f738d23799a539633d9). It needs `CARTESIA_API_KEY` in the environment. The timestamps Cartesia returned and the reports are in
-`cartesia/out/` and `cartesia/out-money/`, and what I heard is in `cartesia/money_listen.csv`. The audio is not
-in the repository.
+`cartesia/out/` and `cartesia/out-money/`, and what I heard is in `cartesia/money_listen.csv`. Apart from the
+three clips above, the audio is not published.
+
+<!-- lint: allow long-sentence -- markup for a figure, not prose -->
+<script>
+(() => { const a = new Audio(); a.preload = "none"; let on = null;
+  const stop = () => { if (on) { on.setAttribute("aria-pressed", "false"); on.textContent = on.textContent.replace("■", "▶"); on = null; } };
+  a.addEventListener("ended", stop);
+  document.querySelectorAll("[data-listen] button").forEach(b => b.addEventListener("click", () => {
+    const same = on === b; a.pause(); stop(); if (same) return;
+    a.src = b.dataset.src; a.currentTime = 0; a.play(); on = b; b.setAttribute("aria-pressed", "true");
+    b.textContent = b.textContent.replace("▶", "■"); })); })();
+</script>

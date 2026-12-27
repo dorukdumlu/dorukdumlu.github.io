@@ -4,7 +4,7 @@ Every post makes one claim, backs it with a measurement, says where the measurem
 to repeat it when the data allows. The reader is a voice-AI engineer or someone hiring one. They will
 check the numbers.
 
-Drafts are written with an AI model. These rules exist so that nothing reads like it. Run
+Drafts may start with an AI model. These rules keep the text plain and the claims checkable. Run
 `python scripts/lint_prose.py` before every commit to a draft. The lint catches the mechanical tells;
 the rest of this file is for a human read.
 

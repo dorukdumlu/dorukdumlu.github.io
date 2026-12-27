@@ -82,9 +82,16 @@ has to wait for the full second. I added that row after seeing the others, so ta
 
 ## Letting the agent count
 
-Waiting a second after every number is wasteful when the number is already complete. If the agent knows the length, it can answer
-a complete number after the usual 0.5 seconds and give an incomplete one up to 2 seconds. If the count does not
-settle it, for example with a digit too many, the one-second rule applies.
+Waiting a second after every number is wasteful when the number is already complete. If the agent knows the length, it can look
+at the last word after 0.5 seconds of silence:
+
+- not a number word: answer;
+- a number word, and the number has the longest length you expect: answer;
+- a number word, and the number has another length you expect, or too many digits: wait until 1.0 s;
+- a number word, and anything else: the number is not complete, so wait until 2.0 s.
+
+New speech or new words in that time cancel the end of the turn. "Bir" counts as a number word only after another one,
+because it is also the article "a".
 
 I fixed those values before running them on the stored nova-3 streams:
 

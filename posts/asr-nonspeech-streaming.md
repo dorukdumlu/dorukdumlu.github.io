@@ -48,16 +48,16 @@ A streaming recognizer only finalizes when something ends the turn. The agent ca
 endpoint. It can end the turn when its own speech detector stops hearing speech. Or it can close the stream
 on a silence timer, without asking whether anyone spoke. I ran all three on the same audio.
 
-| 412 sounds, 21 real yes-answers | Google's endpoint | Silero gate, closed 0.7 s after speech | silence timer, no gate |
+| 412 sounds, 21 real yes-answers | Google's endpoint | Silero gate, closed 0.7 s after speech | stream closed 3 s after the clip, no gate |
 |---|---|---|---|
 | `chirp_3`: sounds that came back as a yes | 1 of 412 | 2 of 412 | 5 of 412 |
 | `chirp_3`: sounds that came back with any text | 36 of 412 | 45 of 412 | 101 of 412 |
-| `chirp_3`: real yes-answers heard | 17 of 21 | 17 of 21 | not run |
-| `chirp_3`: wait after a real yes, median (slowest) | 2.81 s (4.02 s) | 1.32 s (1.52 s) | the timer's length |
+| `chirp_3`: real yes-answers heard | 17 of 21 | 17 of 21 | 16 of 21 |
+| `chirp_3`: wait after a real yes, median (slowest) | 2.81 s (4.02 s) | 1.32 s (1.52 s) | 2.82 s (4.03 s) |
 | `chirp_2`: sounds that came back as a yes | 4 of 412 | 7 of 412 | 7 of 412 |
 | `chirp_2`: sounds that came back with any text | 40 of 412 | 74 of 412 | 412 of 412 |
-| `chirp_2`: real yes-answers heard | 18 of 21 | 17 of 21 | not run |
-| `chirp_2`: wait after a real yes, median (slowest) | 3.26 s (4.68 s) | 1.53 s (1.95 s) | the timer's length |
+| `chirp_2`: real yes-answers heard | 18 of 21 | 17 of 21 | 18 of 21 |
+| `chirp_2`: wait after a real yes, median (slowest) | 3.26 s (4.68 s) | 1.53 s (1.95 s) | 3.50 s (4.52 s) |
 
 None of the 5 real answers that were not a yes came back as one, on any path. The gate's 2 of 412 is 0.5%,
 with a 95% interval of 0.1 to 1.8%. The endpoint's 1 of 412 runs from 0.04 to 1.4%. With 2 events against 1, this
@@ -112,7 +112,7 @@ something for every sound once it is made to finalize. Here are three of them, w
 <div class="row"><button type="button" data-src="/assets/audio/asr-nonspeech/can.wav" aria-pressed="false">▶ Can opening</button><dl><dt>sent whole</dt><dd class="yes">evet</dd><dt>3 s of silence after</dt><dd>3 9 1 6 1 6 5 6 3 9</dd><dt>behind the speech gate</dt><dd class="none">never opened a turn</dd></dl></div>
 </div>
 
-<p class="muted" style="font-size:14px">Sounds from ESC-50 (CC BY-NC 3.0), originally Freesound <a href="https://freesound.org/s/194981/">194981</a>, <a href="https://freesound.org/s/109316/">109316</a> and <a href="https://freesound.org/s/41615/">41615</a>, filtered to 300–3400 Hz and μ-law coded.</p>
+<p class="muted" style="font-size:14px">Sounds from ESC-50 (CC BY-NC 3.0), originally on Freesound. The <a href="https://freesound.org/s/194981/">footsteps</a> are by soundmary (CC BY), the <a href="https://freesound.org/s/109316/">keyboard</a> by Ryding (CC0) and the <a href="https://freesound.org/s/41615/">can</a> by NoiseCollector (CC BY). Filtered to 300–3400 Hz and μ-law coded.</p>
 
 <!-- lint: allow long-sentence -- markup for a figure, not prose -->
 <script>

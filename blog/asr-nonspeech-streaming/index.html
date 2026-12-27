@@ -72,7 +72,7 @@ on a silence timer, without asking whether anyone spoke. I ran all three on the 
 <th>412 sounds, 21 real yes-answers</th>
 <th>Google's endpoint</th>
 <th>Silero gate, closed 0.7 s after speech</th>
-<th>silence timer, no gate</th>
+<th>stream closed 3 s after the clip, no gate</th>
 </tr>
 </thead>
 <tbody>
@@ -92,13 +92,13 @@ on a silence timer, without asking whether anyone spoke. I ran all three on the 
 <td><code>chirp_3</code>: real yes-answers heard</td>
 <td>17 of 21</td>
 <td>17 of 21</td>
-<td>not run</td>
+<td>16 of 21</td>
 </tr>
 <tr>
 <td><code>chirp_3</code>: wait after a real yes, median (slowest)</td>
 <td>2.81 s (4.02 s)</td>
 <td>1.32 s (1.52 s)</td>
-<td>the timer's length</td>
+<td>2.82 s (4.03 s)</td>
 </tr>
 <tr>
 <td><code>chirp_2</code>: sounds that came back as a yes</td>
@@ -116,13 +116,13 @@ on a silence timer, without asking whether anyone spoke. I ran all three on the 
 <td><code>chirp_2</code>: real yes-answers heard</td>
 <td>18 of 21</td>
 <td>17 of 21</td>
-<td>not run</td>
+<td>18 of 21</td>
 </tr>
 <tr>
 <td><code>chirp_2</code>: wait after a real yes, median (slowest)</td>
 <td>3.26 s (4.68 s)</td>
 <td>1.53 s (1.95 s)</td>
-<td>the timer's length</td>
+<td>3.50 s (4.52 s)</td>
 </tr>
 </tbody>
 </table></div>
@@ -208,7 +208,7 @@ something for every sound once it is made to finalize. Here are three of them, w
 <div class="row"><button type="button" data-src="/assets/audio/asr-nonspeech/can.wav" aria-pressed="false">▶ Can opening</button><dl><dt>sent whole</dt><dd class="yes">evet</dd><dt>3 s of silence after</dt><dd>3 9 1 6 1 6 5 6 3 9</dd><dt>behind the speech gate</dt><dd class="none">never opened a turn</dd></dl></div>
 </div>
 
-<p class="muted" style="font-size:14px">Sounds from ESC-50 (CC BY-NC 3.0), originally Freesound <a href="https://freesound.org/s/194981/">194981</a>, <a href="https://freesound.org/s/109316/">109316</a> and <a href="https://freesound.org/s/41615/">41615</a>, filtered to 300–3400 Hz and μ-law coded.</p>
+<p class="muted" style="font-size:14px">Sounds from ESC-50 (CC BY-NC 3.0), originally on Freesound. The <a href="https://freesound.org/s/194981/">footsteps</a> are by soundmary (CC BY), the <a href="https://freesound.org/s/109316/">keyboard</a> by Ryding (CC0) and the <a href="https://freesound.org/s/41615/">can</a> by NoiseCollector (CC BY). Filtered to 300–3400 Hz and μ-law coded.</p>
 
 <script>
 (() => { const a = new Audio(); a.preload = "none"; let on = null;

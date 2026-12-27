@@ -254,12 +254,12 @@ The recordings are my voice and are not in it. `bench/record.py` records the sam
 speaker.
 
 ```bash
+export PYTHONPATH=.   # transcribe.py does not find the survey package without it
 python -X utf8 bench/record.py --speaker <name> --n 120
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices human-<name>
 python -X utf8 bench/transcribe.py google-chirp3-stream --voices human-<name>
 SCRIBE_MODEL=scribe_v2 python -X utf8 bench/transcribe.py elevenlabs-scribe --voices human-<name>
-python -X utf8 bench/score.py google-chirp3-hints elevenlabs-scribe --show 20
-python -X utf8 bench/latency.py --n 40
+python -X utf8 bench/score.py google-chirp3-hints elevenlabs-scribe --voice human-<name> --show 20
 python -X utf8 bench/mswc.py build   # after unpacking the MSWC Turkish test split, see the file's header
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices mswc
 python -X utf8 bench/mswc.py report google-chirp3-hints

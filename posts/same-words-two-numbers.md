@@ -49,7 +49,7 @@ Turkish says "yüz" for one hundred, without a "one" in front. "Dört yüz" is 4
 I took all 810,000 six-digit numbers whose halves are both 100 or more, and wrote each one as two groups of
 three. 144,000 of the 810,000, 17.8%, share their words with another number.
 
-French has it too: "sept cent vingt quatre cent cinquante trois" is 720 453 or 724 153. The same count gives 117,000
+French has it too: "sept cent trente quatre cent cinquante trois" is 730 453 or 734 153. The same count gives 117,000
 of 810,000 in French, 115,200 of 810,000 in Italian and 144,000 of 810,000 in Korean. Spanish has none, because 400
 is one word, "cuatrocientos". These counts come from grammar and describe the sound. A transcript can still keep the
 numbers apart, as the Italian spellings "settecentoventi" and "settecentoventiquattro" do. I have not looked at calls
@@ -213,7 +213,7 @@ a rate. It is enough that I would not leave this check to a small model.
 - After that, ask for the number digit by digit, once. If that fails too, use the keypad or a person.
 
 **What to check:** give your parser "yedi yüz yirmi dört yüz elli üç", then the same words with a comma after
-"yirmi". If the first gives one number and no warning, your agent has this problem. In French, try "sept cent vingt
+"yirmi". If the first gives one number and no warning, your agent has this problem. In French, try "sept cent trente
 quatre cent cinquante trois".
 
 ## Limits
