@@ -6,7 +6,14 @@
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>Every word was right and the number was still wrong</title>
+<link>https://dorukdumlu.com/blog/same-words-two-numbers/</link>
+<guid>https://dorukdumlu.com/blog/same-words-two-numbers/</guid>
+<pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+<description>The same Turkish words can be two different customer numbers, and French, Italian and Korean have it too. How often it happens on phone calls, a function that returns both numbers, and the short question to ask.</description>
+</item>
 <item>
 <title>My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</title>
 <link>https://dorukdumlu.com/blog/short-answers-stt/</link>
