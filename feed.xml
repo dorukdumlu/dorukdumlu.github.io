@@ -15,6 +15,13 @@
 <description>The same Turkish words can be two different customer numbers, and French, Italian and Korean have it too. How often it happens on phone calls, a function that returns both numbers, and how to read them back.</description>
 </item>
 <item>
+<title>My number check caught a small LLM's mistakes and missed most of its own fallback's</title>
+<link>https://dorukdumlu.com/blog/number-check-blind-spot/</link>
+<guid>https://dorukdumlu.com/blog/number-check-blind-spot/</guid>
+<pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+<description>A number check in front of TTS stopped 111 of 114 wrong readings by a small LLM and 4 of 57 by the rules it falls back to. Here is why.</description>
+</item>
+<item>
 <title>My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</title>
 <link>https://dorukdumlu.com/blog/short-answers-stt/</link>
 <guid>https://dorukdumlu.com/blog/short-answers-stt/</guid>

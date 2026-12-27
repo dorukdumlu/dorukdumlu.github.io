@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s · Doruk Dumlu</title>
+<meta name="description" content="A number check in front of TTS stopped 111 of 114 wrong readings by a small LLM and 4 of 57 by the rules it falls back to. Here is why.">
+<meta name="author" content="Doruk Dumlu">
+<link rel="canonical" href="https://dorukdumlu.com/blog/number-check-blind-spot/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s">
+<meta property="og:description" content="A number check in front of TTS stopped 111 of 114 wrong readings by a small LLM and 4 of 57 by the rules it falls back to. Here is why.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/number-check-blind-spot/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="article:published_time" content="2026-12-27">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/syne.css">
+<link rel="stylesheet" href="/assets/post.css?v=3">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/blog/">All posts</a>
+</header>
+<div class="hero">
+<p class="kicker"><time datetime="2026-12-27">2026-12-27</time> · 6 min read</p>
+<h1>My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s</h1>
+<p class="sub">I wrote a check that reads the numbers back out of a text meant for TTS and compares them with the source. It stopped 111 of 114 wrong readings by Qwen 2.5 7B, and 4 of 57 by the rules it falls back to. 49 of the 53 it missed are one kind of mistake, an ordinal read as a plain number.</p>
+<dl class="stats"><div><dt>of 114 wrong readings by Qwen 2.5 7B that the check stopped</dt><dd>111</dd></div><div><dt>of 82, counting only wrong readings with no digit left in them</dt><dd>79</dd></div><div><dt>of 57 wrong readings by the rule-based fallback that it stopped, on lines half of which were picked for ordinals</dt><dd>4</dd></div><div><dt>of 295 right readings by Claude Haiku 5.5 that it refused</dt><dd>17</dd></div></dl>
+</div>
+<div class="layout">
+<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<li><a href="#the-measurement">The measurement</a></li>
+<li><a href="#the-mistake-it-lets-through">The mistake it lets through</a></li>
+<li><a href="#what-would-be-spoken">What would be spoken</a></li>
+<li><a href="#what-to-check-in-your-own-guard">What to check in your own guard</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></nav>
+<main class="post">
+<p>I asked Claude Haiku 5.5 to write a line about policy 0001-4482-7719 in words, for a Turkish voice to read. It wrote
+"Sıfır sıfır sıfır bir dört dört sekiz iki yedi bir dokuz". One seven is missing, and nothing in the sentence shows it.</p>
+<p>I wrote a check for this kind of mistake. It reads the numbers back out of the words and compares them with the digits
+in the source. It needs no reference reading and no second model. When it refuses a line, a rule-based reading can be
+spoken instead.</p>
+<p>I tried it on 300 lines of Turkish text. It stopped 111 of 114 wrong readings by a small language model. Then I ran it
+on the rules it falls back to, and there it stopped 4 of 57.</p>
+<p>Most of those 57 are one kind of mistake, an ordinal read as a plain number. Half of my lines were collected around
+ordinals, so 57 is not a rate for normal text. On the 150 customer-service lines the rules made two mistakes,
+and the check stopped one.</p>
+<h2 id="the-measurement">The measurement</h2>
+<p>The customer-service lines are amounts, dates, codes and phone numbers. Claude Opus 5.6 wrote them for this test.
+Almost all of the other 150 come from Turkish Wikipedia and Wikinews.</p>
+<p>Three systems wrote the numbers out in words:</p>
+<ul>
+<li>Qwen 2.5 7B Instruct, 4-bit, run locally with Ollama at temperature 0.</li>
+<li>Claude Haiku 5.5, with the same instruction, in batches of 100 lines.</li>
+<li>The rules, <code>normalize()</code> from <a href="https://github.com/seslen-tr/turkce-normalize">turkce-normalize</a> 0.1.18.</li>
+</ul>
+<p>The check is <code>dogrula()</code>, which I wrote for the same package. The package and most of its rules are its maintainer's.</p>
+<p>A reading is right when a listener would write down the same numbers, with ordinals as ordinals. Wording and suffix
+slips do not count. If no number is wrong but some are still in digits, I count the reading as "digits left". Opus 5.6
+labelled all 900 readings without seeing what the check had said.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>300 lines written by</th>
+<th>right</th>
+<th>wrong number</th>
+<th>digits left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>21</td>
+<td>114</td>
+<td>165</td>
+</tr>
+<tr>
+<td>Claude Haiku 5.5</td>
+<td>295</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>rules</td>
+<td>243</td>
+<td>57</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is how many of each the check refused:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>refused by the check</th>
+<th>right</th>
+<th>wrong number</th>
+<th>digits left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>2 of 21</td>
+<td>111 of 114</td>
+<td>165 of 165</td>
+</tr>
+<tr>
+<td>Claude Haiku 5.5</td>
+<td>17 of 295</td>
+<td>2 of 3</td>
+<td>2 of 2</td>
+</tr>
+<tr>
+<td>rules</td>
+<td>6 of 243</td>
+<td>4 of 57</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p>Part of the Qwen result is easy. The check refuses any reading that still has a digit in it, and a one-line test would
+do the same. That covers the 165, and 32 of the 114 wrong ones. On the other 82 the check stopped 79, with a 95%
+interval of 90 to 99%.</p>
+<p>Asking the model to check itself did worse. I gave Qwen each source line with its own reading and asked whether the
+numbers matched. It objected to 63 of the same 82.</p>
+<h2 id="the-mistake-it-lets-through">The mistake it lets through</h2>
+<p>In Turkish, a dot after a number makes it an ordinal. "3. lig" (<em>"3rd league"</em>) is read "üçüncü lig". A dot also ends a
+sentence, and the next sentence starts with a capital letter.</p>
+<p>Names have capitals too. In "Türkiye 3. Lig takımı" (<em>"a team in Turkey's 3rd League"</em>) the right reading is still
+"üçüncü". The rules take the dot for a possible full stop and say "üç", plain three. My check cannot tell which one is
+meant either, so before a capital letter it accepts both. The package documents this, but I had not counted what it lets
+through.</p>
+<p>It let through 53 of the rules' 57 wrong readings:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>mistake</th>
+<th>accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>an ordinal read as a plain number, 48 before a capital letter and one before a slash</td>
+<td>49</td>
+</tr>
+<tr>
+<td>a plain number read as an ordinal, which the check never refuses</td>
+<td>3</td>
+</tr>
+<tr>
+<td>the time 18.30 read as a decimal, "eighteen point thirty"</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is milder than a missing digit. The value is still 3, and the listener hears "three league". It is wrong all the
+same, and Haiku makes it too. The one Haiku mistake that got through is "50. İngiliz filmi" (<em>"50th British film"</em>),
+read as plain fifty.</p>
+<h2 id="what-would-be-spoken">What would be spoken</h2>
+<p>When the check refuses a line, the caller hears the fallback, so I counted that too.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>what would be spoken</th>
+<th>right</th>
+<th>wrong number</th>
+<th>digits left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Haiku alone</td>
+<td>295</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Haiku, or the rules when the check refuses</td>
+<td>296</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>rules alone</td>
+<td>243</td>
+<td>57</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The check sent 21 Haiku lines to the rules. Four were bad readings, and all four came back right. The other 17 were
+already right, and the rules got three of them wrong, each time an ordinal before a capital letter. So right lines went
+from 295 to 296, and wrong numbers from three to four.</p>
+<p>On the customer-service lines it did help. Haiku had two wrong numbers there: a postcode without its leading zero, and
+the policy number above. With the check and the rules, all 150 were right.</p>
+<p>With Qwen the check sent 278 of 300 lines to the rules. The totals are the same as for the rules alone, 243 right and 57
+wrong. The model fixed one line, broke another, and took about a second per line on my GPU.</p>
+<p>Most of the 17 right readings it refused are formats it does not know. Four have a short year said in full, such as
+"2011-12" read as 2011, 2012. Two have euros and cents. Before I add them I need wrong examples of each, so that the
+check does not start accepting mistakes.</p>
+<h2 id="what-to-check-in-your-own-guard">What to check in your own guard</h2>
+<p><strong>Count what it stops per source.</strong> Over all three systems my check stopped 117 of 174 wrong readings. That average hides
+111 of 114 for Qwen and 4 of 57 for the rules.</p>
+<p><strong>Run it on your fallback.</strong> Label the mistakes your fallback makes and count how many the guard stops. If the guard
+accepts what the fallback gets wrong, a pass tells you nothing about the fallback.</p>
+<p><strong>Count what would be spoken.</strong> My check stopped two of Haiku's three wrong numbers, and one more wrong number would have
+been spoken.</p>
+<p>In my own check, the dot before a capital letter comes next. The rest of the sentence often settles it: Haiku got 49 of
+the 50 lines right where the rules missed an ordinal.</p>
+<h2 id="limits">Limits</h2>
+<p>The rules' 57 is not a rate for normal text. 55 of them are in the half collected around ordinals, and many of those
+lines share a template, such as footballers in the "2. Lig". I had also run an earlier version of the check on that half
+while I wrote its ordinal test. The customer-service lines are new to the check and the rules.</p>
+<p>One model did both labelling runs. It gave the same label to 894 of 900 readings, which shows that it is consistent, not
+that it is correct. I labelled 30 readings myself without seeing its labels, 15 it had called right and 15 wrong. I left
+one blank and agreed on the other 29.</p>
+<p>The labels, the customer-service lines and the Haiku readings all come from Claude models, which may share mistakes. The
+Haiku differences are only one or two lines, and two labels there were unsure. I added Haiku after I had seen the other
+two results, because Qwen got so few lines right.</p>
+<p>This is about text only. I made no audio.</p>
+<h2 id="reproduce">Reproduce</h2>
+<p>The lines, the readings, the labels and the scripts are in one
+<a href="https://gist.github.com/dorukdumlu/05a95199e70a0eb60e0edfb1672a5b70">gist</a>. <code>score.py</code> runs the check again on all 900
+readings and prints the counts:</p>
+<pre><code>pip install turkce-normalize==0.1.18
+python score.py
+</code></pre>
+<p>To see the missed ordinal in two lines, where <code>True</code> means that the check accepts the reading:</p>
+<pre><code class="language-python">from turkce_normalize.dogrula import dogrula
+
+dogrula(&quot;Türkiye 3. lig takımı.&quot;, &quot;Türkiye üç lig takımı.&quot;)  # False
+dogrula(&quot;Türkiye 3. Lig takımı.&quot;, &quot;Türkiye üç Lig takımı.&quot;)  # True, and it should be &quot;üçüncü&quot;
+</code></pre>
+<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+</main>
+</div>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
+</body>
+</html>
