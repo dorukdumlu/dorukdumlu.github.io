@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count the digits before you answer: 11 of 165 numbers cut in half, then 1 · Doruk Dumlu</title>
+<meta name="description" content="A voice agent cut 11 of 165 long Turkish numbers in half. Counting the expected digits brought that to 0 or 1, with less waiting.">
+<meta name="author" content="Doruk Dumlu">
+<link rel="canonical" href="https://dorukdumlu.com/blog/count-the-digits/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="Count the digits before you answer: 11 of 165 numbers cut in half, then 1">
+<meta property="og:description" content="A voice agent cut 11 of 165 long Turkish numbers in half. Counting the expected digits brought that to 0 or 1, with less waiting.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/count-the-digits/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="article:published_time" content="2026-12-27">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/syne.css">
+<link rel="stylesheet" href="/assets/post.css?v=3">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
+<a class="lbl" href="/blog/">All posts</a>
+</header>
+<div class="hero">
+<p class="kicker"><time datetime="2026-12-27">2026-12-27</time> · 6 min read</p>
+<h1>Count the digits before you answer: 11 of 165 numbers cut in half, then 1</h1>
+<p class="sub">Callers pause in the middle of long numbers, and a voice agent that waits half a second talks over them. In 165 Turkish caller turns with a long number it did that 11 times. An agent that knew how many digits to expect did it once at most, without making the caller wait a full second after every number.</p>
+<dl class="stats"><div><dt>long numbers cut in half with 0.5 s of silence</dt><dd>11 of 165</dd></div><div><dt>cut when the agent counts digits, in two rounds</dt><dd>0 and 1 of 165</dd></div><div><dt>average wait after a number when it counts, 0.89 s with a fixed rule</dt><dd>0.58 s</dd></div></dl>
+</div>
+<div class="layout">
+<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<li><a href="#165-turns-with-a-long-number">165 turns with a long number</a></li>
+<li><a href="#waiting-a-second-after-a-number">Waiting a second after a number</a></li>
+<li><a href="#smart-turn-does-not-know-what-an-order-number-is">Smart Turn does not know what an order number is</a></li>
+<li><a href="#letting-the-agent-count">Letting the agent count</a></li>
+<li><a href="#if-you-want-to-try-this">If you want to try this</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></nav>
+<main class="post">
+<p>A caller reads out an order number: "Yedi yüz otuz üç" (<em>seven hundred thirty-three</em>). Then they stop for a
+moment. An agent that waits half a second starts talking now. The rest was going to be "dokuz yüz altmış iki, sıfır on
+sekiz", so the order is 733962018 and the agent is off looking for 733.</p>
+<p>You can make the agent wait longer. Then it also waits longer after every "evet" (<em>yes</em>), and the whole call feels
+slow. But an agent that asked for a nine-digit number and got three digits does not have to guess from the silence. The
+caller is not done.</p>
+<p>So I tried it: let the agent count.</p>
+<h2 id="165-turns-with-a-long-number">165 turns with a long number</h2>
+<p><a href="https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral">ThinkVoice-Santral</a> is a public set of Turkish
+calls to AI voice agents, recorded over a phone line at 8 kHz. I had used it in
+<a href="/blog/long-numbers-agreement/">an earlier post</a> to see which recognizers get long numbers right, but those systems got
+the whole recording as a file. On a live call somebody has to decide when the caller has finished.</p>
+<p>I took the 165 turns with a number of five or more digits and streamed them to Deepgram's nova-3 as if they were live
+calls. I did it twice, because streams differ from run to run. With a silence of 0.5 seconds, nova-3 ended the turn
+in the middle of the number in 11 of the 165, and in the same 11 the second time.</p>
+<h2 id="waiting-a-second-after-a-number">Waiting a second after a number</h2>
+<p>The simplest fix does not need to know the question. Wait 0.5 seconds as before, but a full second when the last word was
+a number word. That brought the 11 down to 2, in both rounds. A full second for everyone brought it to 0, but then
+everyone waits a full second.</p>
+<p>Most turns do not end on a number, so on average the rule adds only 75 milliseconds. I checked whether those 75
+milliseconds would do the same job if every turn got them. They do not: 10 of the 165 were still cut.</p>
+<p>Vapi has this rule as a setting, <code>onNumberSeconds</code>. Its default is 0.5 seconds, which is the wait that cut 11 numbers here.
+I have not tested Vapi itself, and it may start counting at a different moment. I would still raise that number before
+trying anything else.</p>
+<h2 id="smart-turn-does-not-know-what-an-order-number-is">Smart Turn does not know what an order number is</h2>
+<p>A turn-taking model could make all this unnecessary. Smart Turn is open, it ships with Pipecat, and it listens to
+the last eight seconds of audio to judge whether the caller is done. I ran version 3.2 on the same turns:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>How the turn ends</th>
+<th>Numbers cut, of 165</th>
+<th>Average wait, all turns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5 s of silence</td>
+<td>34</td>
+<td>0.50 s</td>
+</tr>
+<tr>
+<td>the same, but 1.0 s after a number word</td>
+<td>16</td>
+<td>0.58 s</td>
+</tr>
+<tr>
+<td>Smart Turn, Pipecat's default</td>
+<td>33</td>
+<td>0.44 s</td>
+</tr>
+<tr>
+<td>Smart Turn with a 1.2 s limit</td>
+<td>34</td>
+<td>0.30 s</td>
+</tr>
+<tr>
+<td>the same, but 1.0 s after a number word</td>
+<td>10</td>
+<td>0.41 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>These counts are higher than the 11 and 2 above because the silence is measured by Pipecat's detector here, not by
+nova-3. It notices 0.2 seconds late that a caller has gone on, which explains part of the gap. I do not know what
+explains the rest, so I would only compare the rows with each other.</p>
+<p>Smart Turn answers fast: in about nine of ten turns it needs only 0.2 seconds of silence. On numbers it is no better than plain
+silence. "Yedi yüz otuz üç" is a complete number and it can sound like one. The model has no way to know that six digits
+are missing.</p>
+<p>It does get along with the number rule. The last row lets Smart Turn decide, except after a number word, where "done"
+has to wait for the full second. I added that row after seeing the others, so take it as a hint.</p>
+<h2 id="letting-the-agent-count">Letting the agent count</h2>
+<p>Waiting a second after every number is wasteful when the number is already complete. If the agent knows the length, it can answer
+a complete number after the usual 0.5 seconds and give an incomplete one up to 2 seconds. If the count does not
+settle it, for example with a digit too many, the one-second rule applies.</p>
+<p>I fixed those values before running them on the stored nova-3 streams:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What the agent does</th>
+<th>Numbers cut, of 165, in two rounds</th>
+<th>Average wait after these turns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>waits 0.5 s</td>
+<td>11 and 11</td>
+<td>0.50 s</td>
+</tr>
+<tr>
+<td>waits 1.0 s after a number word</td>
+<td>2 and 2</td>
+<td>0.89 s</td>
+</tr>
+<tr>
+<td>counts, and knows the length</td>
+<td>0 and 1</td>
+<td>0.58 s</td>
+</tr>
+<tr>
+<td>counts, and knows the possible lengths, such as six or nine</td>
+<td>0 and 1</td>
+<td>0.73 s</td>
+</tr>
+<tr>
+<td>counts, but expects one digit too many</td>
+<td>0 and 1</td>
+<td>1.65 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Counting is 0.31 seconds faster than the fixed second (95% interval 0.24 to 0.36). It may also cut fewer numbers, but 1
+against 4 over two rounds is too few to tell.</p>
+<p>The last row is what happens when somebody types the wrong length into the config. No extra numbers are cut, but in 3 of
+4 turns the caller sits through the full 2 seconds. That is why the length belongs next to the question that asks for
+the number, and not in a global setting.</p>
+<p>Counting has a useful side effect. In about 8 of the 165 turns the 2 seconds ran out and digits were still missing.
+In some of them the caller had said everything and nova-3 had dropped a digit. Without counting, the agent would have
+gone on with a wrong number. With it, the agent can ask for the last digits again.</p>
+<p>I am not the first to suggest counting digits. I had not seen anyone measure how much it helps.</p>
+<h2 id="if-you-want-to-try-this">If you want to try this</h2>
+<p>"Yedi yüz otuz üç" is four words and three digits, so convert the words before you count. Where you do not know the
+length, use the one-second rule, with or without Smart Turn. And put a limit on the wait: on a noisy line the detector
+can take noise for speech, and the agent would sit there waiting for words that never come.</p>
+<p><strong>What to check:</strong> call your own agent, start on a nine-digit number, and stop for a second after the third digit.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The 11 cut numbers come from 9 calls. The second round only shows that the result repeats.</li>
+<li>All three experiments use the same recordings, and what I saw in the first two shaped the last one. The set has no unused
+  part, so I have not shown this on new callers.</li>
+<li>The callers are ten people playing a role, reading numbers from a card. The agent they talked to also cut in at some
+  point, so the longest pauses may be missing.</li>
+<li>I did not time a real agent. The average waits are worked out from the rule and the words.</li>
+<li>"Knows the length" means the length in the transcript. Real callers sometimes give a different number than the one you
+  asked for.</li>
+<li>I joined turns that were less than a second apart and filled the gaps with digital silence. A real line has noise.</li>
+<li>Some Turkish words <a href="/blog/long-numbers-agreement/#the-same-words-two-numbers">fit two numbers</a>, and then the digit
+  count can be wrong.</li>
+<li>Smart Turn is unsteady when it is unsure. In 7 of 80 cases its answer changed when the audio started up to 32
+  milliseconds earlier or later. I repeated the comparison with three changes to the audio, and the order did not change.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>Everything is in the <code>streaming</code> folder of <a href="https://github.com/dorukdumlu/santral-numbers">santral-numbers</a>, commit
+<code>8ffea1d</code>: <code>WAIT.md</code>, <code>SMART.md</code> and <code>LENGTH.md</code>, with the rules I committed before each run. You need a Deepgram key for the nova-3
+streams. Smart Turn runs on a CPU, but the comparison uses the words from those streams.</p>
+<p>If you run a phone agent, I would like to know how long yours waits after a number.</p>
+<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
+</main>
+</div>
+<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
+</body>
+</html>
