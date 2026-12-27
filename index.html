@@ -97,6 +97,7 @@ ul.plain li { margin: 0 0 16px; }
 ul.plain li:last-child { margin-bottom: 0; }
 ul.plain b { font-weight: 600; }
 #writing ul.plain a { font-weight: 500; }
+#writing ul.plain + p { margin-top: 16px; }
 .muted { opacity: .72; }
 #writing ul.plain .muted { white-space: nowrap; }
 .nb { white-space: nowrap; }
@@ -177,6 +178,7 @@ html.stage .panel { position: fixed; inset: 0; z-index: 2; padding: 0 var(--pad)
   opacity: 0; pointer-events: none; transition: opacity .35s; }
 html.stage .panel.on { opacity: 1; pointer-events: auto; transition: opacity .2s; }
 html.stage .panel .a { max-width: 640px; }
+html.stage .panel:not(.night) .a { max-width: var(--col); }
 html.stage .panel .b { max-width: none; margin-top: 0; }
 html.stage .panel.cols .a { max-width: var(--col); }
 html.stage .panel.cols { align-items: start; padding-top: 38vh; }
@@ -200,13 +202,13 @@ html.stage:not(.moved) #top.panel { transform: none; opacity: 1; transition: non
   html.stage body { font-size: 19px; line-height: 29px; }
   html.stage h2 { font-size: 60px; line-height: 60px; }
   html.stage .big, html.stage .ex dt { font-size: 28px; line-height: 38px; }
-  html.stage .panel .a { max-width: 800px; }
 }
 
 @media (max-height: 760px) {
   html.stage .panel.cols, html.stage #open-source { padding-top: 22vh; }
   html.stage #about .tall { display: none; }
 }
+@media (max-width: 1439px), (max-height: 779px) { html.stage h1 { font-size: min(6.6vw, 11vh); } }
 /* Phones scroll on their own: no hint, and the play button gets its own row. */
 html:not(.stage) #hint { display: none; }
 html:not(.stage) .cta .play { flex: 1 1 100%; justify-content: center; padding: 11px 20px; }
@@ -219,7 +221,7 @@ html:not(.stage) .panel.night { padding-top: 34svh; }
   background: var(--violet); transform: scale(0); transition: transform .55s cubic-bezier(.6, 0, .3, 1); }
 .wipe.go { transform: scale(170); }
 
-@media (max-width: 760px) {
+@media (max-width: 1099.98px), (orientation: portrait) {
   :root { --edge: 24px; }
   header.top { padding: 16px 20px; }
   .dd { font-size: 24px; line-height: 36px; }
@@ -324,7 +326,7 @@ right and the number reader turns it into a different debt:</p>
 </dl>
 <p><a href="/blog/one-dot-three-bugs/">How each one broke</a></p>
 </div>
-<p class="tall">I find these on real 8 kHz calls, measure how often they happen, and fix them. When the bug is in a shared
+<p class="tall">I measure how often they happen, and fix them. When the bug is in a shared
 library, the fix goes upstream.</p>
 </div>
 </section>
@@ -332,16 +334,15 @@ library, the fix goes upstream.</p>
 <section class="panel cols" id="measurements" data-shape="lira" data-label="Measurements">
 <div class="a">
 <h2 class="split">tr-voice-eval</h2>
-<p class="big fade">espeak-ng read 23 of 6,154 numbers written with a dot correctly. With my patch it reads
-6,129.</p>
-<p class="fade">The same suites cover Piper, NeMo, Home Assistant and open LLMs as normalizers. Home Assistant
-went from 0 of 25 Turkish time questions to 25.</p>
+<p class="big fade">espeak-ng read none of 6,131 Turkish ordinals before a lower-case word ("3. taksit"). With my patch, in review, it reads 6,129.</p>
+<p class="fade">What the patch still gets wrong is in <a href="/blog/one-dot-three-bugs/">One dot, three bugs</a>. The same suites cover Piper, NeMo, Home Assistant and open LLMs as normalizers. Asked the temperature in Turkish, Home Assistant
+answered "heat derece". <a href="https://github.com/OHF-Voice/intents/pull/4383">Fixed and merged</a>.</p>
 <p class="fade"><a class="ext" href="https://github.com/dorukdumlu/tr-voice-eval">View on GitHub</a></p>
 </div>
 <div class="b">
 <h2 class="split">tr-tts-norm-bench</h2>
-<p class="big fade">67 lines a bank would say. The open-source normalizers get between 27 and 65 right.</p>
-<p class="fade">Two of the libraries shipped fixes after it came out.</p>
+<p class="big fade">67 lines a bank would say. In November the open-source normalizers got between 27 and 65 right.</p>
+<p class="fade">Two have since reached 66 (normalizer-tr in its fallback mode) and 67 (turkce-normalize), some of it with my patches.</p>
 <p class="fade">Sent to the voice as written, the same lines came out right in 23 of 67 on ElevenLabs Flash by default. Google reads &quot;1250.&quot; at the end of a sentence as &quot;1250th&quot;. <a href="/blog/tts-numbers/">What four TTS services do with them</a></p>
 <p class="fade"><a class="ext" href="https://github.com/dorukdumlu/tr-tts-norm-bench">View on GitHub</a></p>
 </div>
@@ -370,11 +371,11 @@ went from 0 of 25 Turkish time questions to 25.</p>
 <pre><span class="del">-if word_timestamps:</span><span class="del">-    if "preview" not in self._opts.model and (</span><span class="del">-        self._opts.language is not None</span><span class="del">-        and self._opts.language.language</span><span class="del">-        not in {</span><span class="gap">⋮</span><span class="del">-        logger.warning(</span><span class="del">-            "word_timestamps is only supported for languages en, de, es, and fr with `sonic` models"</span></pre>
 </figure>
 <figure class="diff" id="d-coqui">
-<figcaption><a class="ext" href="https://github.com/idiap/coqui-ai-TTS/pull/626"><b>coqui-ai-TTS</b></a> <span class="st">merged 13 Dec 2026 · +54 −5</span><br>XTTS now says a Turkish capital &quot;I&quot; as &quot;ı&quot;, not &quot;i&quot;.<br><span class="muted path">TTS/tts/layers/xtts/tokenizer.py</span></figcaption>
-<pre><span class="del">-text = text.replace("İ", "i")</span><span class="del">-text = text.replace("Ö", "ö")</span><span class="del">-text = text.replace("Ü", "ü")</span><span class="gap">⋮</span><span class="add">+text = unicodedata.normalize("NFC", text)</span><span class="add">+text = text.replace("I", "ı").replace("İ", "i")</span></pre>
+<figcaption><a class="ext" href="https://github.com/idiap/coqui-ai-TTS/pull/626"><b>coqui-ai-TTS</b></a> <span class="st">merged 13 Dec 2026 · +54 −5</span><br>XTTS lowercased the text before its Turkish rules could see a capital &quot;I&quot;. Found and fixed; the maintainer simplified the tokenizer half.<br><span class="muted path">TTS/tts/models/xtts.py</span></figcaption>
+<pre><span class="del">-sent = sent.strip().lower()</span><span class="add">+sent = sent.strip()</span></pre>
 </figure>
 <figure class="diff" id="d-sentencex">
-<figcaption><a class="ext" href="https://github.com/wikimedia/sentencex/pull/90"><b>Wikimedia sentencex</b></a> <span class="st">merged 4 Dec 2026 · +227 −1</span><br>&quot;3.&quot; and Turkish abbreviations no longer end the sentence. Pipecat ships it.<br><span class="muted path">src/languages/tr.rs</span></figcaption>
+<figcaption><a class="ext" href="https://github.com/wikimedia/sentencex/pull/90"><b>Wikimedia sentencex</b></a> <span class="st">merged 4 Dec 2026 · +227 −1</span><br>&quot;3.&quot; before a lower-case word and Turkish abbreviations no longer end the sentence. Pipecat ships it.<br><span class="muted path">src/languages/tr.rs</span></figcaption>
 <pre><span class="add">+// Turkish writes ordinals as a digit and a period ("3. taksit", "15. yüzyıl"),</span><span class="add">+// so a lowercase word after a period and a space continues the sentence,</span><span class="gap">⋮</span><span class="add">+static TURKISH_CONTINUE_REGEX: LazyLock&lt;Regex&gt; =</span><span class="add">+    LazyLock::new(|| Regex::new(r"^(?:[0-9]|\W*[a-zçğıöşüâîû])").unwrap());</span></pre>
 </figure>
 <figure class="diff" id="d-s2s">
@@ -382,7 +383,7 @@ went from 0 of 25 Turkish time questions to 25.</p>
 <pre><span class="add">+def _casefold(text):</span><span class="add">+    # "İ" (Turkish, Azerbaijani) casefolds to "i" plus U+0307, which would</span><span class="add">+    # keep upper-case text such as "NİS." from matching the abbreviation "nis.".</span><span class="add">+    return text.casefold().replace("i\u0307", "i")</span><span class="gap">⋮</span><span class="del">-folded = text.casefold()</span><span class="add">+folded = _casefold(text)</span></pre>
 </figure>
 <figure class="diff" id="d-nemo">
-<figcaption><a class="ext" href="https://github.com/NVIDIA/NeMo-text-processing/pull/547"><b>NVIDIA NeMo</b></a> <span class="st">in review · +3,760 −3</span><br>Text normalization for Turkish, which it did not have.<br><span class="muted path">nemo_text_processing/text_normalization/normalize.py</span></figcaption>
+<figcaption><a class="ext" href="https://github.com/NVIDIA/NeMo-text-processing/pull/547"><b>NVIDIA NeMo</b></a> <span class="st">in review</span><br>Text normalization for Turkish, which it did not have.<br><span class="muted path">nemo_text_processing/text_normalization/normalize.py</span></figcaption>
 <pre><span class="add">+elif lang == 'tr':</span><span class="add">+    from nemo_text_processing.text_normalization.tr.taggers.tokenize_and_classify import ClassifyFst</span><span class="add">+    from nemo_text_processing.text_normalization.tr.verbalizers.verbalize_final import VerbalizeFinalFst</span></pre>
 </figure>
 <figure class="diff" id="d-espeak">
@@ -393,7 +394,7 @@ went from 0 of 25 Turkish time questions to 25.</p>
 </section>
 
 <section class="panel" id="writing" data-shape="soft" data-label="Writing">
-<div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>every fix gets a write-up, with the numbers behind it</h2></div>
+<div class="a"><h2 class="say split"><svg class="star" aria-hidden="true"><use href="#star"/></svg>what goes wrong when a phone agent speaks Turkish, measured</h2></div>
 <div class="b fade">
 <ul class="plain">
 <li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</a> <span class="muted">· 2026-12-17</span></li>
@@ -421,7 +422,7 @@ clinics: 25K+ call minutes a month at Bahçeci IVF, plus WhatsApp, web and socia
 <li><b>Outlier AI</b> <span class="muted">· 2024–2025</span><br>Data engineer. Owned the PostgreSQL
 databases and ETL behind RLHF training and evaluation data, fed by 200–250 contributors.</li>
 <li><b>No Contact Tracker</b> <span class="muted">· iOS and Android</span><br>Helps people keep no contact after
-a breakup: a day streak, an SOS button and an AI coach. Data stays on the phone. 10K+ monthly users, $1K+ MRR.<br><a class="ext" href="https://apps.apple.com/us/app/id6764056973">App Store</a> ·
+a breakup: a day streak, an SOS button and an AI coach. Nothing you write is stored on my server; coach messages, with a little context from the app, go to OpenAI to write the reply. 10K+ monthly users, $1K+ MRR.<br><a class="ext" href="https://apps.apple.com/us/app/id6764056973">App Store</a> ·
 <a class="ext" href="https://play.google.com/store/apps/details?id=com.dorukdumlu.nocontact">Google Play</a></li>
 <li><b>Papers</b><br><a class="ext" href="https://doi.org/10.5281/zenodo.17347994">An analysis of MODMA, an open EEG
 dataset on depression</a> <span class="muted">· Zenodo, 2025</span><br><a class="ext"

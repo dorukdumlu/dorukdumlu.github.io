@@ -95,7 +95,7 @@ def blog_index(entries: list[Entry]) -> str:
 </header>
 <div class="hero">
 <p class="kicker">{len(entries)} posts</p>
-<h1>Every fix gets a write-up, with the numbers behind it</h1>
+<h1>What goes wrong when a phone agent speaks Turkish, measured</h1>
 </div>
 <main class="post">
 <ol class="posts">

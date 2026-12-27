@@ -60,7 +60,7 @@
   // Stage mode (wide screens): panels are fixed and stacked, and a track of empty blocks gives the page
   // its scroll length. Flow mode (phones): panels are ordinary sections.
   const root = document.documentElement;
-  const wide = matchMedia("(min-width: 761px) and (min-height: 560px)");
+  const wide = matchMedia("(min-width: 1100px) and (min-height: 560px) and (orientation: landscape)");
   const track = document.createElement("div");
   sections.forEach(() => { const d = document.createElement("div"); d.className = "snap"; track.appendChild(d); });
   let stage = false;
@@ -516,7 +516,7 @@
     const darkA = sections[i].classList.contains("night") ? 1 : 0, darkB = sections[j].classList.contains("night") ? 1 : 0;
     const dk = mix(darkA, darkB, t);
     // Keep wide shapes ("Aa", "@") inside a narrow phone screen, with room for the sway.
-    const sz = (s) => (s.dataset.shape === "sphere" ? 0.62 : 0.5); // flat shapes stay clear of the side columns
+    const sz = (s) => (s.dataset.shape === "sphere" ? (innerWidth < 1440 || innerHeight < 780 ? 0.46 : 0.62) : innerWidth < 1440 ? 0.38 : 0.5); // flat shapes stay clear of the side columns
     const scale = stage ? Math.min(mix(sz(sections[i]), sz(sections[j]), t), 0.4 * aspect) : Math.min(0.42, 0.68 * aspect);
 
     gl.clear(gl.COLOR_BUFFER_BIT);

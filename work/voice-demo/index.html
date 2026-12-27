@@ -113,8 +113,8 @@ audio { width: 100%; margin-top: 16px; }
   <h2>Try it</h2>
   <div class="body">
     <p>A short tea and coffee survey, the same shape as the phone surveys my production agent runs. No
-    language model decides your answers: rules read them, and every rule it applies shows up here
-    as it happens.</p>
+    language model decides your answers: rules read them, and the page shows what it heard and what it
+    wrote down.</p>
     <p>Your microphone audio goes to the agent and its speech-to-text service for the length of the call.
     Your voice and your words are not recorded or kept. I keep a few counts for each call: how far it got,
     how often the agent asked again, how long the call and its answers took, and whether it came from a phone.</p>
@@ -123,7 +123,8 @@ audio { width: 100%; margin-top: 16px; }
     <p class="state" id="state" role="status" aria-live="polite"></p>
     <audio id="botaudio" autoplay hidden></audio>
     <div id="closed" hidden>
-      <p>The live agent is closed right now. Here is a recorded call instead.</p>
+      <p>The live agent is closed right now. Here are six lines from the production agent instead, with
+      English in the <a href="/work/phone-survey-agent/#listen">case study</a>.</p>
       <audio controls preload="none" src="/assets/audio/ece-tv.mp3"></audio>
     </div>
 
