@@ -192,6 +192,24 @@ moment.</p>
 </div>
 </section>
 
+<section id="field">
+<h2>What the field taught me</h2>
+<div class="rules">
+<div><h3>The pause was mine, not the recognizer's</h3>
+<p>List questions had a gap of about 3.5 seconds. I had blamed the recognizer. Most of it was my own waiting
+rules: 1.2 seconds to decide the answer was over, then a 1.5-second hold in case the person went on.
+I kept the hold. Before I added it to lists, 2 of 5 finished interviews had lost the last brand the person named.</p></div>
+<div><h3>A cheaper model answered with my instruction</h3>
+<p>After a switch to a smaller model, the answer parser started getting back the instruction instead of a
+value: "a number between 10 and 99". The daily check had been red for 7 days and I had not read it. Back on
+the larger model, those rejections went from 14 to 0 in one run. The console now tells a new failure apart from a known one.</p></div>
+<div><h3>My simulation gate was measuring noise</h3>
+<p>A change went live only if it raised the share of correct answers in a simulated survey. Runs with the same
+seeds scored 77, then 68, then 67. The simulated respondent ran at temperature 0.7, so single runs were
+not comparable. The gate now uses a 95% interval.</p></div>
+</div>
+</section>
+
 <section id="path">
 <h2>The call path</h2>
 <figure class="diagram" role="img" aria-label="Call path: the caller's audio goes through FreeSWITCH, the speech gate, the recognizer and the admission rule to the engine; the engine picks a line from the voice bank that goes back to the caller, and writes the outcome.">
@@ -273,7 +291,7 @@ moment.</p>
 <button type="button" data-wait="1140" aria-pressed="false">closed question, 1.14 s</button>
 <button type="button" data-wait="3500" aria-pressed="false">list question, 3.5 s</button>
 <output aria-live="off">0.00 s</output>
-<p class="say" aria-live="polite">The pause you hear is the measured time from the end of an answer to the agent's next word. It is the median on closed questions and about 3.5 s on list questions. The steps inside it are lit in order, not to scale.</p>
+<p class="say" aria-live="polite">The timer shows the measured time from the end of an answer to the agent's next word: the median on closed questions, about 3.5 s on list questions. The steps inside it are lit in order, not to scale.</p>
 </div>
 <span></span>
 <ol class="path">
@@ -324,19 +342,19 @@ uptime.</p></div>
 <div><p class="big">192 / 200</p><p>Blind-checked production answers coded correctly; agreement between the two
 listeners κ = 0.91.</p></div>
 <div><p class="big">26 / 28</p><p>The recognizer heard 26 of 28 answers right, in 113 clips from 19 real calls
-labelled by listening (95% interval 77–98%).</p></div>
+in September 2026, labelled by listening (95% interval 77–98%).</p></div>
 <div><p class="big">1.14 s</p><p>Median time from the end of an answer to the agent's next word, on closed
-questions. Open questions 2.0–2.3 s, lists 3.3–3.9 s.</p></div>
+questions, November 2026. Open questions 2.0–2.3 s, lists 3.3–3.9 s.</p></div>
 </div>
 </section>
 
 <section id="noise">
 <h2>Noise breaks two different parts</h2>
 <div>
-<p>I replayed recorded answers through the agent with noise mixed in: 19 scripted calls per condition, 133 runs,
+<p>In September 2026 I replayed recorded answers through the agent with noise mixed in: 19 scripted calls per condition, 133 runs,
 nobody called.</p>
 <div class="scroll"><table>
-<thead><tr><th>condition</th><th>key word heard</th><th>turns the gate dropped</th></tr></thead>
+<thead><tr><th>condition</th><th>key word heard, of answers played</th><th>turns the gate dropped</th></tr></thead>
 <tbody>
 <tr><td>clean</td><td class="n">47 of 52</td><td class="n">0</td></tr>
 <tr><td>voices, 20 dB</td><td class="n">16 of 29</td><td class="n">0</td></tr>
@@ -349,27 +367,10 @@ One fix would not have covered both.</p>
 </div>
 </section>
 
-<section id="field">
-<h2>What the field taught me</h2>
-<div class="rules">
-<div><h3>The pause was mine, not the recognizer's</h3>
-<p>List questions had a gap of about 3.5 seconds. I had blamed the recognizer. Most of it was my own waiting
-rules: 1.2 seconds to decide the answer was over, then a 1.5-second hold in case the person went on.</p></div>
-<div><h3>A cheaper model answered with my instruction</h3>
-<p>After a switch to a smaller model, the answer parser started getting back the instruction instead of a
-value: "a number between 10 and 99". The daily check had been red for 7 days and I had not read it. Back on
-the larger model, those rejections went from 14 to 0 in one run.</p></div>
-<div><h3>My simulation gate was measuring noise</h3>
-<p>A change went live only if it raised the share of correct answers in a simulated survey. The same code with
-the same seeds scored 77, then 68, then 67. The simulated respondent ran at temperature 0.7, so single runs were
-not comparable. The gate now uses a 95% interval.</p></div>
-</div>
-</section>
-
 <section id="status">
 <h2>Where it stands</h2>
 <div>
-<p>In production for Ipsos: 118K call minutes in November 2026, 14,280 completed surveys, 30 of 43,200 minutes down. Opening, consent, questions,
+<p>In production for Ipsos. Opening, consent, questions,
 interruptions, transfer to a person, call-backs, the do-not-call list and answering-machine detection all run on
 live calls.</p>
 <p>Every release passes the simulated-survey gate at a 95% interval, and coded answers are checked by blind
