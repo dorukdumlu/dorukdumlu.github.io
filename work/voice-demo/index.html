@@ -270,13 +270,17 @@ const ITEMS = { 1: "black tea", 2: "green tea", 3: "herbal tea", 4: "coffee" };
 const PARTS = { sabah: "morning", "öğle": "noon", "öğleden sonra": "afternoon", "akşam": "evening", gece: "night" };
 const DRINKS = { "çay": "tea", kahve: "coffee", ikisi: "both", "hiçbiri": "neither" };
 
+const NO_PICK = { hepsi: "all of them", hiçbiri: "none of them", "fark etmez": "no preference" };
+
 function slotText(key, v) {
+  if (v === "bilmiyor") return "left blank";  // did not know, or would not say
   if (key === "consent") return v ? "yes" : "no";
-  if (key === "preferred") return `${v}, ${ITEMS[v]}`;
+  if (key === "preferred") return NO_PICK[v] ?? `${v}, ${ITEMS[v]}`;
   if (key === "coffee_or_tea") return DRINKS[v] ?? v;
   if (key === "usual_time" && Array.isArray(v)) return v.map((p) => PARTS[p] ?? p).join(", ");
   if (key === "usual_time" && v === "değişken") return "it varies";
   if (key === "usual_time" && v === "gün boyu") return "all day";
+  if (key === "usual_time" && v === "yok") return "none";  // drinks nothing, so it was not asked
   if (Array.isArray(v)) return `${v[0]} to ${v[1]}`;
   return String(v);
 }
