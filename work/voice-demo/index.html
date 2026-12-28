@@ -28,7 +28,8 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--violet); background-color: var(--paper);
   background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0); background-size: 15px 15px;
-  font: 400 17px/27px "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  font: 400 17px/27px "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-variant-numeric: lining-nums; }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 header.top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center;
@@ -56,7 +57,22 @@ button.go { font: 500 17px/1 "Syne", sans-serif; text-transform: uppercase; colo
   background: var(--violet); border: 0; border-radius: 999px; padding: 20px 32px; cursor: pointer; }
 button.go[disabled] { opacity: .5; cursor: default; }
 button.stop { background: transparent; color: var(--violet); border: 1px solid var(--violet); }
-.state { margin: 16px 0 0; color: var(--soft); min-height: 27px; }
+.body .note { margin: 12px 0 0; font-size: 15px; line-height: 21px; color: var(--soft); }
+.body .state { margin: 8px 0 0; color: var(--ink); }
+.body .state:empty { display: none; }
+.words { margin-top: 32px; }
+.words h3, .about summary { font-size: 13px; line-height: 20px; font-weight: 500; text-transform: uppercase;
+  color: var(--soft); margin: 0 0 8px; }
+.words ol { list-style: none; margin: 0; padding: 0; }
+.words li { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 200px); gap: 16px; padding: 8px 0;
+  border-top: 1px solid var(--rule); align-items: baseline; }
+.words li[hidden], .words[hidden] { display: none; }
+.words .q, .words .m { color: var(--soft); font-size: 15px; line-height: 21px; }
+.words b { font-weight: 500; font-size: 20px; }
+.about { margin-top: 48px; }
+.about summary { cursor: pointer; padding: 10px 0; margin: 0; }
+.about details { border-top: 1px solid var(--rule); font-size: 15px; line-height: 23px; }
+.about details ul { margin: 4px 0 12px; padding-left: 20px; }
 .panel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; margin-top: 40px; }
 .panel[hidden] { display: none; }
 .panel h3 { font-size: 13px; font-weight: 500; text-transform: uppercase; color: var(--soft); margin: 0 0 12px; }
@@ -72,6 +88,16 @@ dl.slots dd { margin: 0; color: var(--ink); }
 .lat small { font-size: 15px; color: var(--soft); }
 ul.try { margin: 0; padding-left: 20px; }
 audio { width: 100%; margin-top: 16px; }
+@media (max-width: 1100px) {
+  .words li { grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; padding: 6px 0; }
+  .words .q { grid-column: 1 / -1; }
+}
+@media (min-width: 861px) and (max-height: 860px) {  /* a laptop: the start button on the first screen */
+  .hero { padding-top: 124px; padding-bottom: 40px; }
+  .kicker { margin-bottom: 16px; }
+  h1 { margin-bottom: 32px; }
+  section { padding: 48px 0; }
+}
 @media (max-width: 860px) {
   :root { --pad: 24px; }
   header.top { padding: 20px 24px; gap: 16px; font-size: 14px; line-height: 20px; }
@@ -84,6 +110,7 @@ audio { width: 100%; margin-top: 16px; }
   section { gap: 12px; padding: 28px 0; }
   .meta div:nth-child(3) { display: none; }  /* the stack: the start button has to fit on the first screen */
   .body { font-size: 16px; line-height: 24px; }
+  .words { margin-top: 20px; }
   .meta, section, .panel { grid-template-columns: minmax(0, 1fr); }
   h2 { font-size: 36px; line-height: 40px; }
 }
@@ -112,20 +139,26 @@ audio { width: 100%; margin-top: 16px; }
   data-sitekey="0x4AAAAAAG81v5DYhtRGYhJT">
   <h2>Try it</h2>
   <div class="body">
-    <p>A short tea and coffee survey, the same shape as the phone surveys my production agent runs. No
-    language model decides your answers: rules read them, and the page shows what it heard and what it
-    wrote down.</p>
-    <p>Your microphone audio goes to the agent and its speech-to-text service for the length of the call.
-    Your voice and your words are not recorded or kept. I keep a few counts for each call: how far it got,
-    how often the agent asked again, how long the call and its answers took, and whether it came from a phone.</p>
-    <div id="turnstile"></div>
     <button class="go" id="start" type="button">Start the call</button>
+    <p class="note" id="micnote">Uses your microphone. Your voice is not recorded.</p>
     <p class="state" id="state" role="status" aria-live="polite"></p>
+    <div id="turnstile"></div>
     <audio id="botaudio" autoplay hidden></audio>
     <div id="closed" hidden>
-      <p>The live agent is closed right now. Here are six lines from the production agent instead, with
+      <p><span id="why">The live agent is closed right now.</span> Here are six lines from the production agent instead, with
       English in the <a href="/work/phone-survey-agent/#listen">case study</a>.</p>
       <audio controls preload="none" src="/assets/audio/ece-tv.mp3"></audio>
+    </div>
+
+    <div class="words" id="words">
+      <h3>No Turkish? Five words finish the call</h3>
+      <ol>
+        <li data-k="consent"><span class="q">May it ask you four questions?</span> <b lang="tr">evet</b> <span class="m">yes</span></li>
+        <li data-k="cups_per_day"><span class="q">How many cups of tea a day?</span> <b lang="tr">iki</b> <span class="m">two</span></li>
+        <li data-k="preferred"><span class="q">Which drink do you like most?</span> <b>coffee</b> <span class="m">in English</span></li>
+        <li data-k="score"><span class="q">What score, from zero to ten?</span> <b lang="tr">dokuz</b> <span class="m">nine</span></li>
+        <li data-k="usual_time"><span class="q">What time of day?</span> <b lang="tr">akşam</b> <span class="m">evening, "ack-shahm"</span></li>
+      </ol>
     </div>
 
     <div class="panel" id="panel" hidden>
@@ -139,6 +172,43 @@ audio { width: 100%; margin-top: 16px; }
         <h3 style="margin-top:32px">You stopped, it answered</h3>
         <p class="lat"><span id="lat">-</span> <small id="latnote"></small></p>
       </div>
+    </div>
+
+    <div class="about">
+      <p>A short tea and coffee survey, the same shape as the phone surveys my production agent runs. No
+      language model decides your answers: rules read them, and the page shows what it heard and what it
+      wrote down.</p>
+      <p>Your microphone audio goes to the agent and its speech-to-text service for the length of the call.
+      Your voice and your words are not recorded or kept. I keep a few counts for each call: how far it got,
+      how often the agent asked again, how long the call and its answers took, and whether it came from a phone.</p>
+      <details>
+        <summary>Who handles your data</summary>
+        <ul>
+          <li>Daily carries the sound between your browser and the agent.</li>
+          <li>Pipecat Cloud runs the agent, in Frankfurt.</li>
+          <li>Google Speech-to-Text turns your words into text, at its EU endpoint.</li>
+          <li>Cloudflare checks that you are not a bot and limits the calls each visitor can make in a day.
+          For that limit I store a salted hash of your network address, not the address. Each day starts a new list.</li>
+          <li>esm.sh serves the call software this page loads.</li>
+        </ul>
+        <p>I run this demo and I am responsible for it. The counts carry no name and no address, so I cannot tell
+        which ones are yours. Questions: <a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></p>
+      </details>
+      <details lang="tr">
+        <summary>Verilerinizi kim işliyor</summary>
+        <ul>
+          <li>Daily, tarayıcınızla asistan arasında sesi taşır.</li>
+          <li>Pipecat Cloud, asistanı Frankfurt'ta çalıştırır.</li>
+          <li>Google Speech-to-Text, söylediklerinizi AB'deki uç noktasında yazıya çevirir.</li>
+          <li>Cloudflare, bot olmadığınızı denetler ve bir ziyaretçinin günde yapabileceği arama sayısını sınırlar.
+          Bu sınır için ağ adresinizi değil, tuzlanmış özetini (hash) saklarım. Liste her gün yeniden başlar.</li>
+          <li>esm.sh, sayfanın kullandığı arama yazılımını sunar.</li>
+        </ul>
+        <p>Sesiniz ve sözleriniz kaydedilmez, saklanmaz. Her arama için birkaç sayı tutarım: ne kadar ilerlediği, sorunun kaç
+        kez yinelendiği, aramanın ve yanıtların süresi, telefondan yapılıp yapılmadığı. Bu sayılarda ad ya da adres yoktur, bu
+        yüzden hangisinin size ait olduğunu bilemem. Demodan ben sorumluyum. Sorularınız için:
+        <a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></p>
+      </details>
     </div>
   </div>
 </section>
@@ -169,6 +239,28 @@ const worker = local ? "" : demo.dataset.worker;
 const sitekey = local ? "" : demo.dataset.sitekey;
 const $ = (id) => document.getElementById(id);
 const say = (text) => { $("state").textContent = text; };
+
+// The Worker's day ends at midnight UTC.
+function reopens() {
+  const t = new Date();
+  t.setUTCHours(24, 0, 0, 0);
+  const here = t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return `00:00 UTC${here === "00:00" ? "" : `, ${here} your time`}.`;
+}
+const dayFull = () => `Today's calls are all taken. The demo opens again at ${reopens()}`;
+
+function close(why) {
+  $("start").hidden = $("micnote").hidden = $("words").hidden = true;
+  $("closed").hidden = false;
+  if (why) $("why").textContent = why;
+}
+
+function refused(reason) {
+  if (reason === "daily") { say(""); close(dayFull()); return; }
+  if (reason === "per_ip") { say(`You have used your calls for today. You can call again at ${reopens()}`); $("start").hidden = $("micnote").hidden = $("words").hidden = true; return; }
+  say("All the lines are busy. Try again in a few minutes.");
+  $("start").disabled = false;
+}
 
 const SLOT_NAMES = {
   consent: "Agreed to start", cups_per_day: "Cups of tea a day", preferred: "Prefers",
@@ -210,12 +302,12 @@ function event(text) {
 }
 
 async function status() {
-  if (local) return true;
-  if (!worker || !sitekey) return false;
+  if (local) return { open: true };
+  if (!worker || !sitekey) return { open: false };
   try {
     const r = await fetch(`${worker}/status`, { cache: "no-store" });
-    return (await r.json()).open === true;
-  } catch { return false; }
+    return await r.json();
+  } catch { return { open: false }; }
 }
 
 // Fetched when the page opens, so the click only waits for the agent.
@@ -293,7 +385,9 @@ async function start() {
     const r = await fetch(`${worker}/session`, {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turnstile: token }),
     });
-    if (r.status === 429) { say("The demo is busy or you have used today's calls. Try again later."); return; }
+    window.turnstile.remove(widget);  // its box would sit between the button and the conversation
+    widget = null;
+    if (r.status === 429) { refused((await r.json().catch(() => ({}))).error); return; }
     if (!r.ok) { say("The agent did not start. Try again in a minute."); $("start").disabled = false; return; }
     const s = await r.json();
     const { DailyTransport } = await loadDaily();
@@ -305,6 +399,8 @@ async function start() {
   // a second call starts with an empty page
   $("log").replaceChildren();
   $("slots").replaceChildren();
+  for (const row of $("words").querySelectorAll("li")) row.hidden = false;
+  $("words").hidden = false;
   $("lat").textContent = "-";
   $("latnote").textContent = "";
   tally = newTally(Date.now());
@@ -336,6 +432,10 @@ async function start() {
         (d.say ?? []).forEach((t, i) => line("Agent", t, d.gloss?.[i]));
         if ((d.events ?? []).some((e) => e.startsWith("resting"))) resting = true;
         for (const [k, v] of Object.entries(d.slots ?? {})) {
+          // an answered question leaves the list of words, so the conversation moves up
+          const row = $("words").querySelector(`li[data-k="${k}"]`);
+          if (row) row.hidden = true;
+          if (!$("words").querySelector("li:not([hidden])")) $("words").hidden = true;
           const old = $("slots").querySelector(`dd[data-k="${k}"]`);
           if (old) { old.textContent = slotText(k, v); continue; }  // the caller corrected it
           const dt = document.createElement("dt"); dt.textContent = SLOT_NAMES[k] ?? k;
@@ -366,8 +466,8 @@ function run() {
   });
 }
 
-status().then((open) => {
-  if (!open) { $("start").hidden = true; $("closed").hidden = false; return; }
+status().then(({ open, reason }) => {
+  if (open !== true) { close(reason === "daily" ? dayFull() : ""); return; }
   $("start").onclick = run;
   if (!local) for (const load of [loadClient, loadDaily, loadTurnstile]) load().catch(() => {});  // the click tries again
 });
