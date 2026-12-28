@@ -278,9 +278,9 @@ per turn. A pipeline on either gets close-time text at that limit, or wherever i
 <li><strong>Test the gate on short and quiet answers.</strong> It lost 3 controls and 4 of 21 real yes-answers. A lower
   minimum speech length may find them, and it may also let more coughs in. I have not tried it.</li>
 </ul>
-<p>The <a href="/work/phone-survey-agent/">survey agent I built</a> works this way: a speech gate in front of <code>chirp_3</code> streaming. Its gate
-also uses loudness and its turn rule also takes stable partial results, so this run is the closest test of
-it, not a measurement of it.</p>
+<p>The <a href="/work/phone-survey-agent/">survey agent I built</a> uses the same two parts side by side. Chirp 3 hears all the audio, and
+the gate decides when a turn ends and whether its text counts. Its gate also uses loudness and its turn rule also takes stable
+partial results, so this run is the closest test of it, not a measurement of it.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li>One run of each setup. The gate settings were chosen once, not tuned.</li>
