@@ -55,6 +55,7 @@ h2 { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.01
 .body p { margin: 0 0 16px; }
 button.go { font: 500 17px/1 "Syne", sans-serif; text-transform: uppercase; color: var(--paper);
   background: var(--violet); border: 0; border-radius: 999px; padding: 20px 32px; cursor: pointer; }
+button.go:focus-visible { outline-color: var(--violet); }  /* its own text colour is the page background */
 button.go[disabled] { opacity: .5; cursor: default; }
 button.stop { background: transparent; color: var(--violet); border: 1px solid var(--violet); }
 .body .note { margin: 12px 0 0; font-size: 15px; line-height: 21px; color: var(--soft); }
