@@ -175,18 +175,18 @@ call. If they say "call me later", it calls at that time. If they say "never cal
 <h2>One call, line by line</h2>
 <div>
 <audio controls preload="none" src="/assets/audio/ece-tv.mp3"></audio>
-<p>Six of Ece's lines from the Turkish TV survey, in the voice production calls use. It won a blind listening test against the one before it. The caller's replies are written for this page. With each line is what the system does at that
+<p>Six of Ece's lines from the Turkish TV survey, in the voice that won a blind listening test on all 10 lines. The caller's replies are written for this page. With each line is what the system does at that
 moment.</p>
 </div>
 <div class="call" id="call">
 <div class="row ece"><div class="said"><button type="button" class="pl" data-a="0" data-b="8.85" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Merhaba, ben Ece, Lusithinks araştırma ekibinden arıyorum. Televizyon yayınınızla ilgili kısa bir araştırma için aradım; şu an uygun musunuz?</p><p class="en">Hello, this is Ece from the Lusithinks research team. I have a short survey about your TV service. Is now a good time?</p></div><p class="did">The dialer picked this number inside calling hours, after the do-not-call check.</p></div>
-<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Evet, uygunum.</p><p class="en">Yes, go ahead.</p></div><p class="did">The speech gate decides a person is speaking before any text exists. The recognizer's final transcript passes the admission rule and becomes a turn. The engine sorts it as an answer, not a refusal or a call-back request.</p></div>
+<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Evet, uygunum.</p><p class="en">Yes, go ahead.</p></div><p class="did">The recognizer writes the words while the speech gate checks, on the same audio, that a person spoke. The final transcript passes the admission rule and becomes a turn. The engine sorts it as an answer, not a refusal or a call-back request.</p></div>
 <div class="row ece"><div class="said"><button type="button" class="pl" data-a="9.55" data-b="17.24" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Teşekkür ederim. Görüşmemiz kaydediliyor ve yapay zekâ destekli bir sistemle yapılıyor; istediğiniz an bırakabilirsiniz.</p><p class="en">I appreciate it. This call is recorded and run by an AI-assisted system. You can stop whenever you like.</p></div><p class="did">Consent comes before the first question. The caller hears that the call is recorded, that an AI system runs it, and that they can leave.</p></div>
 <div class="row ece"><div class="said"><button type="button" class="pl" data-a="17.94" data-b="26.51" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Peki, evinizdeki televizyon aboneliğini değiştirme ya da kapatma kararını veren kişi siz misiniz, yoksa evden başka biri mi?</p><p class="en">Are you the person who decides to change or cancel the TV subscription at home, or is it someone else?</p></div><p class="did">A screening question. If someone else decides, the agent asks for that person or offers to call back.</p></div>
 <div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Benim.</p><p class="en">I am.</p></div><p class="did">Sorted as an answer. The survey flow picks the next line.</p></div>
 <div class="row ece"><div class="said"><button type="button" class="pl" data-a="27.21" data-b="45.3" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Evinizdeki televizyonu ya da televizyonları düşününce, şu anda aktif olarak hangi televizyon izleme sistemlerini kullanıyorsunuz? Normal anten, çanak anten, Kablo TV, Digiturk, D-Smart, Teledünya, Turkcell TV+, ya da başka bir sistem. Birden fazla söyleyebilirsiniz.</p><p class="en">Thinking of the TV or TVs at home, which TV systems do you use now? Antenna, satellite dish, Kablo TV, Digiturk, D-Smart, Teledünya, Turkcell TV+, or another system. You can name more than one.</p></div><p class="did">A list question. If the caller starts talking during the list, the agent stops and listens. The text sent to the voice spells brands the way they sound: "Türksel Tivi Pılas" for Turkcell TV+.</p></div>
 <div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Çanak anten var, bir de Digiturk.</p><p class="en">A satellite dish, and Digiturk.</p></div><p class="did">The answer is coded against the list. In a blind check of production answers, 192 of 200 were coded correctly.</p></div>
-<div class="row ece"><div class="said"><button type="button" class="pl" data-a="46.0" data-b="59.3" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Genel olarak düşündüğünüzde, kullandığınız sistemden aldığınız televizyon yayın hizmetinden ne derece memnunsunuz? Bir hiç memnun değilim, on çok memnunum olsun; bir ile on arasında kaç puan verirsiniz?</p><p class="en">Overall, how satisfied are you with the TV service from the system you use? One is not satisfied at all, ten is very satisfied. What score would you give from one to ten?</p></div><p class="did">A 1 to 10 scale. A spoken number and a key press go through the same admission rule.</p></div>
+<div class="row ece"><div class="said"><button type="button" class="pl" data-a="46.0" data-b="59.3" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Genel olarak düşündüğünüzde, kullandığınız sistemden aldığınız televizyon yayın hizmetinden ne derece memnunsunuz? Bir hiç memnun değilim, on çok memnunum olsun; bir ile on arasında kaç puan verirsiniz?</p><p class="en">Overall, how satisfied are you with the TV service from the system you use? One is not satisfied at all, ten is very satisfied. What score would you give from one to ten?</p></div><p class="did">A 1 to 10 scale. The caller can say the number or press it. A key press owns the turn, so the same number said aloud is not a second answer.</p></div>
 <div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Sekiz.</p><p class="en">Eight.</p></div><p class="did">Coded as 8.</p></div>
 <div class="row ece"><div class="said"><button type="button" class="pl" data-a="60.0" data-b="66.97" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Sorularımız bu kadardı. Araştırmaya katılıp görüşlerinizi paylaştığınız için çok teşekkür ederim. İyi günler dilerim.</p><p class="en">Those were all our questions. I am grateful that you took part and shared your views. Have a good day.</p></div><p class="did">When the call ends, the outcome is written once and sent to the dialer, Firestore, BigQuery and a webhook.</p></div>
 </div>
@@ -198,8 +198,9 @@ moment.</p>
 <div><h3>The pause was mine, not the recognizer's</h3>
 <p>List questions had a gap of about 3.5 seconds. I had blamed the recognizer. Most of it was my own waiting
 rules: 1.2 seconds to decide the answer was over, then a 1.5-second hold in case the person went on.
-I kept the hold. In September, 2 of 5 finished interviews had lost the last brand the person named. The hold is the fix
-for one; waiting for the recognizer's final text is the fix for the other.</p></div>
+Google's faster end-of-speech settings gave the text 0.4 to 0.6 seconds sooner, but they cut into 4 of 95 recorded
+answers, so they stay off. The hold stays too. In September, 2 of 5 finished interviews had lost the last brand the
+person named, and the hold is the fix for one of the two.</p></div>
 <div><h3>A cheaper model answered with my instruction</h3>
 <p>After a switch to a smaller model, the answer parser started getting back the instruction instead of a
 value: "a number between 10 and 99". The daily check had been red for 7 days and I had not read it. Back on
@@ -207,92 +208,98 @@ the larger model, those rejections went from 14 to 0 in one run. The console now
 <div><h3>My simulation gate was measuring noise</h3>
 <p>A change went live only if it raised the share of correct answers in a simulated survey. Runs with the same
 seeds scored 77, then 68, then 67. The simulated respondent ran at temperature 0.7, so single runs were
-not comparable. The gate now uses a 95% interval.</p></div>
+not comparable. The gate now runs the old and the new code on the same seeds, at least twice, and reads the difference with
+a 95% interval.</p></div>
 </div>
 </section>
 
 <section id="path">
 <h2>The call path</h2>
-<figure class="diagram" role="img" aria-label="Call path: the caller's audio goes through FreeSWITCH, the speech gate, the recognizer and the admission rule to the engine; the engine picks a line from the voice bank that goes back to the caller, and writes the outcome.">
-<svg class="h" viewBox="0 0 1140 270" aria-hidden="true">
+<figure class="diagram" role="img" aria-label="Call path: the caller's audio goes through FreeSWITCH to the recognizer and the speech gate at the same time; the gate tells the recognizer when speech ends, and both feed the admission rule and the engine; the engine picks a line that goes back to the caller, and writes the outcome.">
+<svg class="h" viewBox="0 0 1140 300" aria-hidden="true">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
-<rect data-k="caller" x="20" y="40" width="150" height="60" rx="10"/>
-<rect data-k="fs" x="210" y="40" width="150" height="60" rx="10"/>
-<rect data-k="gate" x="400" y="40" width="150" height="60" rx="10"/>
-<rect data-k="asr" x="590" y="40" width="150" height="60" rx="10"/>
-<rect data-k="adm" x="780" y="40" width="150" height="60" rx="10"/>
-<rect data-k="eng" x="970" y="40" width="150" height="60" rx="10"/>
-<rect x="20" y="200" width="150" height="60" rx="10"/>
-<rect data-k="voice" x="780" y="200" width="150" height="60" rx="10"/>
-<rect x="970" y="200" width="150" height="60" rx="10"/>
-<path data-k="a-caller" d="M172 70 H208" class="a" marker-end="url(#ah)" marker-start="url(#ah)"/>
-<path data-k="a-gate" d="M362 70 H398" class="a" marker-end="url(#ah)"/>
-<path data-k="a-asr" d="M552 70 H588" class="a" marker-end="url(#ah)"/>
-<path data-k="a-adm" d="M742 70 H778" class="a" marker-end="url(#ah)"/>
-<path data-k="a-eng" d="M932 70 H968" class="a" marker-end="url(#ah)"/>
-<path d="M1045 102 V198" class="a" marker-end="url(#ah)"/>
-<path data-k="a-voice" d="M1000 102 L902 198" class="a" marker-end="url(#ah)"/>
-<path data-k="a-back" d="M778 230 H285 V104" class="a" marker-end="url(#ah)"/>
-<path d="M172 214 L238 104" class="a" marker-end="url(#ah)"/>
+<rect data-k="caller" x="20" y="63" width="150" height="60" rx="10"/>
+<rect data-k="fs" x="210" y="63" width="150" height="60" rx="10"/>
+<rect data-k="asr" x="495" y="8" width="150" height="60" rx="10"/>
+<rect data-k="gate" x="495" y="118" width="150" height="60" rx="10"/>
+<rect data-k="adm" x="780" y="63" width="150" height="60" rx="10"/>
+<rect data-k="eng" x="970" y="63" width="150" height="60" rx="10"/>
+<rect x="20" y="230" width="150" height="60" rx="10"/>
+<rect data-k="voice" x="780" y="230" width="150" height="60" rx="10"/>
+<rect x="970" y="230" width="150" height="60" rx="10"/>
+<path data-k="a-caller" d="M172 93 H208" class="a" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path data-k="a-asr" d="M362 84 L493 42" class="a" marker-end="url(#ah)"/>
+<path data-k="a-gate" d="M362 102 L493 144" class="a" marker-end="url(#ah)"/>
+<path data-k="a-end" d="M570 116 V70" class="a" marker-end="url(#ah)"/>
+<path data-k="a-adm" d="M647 42 L778 84" class="a" marker-end="url(#ah)"/>
+<path data-k="a-adm" d="M647 144 L778 102" class="a" marker-end="url(#ah)"/>
+<path data-k="a-eng" d="M932 93 H968" class="a" marker-end="url(#ah)"/>
+<path d="M1045 125 V228" class="a" marker-end="url(#ah)"/>
+<path data-k="a-voice" d="M1000 125 L902 228" class="a" marker-end="url(#ah)"/>
+<path data-k="a-back" d="M778 260 H285 V127" class="a" marker-end="url(#ah)"/>
+<path d="M172 244 L238 127" class="a" marker-end="url(#ah)"/>
 </g>
 <g fill="currentColor" text-anchor="middle">
-<text x="95.0" y="66" class="t">Caller</text><text x="95.0" y="86" class="s">any phone</text>
-<text x="285.0" y="66" class="t">FreeSWITCH</text><text x="285.0" y="86" class="s">SIP trunk, audio fork</text>
-<text x="475.0" y="66" class="t">Speech gate</text><text x="475.0" y="86" class="s">Silero + loudness</text>
-<text x="665.0" y="66" class="t">Recognizer</text><text x="665.0" y="86" class="s">Chirp 3, streaming</text>
-<text x="855.0" y="66" class="t">Admission</text><text x="855.0" y="86" class="s">one rule per turn</text>
-<text x="1045.0" y="66" class="t">Engine</text><text x="1045.0" y="86" class="s">reply act, then flow</text>
-<text x="95.0" y="226" class="t">Dialer</text><text x="95.0" y="246" class="s">calling hours, DNC</text>
-<text x="855.0" y="226" class="t">Voice</text><text x="855.0" y="246" class="s">checked bank or live TTS</text>
-<text x="1045.0" y="226" class="t">Outcome</text><text x="1045.0" y="246" class="s">BigQuery, webhook</text>
-<text x="190" y="28" class="s">8 kHz</text>
-<text x="380" y="28" class="s">websocket</text>
-<text x="520" y="252" class="s">the next line goes back down the call</text>
+<text x="95" y="89" class="t">Caller</text><text x="95" y="109" class="s">any phone</text>
+<text x="285" y="89" class="t">FreeSWITCH</text><text x="285" y="109" class="s">SIP trunk, audio fork</text>
+<text x="570" y="34" class="t">Recognizer</text><text x="570" y="54" class="s">Chirp 3, streaming</text>
+<text x="570" y="144" class="t">Speech gate</text><text x="570" y="164" class="s">Silero + loudness</text>
+<text x="855" y="89" class="t">Admission</text><text x="855" y="109" class="s">one rule per turn</text>
+<text x="1045" y="89" class="t">Engine</text><text x="1045" y="109" class="s">reply act, then flow</text>
+<text x="95" y="256" class="t">Dialer</text><text x="95" y="276" class="s">calling hours, DNC</text>
+<text x="855" y="256" class="t">Voice</text><text x="855" y="276" class="s">checked bank or live TTS</text>
+<text x="1045" y="256" class="t">Outcome</text><text x="1045" y="276" class="s">BigQuery, webhook</text>
+<text x="190" y="51" class="s">8 kHz</text>
+<text x="396" y="50" class="s">websocket</text>
+<text x="580" y="98" class="s" text-anchor="start">end of speech</text>
+<text x="520" y="282" class="s">the next line goes back down the call</text>
 </g>
 </svg>
-<svg class="v" viewBox="0 0 360 682" aria-hidden="true">
+<svg class="v" viewBox="0 0 360 592" aria-hidden="true">
 <defs><marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
 <rect data-k="caller" x="18" y="20" width="156" height="60" rx="10"/>
 <rect x="186" y="20" width="156" height="60" rx="10"/>
 <rect data-k="fs" x="70" y="116" width="220" height="60" rx="10"/>
-<rect data-k="gate" x="70" y="212" width="220" height="60" rx="10"/>
-<rect data-k="asr" x="70" y="308" width="220" height="60" rx="10"/>
-<rect data-k="adm" x="70" y="404" width="220" height="60" rx="10"/>
-<rect data-k="eng" x="70" y="500" width="220" height="60" rx="10"/>
-<rect data-k="voice" x="18" y="610" width="156" height="60" rx="10"/>
-<rect x="186" y="610" width="156" height="60" rx="10"/>
+<rect data-k="asr" x="18" y="216" width="146" height="60" rx="10"/>
+<rect data-k="gate" x="196" y="216" width="146" height="60" rx="10"/>
+<rect data-k="adm" x="70" y="316" width="220" height="60" rx="10"/>
+<rect data-k="eng" x="70" y="412" width="220" height="60" rx="10"/>
+<rect data-k="voice" x="18" y="520" width="156" height="60" rx="10"/>
+<rect x="186" y="520" width="156" height="60" rx="10"/>
 <path data-k="a-caller" d="M96 82 L150 114" class="a" marker-end="url(#ahv)" marker-start="url(#ahv)"/>
 <path d="M264 82 L210 114" class="a" marker-end="url(#ahv)"/>
-<path data-k="a-gate" d="M180 178 V210" class="a" marker-end="url(#ahv)"/>
-<path data-k="a-asr" d="M180 274 V306" class="a" marker-end="url(#ahv)"/>
-<path data-k="a-adm" d="M180 370 V402" class="a" marker-end="url(#ahv)"/>
-<path data-k="a-eng" d="M180 466 V498" class="a" marker-end="url(#ahv)"/>
-<path data-k="a-voice" d="M150 562 L110 608" class="a" marker-end="url(#ahv)"/>
-<path d="M210 562 L250 608" class="a" marker-end="url(#ahv)"/>
-<path data-k="a-back" d="M16 640 H6 V146 H68" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-asr" d="M150 178 L104 214" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-gate" d="M210 178 L256 214" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-end" d="M194 246 H166" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-adm" d="M104 278 L150 314" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-adm" d="M256 278 L210 314" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-eng" d="M180 378 V410" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-voice" d="M150 474 L110 518" class="a" marker-end="url(#ahv)"/>
+<path d="M210 474 L250 518" class="a" marker-end="url(#ahv)"/>
+<path data-k="a-back" d="M16 550 H6 V146 H68" class="a" marker-end="url(#ahv)"/>
 </g>
 <g fill="currentColor" text-anchor="middle">
 <text x="96" y="46" class="t">Caller</text><text x="96" y="66" class="s">any phone</text>
 <text x="264" y="46" class="t">Dialer</text><text x="264" y="66" class="s">calling hours, DNC</text>
 <text x="180" y="142" class="t">FreeSWITCH</text><text x="180" y="162" class="s">SIP trunk, audio fork</text>
-<text x="180" y="238" class="t">Speech gate</text><text x="180" y="258" class="s">Silero + loudness</text>
-<text x="180" y="334" class="t">Recognizer</text><text x="180" y="354" class="s">Chirp 3, streaming</text>
-<text x="180" y="430" class="t">Admission</text><text x="180" y="450" class="s">one rule per turn</text>
-<text x="180" y="526" class="t">Engine</text><text x="180" y="546" class="s">reply act, then flow</text>
-<text x="96" y="636" class="t">Voice</text><text x="96" y="656" class="s">checked bank or live TTS</text>
-<text x="264" y="636" class="t">Outcome</text><text x="264" y="656" class="s">BigQuery, webhook</text>
-<text x="192" y="198" class="s" text-anchor="start">8 kHz, websocket</text>
+<text x="91" y="242" class="t">Recognizer</text><text x="91" y="262" class="s">Chirp 3, streaming</text>
+<text x="269" y="242" class="t">Speech gate</text><text x="269" y="262" class="s">Silero + loudness</text>
+<text x="180" y="342" class="t">Admission</text><text x="180" y="362" class="s">one rule per turn</text>
+<text x="180" y="438" class="t">Engine</text><text x="180" y="458" class="s">reply act, then flow</text>
+<text x="96" y="546" class="t">Voice</text><text x="96" y="566" class="s">checked bank or live TTS</text>
+<text x="264" y="546" class="t">Outcome</text><text x="264" y="566" class="s">BigQuery, webhook</text>
+<text x="250" y="196" class="s" text-anchor="start">8 kHz</text>
 </g>
 </svg>
 </figure>
 <div class="turn" id="turn" hidden>
 <span>Play one turn:</span>
-<button type="button" data-wait="1140" aria-pressed="false">closed question, 1.14 s</button>
+<button type="button" data-wait="1200" aria-pressed="false">closed question, 1.20 s</button>
 <button type="button" data-wait="3500" aria-pressed="false">list question, 3.5 s</button>
 <output aria-live="off">0.00 s</output>
-<p class="say" aria-live="polite">The timer shows the measured time from the end of an answer to the agent's next word: the median on closed questions, about 3.5 s on list questions. The steps inside it are lit in order, not to scale.</p>
+<p class="say" aria-live="polite">The timer shows the median time from the end of an answer to the agent's next word, measured on real calls. The steps inside it are lit in order, not to scale.</p>
 </div>
 <span></span>
 <ol class="path">
@@ -300,10 +307,12 @@ not comparable. The gate now uses a 95% interval.</p></div>
 is unknown.</span></li>
 <li><span><b>FreeSWITCH</b> places the call over a Turkish SIP trunk and forks the 8 kHz audio to the engine over
 a websocket.</span></li>
-<li><span><b>Speech gate.</b> Silero and a loudness threshold decide whether there is a person speaking, before
-any text exists.</span></li>
-<li><span><b>Recognizer.</b> Google Chirp 3, streaming.</span></li>
-<li><span><b>Admission.</b> One rule turns a final transcript, a stable partial or a keypad press into a turn.</span></li>
+<li><span><b>Recognizer.</b> Google Chirp 3, streaming. It gets the audio the whole time the agent listens. On a closed
+question, 240 ms of silence ends the turn and the final text comes about 430 ms later.</span></li>
+<li><span><b>Speech gate.</b> Hears the same audio beside the recognizer. Silero and a loudness threshold decide whether a
+person spoke. If nobody did, the gate does not end the turn, and the text is not used.</span></li>
+<li><span><b>Admission.</b> One rule decides whether a final transcript or a stable partial becomes a turn. A key press goes
+first.</span></li>
 <li><span><b>Engine.</b> Classifies the reply (an answer, a question back, a refusal, a call-back request), then the
 survey flow picks the next line.</span></li>
 <li><span><b>Voice.</b> A line from the recorded bank, or live synthesis on campaigns that allow it.</span></li>
@@ -318,10 +327,12 @@ BigQuery and a webhook.</span></li>
 <div><h3>By default it only says lines a person has listened to</h3>
 <p>On the default path, every sentence is a recorded file that passed a listening check. There is no live
 synthesis on this path, so it cannot say a sentence nobody wrote, and the voice is the same on every call.
-Campaigns that need live synthesis choose it explicitly, and a live line is never written back to the bank.</p></div>
-<div><h3>Everything the caller does goes through one gate</h3>
-<p>A final transcript, a stable partial and a key press all pass the same admission rule. A final that the
-recognizer invented from a breath is not a turn. A key pressed in the middle of speech is not an answer.</p></div>
+Campaigns that need live synthesis choose it explicitly, as the TV survey above does. A live line is never written back
+to the bank.</p></div>
+<div><h3>Everything the caller says goes through one rule</h3>
+<p>A final transcript and a stable partial pass the same admission rule. A final that the recognizer invented from a
+breath is not a turn. A key press comes first, and a key tone heard inside speech counts only if the phone reported the
+key.</p></div>
 <div><h3>The model proposes, a rule checks</h3>
 <p>Each reply is first sorted into a closed set of acts: an answer, a question back, a refusal, a request
 to call later. A table of state and act decides what happens next. The model can suggest the act; a rule
@@ -344,27 +355,30 @@ uptime.</p></div>
 listeners κ = 0.91.</p></div>
 <div><p class="big">26 / 28</p><p>The recognizer heard 26 of 28 answers right, in 113 clips from 19 real calls
 in September 2026, labelled by listening (95% interval 77–98%).</p></div>
-<div><p class="big">1.14 s</p><p>Median time from the end of an answer to the agent's next word, on closed
-questions, November 2026. Open questions 2.0–2.3 s, lists 3.3–3.9 s.</p></div>
+<div><p class="big">1.20 s</p><p>Median time from the end of an answer to the agent's next word on closed
+questions, in real calls in October 2026. The 90th percentile is 2.16 s. Open questions 1.76 s, lists 3.51 s.</p></div>
 </div>
 </section>
 
 <section id="noise">
 <h2>Noise breaks two different parts</h2>
 <div>
-<p>In September 2026 I replayed recorded answers through the agent with noise mixed in: 19 scripted calls per condition, 133 runs,
-nobody called.</p>
+<p>In September 2026 I replayed recorded answers through the agent with noise mixed in: other people talking, or pink
+noise, which sounds like a fan or a road. 19 scripted calls per condition, 133 runs, nobody called.</p>
 <div class="scroll"><table>
 <thead><tr><th>condition</th><th>key word heard, of answers played</th><th>turns the gate dropped</th></tr></thead>
 <tbody>
 <tr><td>clean</td><td class="n">47 of 52</td><td class="n">0</td></tr>
 <tr><td>voices, 20 dB</td><td class="n">16 of 29</td><td class="n">0</td></tr>
+<tr><td>voices, 10 dB</td><td class="n">22 of 35</td><td class="n">0</td></tr>
 <tr><td>voices, 5 dB</td><td class="n">27 of 45</td><td class="n">1</td></tr>
-<tr><td>hum, 20 dB</td><td class="n">46 of 50</td><td class="n">2</td></tr>
-<tr><td>hum, 10 dB</td><td class="n">37 of 46</td><td class="n">10</td></tr>
+<tr><td>pink, 20 dB</td><td class="n">46 of 50</td><td class="n">2</td></tr>
+<tr><td>pink, 10 dB</td><td class="n">37 of 46</td><td class="n">10</td></tr>
+<tr><td>pink, 5 dB</td><td class="n">31 of 50</td><td class="n">12</td></tr>
 </tbody></table></div>
-<p class="note">Background voices hurt the recognizer and leave the gate alone. A steady hum does the opposite.
-One fix would not have covered both.</p>
+<p class="note">Voices get past the gate, because they are speech. The recognizer writes them down and they become
+answers: at 20 dB, 9 of 19 calls ended as a refusal or a call-back, against 3 of 19 clean. Pink noise reaches the gate, which
+drops more turns as the noise rises. One fix would not have covered both.</p>
 </div>
 </section>
 
@@ -374,8 +388,7 @@ One fix would not have covered both.</p>
 <p>In production for Ipsos. Opening, consent, questions,
 interruptions, transfer to a person, call-backs, the do-not-call list and answering-machine detection all run on
 live calls.</p>
-<p>Every release passes the simulated-survey gate at a 95% interval, and coded answers are checked by blind
-listening scored with Cohen's kappa.</p>
+<p>Coded answers are checked by blind listening, scored with Cohen's kappa.</p>
 </div>
 </section>
 
@@ -396,7 +409,7 @@ listening scored with Cohen's kappa.</p>
 </footer>
 <script>
 // One turn on the call-path diagram: the caller speaks, stops, and the agent answers after the measured
-// p95 turn latency. The reply is the consent line from the clip above.
+// median wait. The reply is the recording notice from the clip above.
 (() => {
   const box = document.getElementById("turn"), audio = document.querySelector("#listen audio");
   const fig = document.querySelector(".diagram");
@@ -411,7 +424,7 @@ listening scored with Cohen's kappa.</p>
     const r = fig.querySelector('.h [data-k="' + keys[keys.length - 1] + '"]').getBBox();
     fig.scrollTo({ left: ((r.x + r.width / 2) / 1140) * fig.scrollWidth - fig.clientWidth / 2, behavior: "smooth" });
   };
-  const all = ["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr", "a-adm", "adm", "a-eng", "eng", "a-voice", "voice", "a-back"];
+  const all = ["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr", "a-end", "a-adm", "adm", "a-eng", "eng", "a-voice", "voice", "a-back"];
   const FROM = 9.55, TO = 17.2; // the consent line inside ece-tv.mp3
   let timers = [], raf = 0, running = null;
   function stop() {
@@ -432,7 +445,7 @@ listening scored with Cohen's kappa.</p>
     // Unlock the element inside the click, so the reply can start later without a second gesture.
     audio.muted = true;
     audio.play().then(() => { audio.pause(); audio.muted = false; audio.currentTime = FROM; }, () => { audio.muted = false; });
-    say.textContent = "The caller is answering. Their audio streams to the recognizer while they speak.";
+    say.textContent = "The caller is answering. The recognizer and the speech gate hear it at the same time.";
     light(["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr"], true);
     at(SPEAK, () => {
       light(["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr"], false);
@@ -443,13 +456,13 @@ listening scored with Cohen's kappa.</p>
         if (performance.now() - t0 < wait) raf = requestAnimationFrame(tick);
       };
       tick();
-      light(["a-adm", "adm"], true);
+      light(["gate", "a-end", "asr", "a-adm", "adm"], true);
     });
     at(SPEAK + wait / 3, () => light(["a-eng", "eng"], true));
     at(SPEAK + (2 * wait) / 3, () => light(["a-voice", "voice"], true));
     at(SPEAK + wait, () => {
       out.textContent = (wait / 1000).toFixed(2) + " s";
-      light(["a-adm", "adm", "a-eng", "eng"], false);
+      light(["gate", "a-end", "asr", "a-adm", "adm", "a-eng", "eng"], false);
       light(["a-back", "fs", "a-caller", "caller"], true);
       say.textContent = "The agent answers " + (wait / 1000).toFixed(2) + " s after the caller stopped.";
       audio.currentTime = FROM;
