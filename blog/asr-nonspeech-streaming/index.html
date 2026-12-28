@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint · Doruk Dumlu</title>
+<title>A cough should not confirm a payment · Doruk Dumlu</title>
 <meta name="description" content="Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as &quot;evet&quot;, at 1.3 s per real answer. Google&#x27;s own endpoint: 1 of 412, at 2.8 s.">
 <meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/asr-nonspeech-streaming/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Doruk Dumlu">
-<meta property="og:title" content="A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint">
+<meta property="og:title" content="A cough should not confirm a payment">
 <meta property="og:description" content="Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as &quot;evet&quot;, at 1.3 s per real answer. Google&#x27;s own endpoint: 1 of 412, at 2.8 s.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/asr-nonspeech-streaming/">
-<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og/asr-nonspeech-streaming.png">
 <meta property="article:published_time" content="2026-12-17">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=4">
+<link rel="stylesheet" href="/assets/post.css?v=5">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -30,9 +30,9 @@
 <a class="lbl" href="/blog/">All posts</a>
 </header>
 <div class="hero">
-<p class="kicker"><time datetime="2026-12-17">2026-12-17</time> · 13 min read</p>
-<h1>A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</h1>
-<p class="sub">On 412 coughs, laughs, footsteps and other sounds on a phone line, Silero in front of Google&#x27;s Chirp 3 let 2 through as a yes. Waiting for Google&#x27;s own endpoint let 1 through, but a real short &quot;evet&quot; then waited 2.8 seconds for its transcript instead of 1.3. Both paths lost 4 of 21 real yes-answers. The benchmark number that started this, 168 yeses from chirp_2, measured how the clips were cut more than the model.</p>
+<p class="kicker"><time datetime="2026-12-17">2026-12-17</time> · 9 min read</p>
+<h1>A cough should not confirm a payment</h1>
+<p class="sub">A cough can come back from the recognizer as &quot;evet&quot; (yes), and the agent takes it for consent. With a speech gate in front of Google&#x27;s Chirp 3 that almost never happened, and a real answer got its transcript in half the time Google&#x27;s own endpoint needs.</p>
 <dl class="stats"><div><dt>of 412 non-speech sounds became a yes for chirp_3 behind a Silero speech gate</dt><dd>2</dd></div><div><dt>from the end of a real &quot;evet&quot; to its transcript, with the gate</dt><dd>1.3 s</dd></div><div><dt>the same wait when Google&#x27;s own endpoint ends the turn</dt><dd>2.8 s</dd></div><div><dt>of 21 real yes-answers lost by chirp_3, with the gate and with Google&#x27;s endpoint</dt><dd>4</dd></div></dl>
 </div>
 <div class="layout">
@@ -314,7 +314,7 @@ runs: Speech-to-Text v2, <code>tr-TR</code>, recognizer <code>_</code>, <code>ch
 and December 2026.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
 <nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
-<li><a href="/blog/short-answers-stt/">My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</a></li>
+<li><a href="/blog/short-answers-stt/">I said twelve. The recognizer wrote 2.</a></li>
 <li><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a></li>
 <li><a href="/blog/esl-content-length-bytes/">Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</a></li>
 </ul></nav>

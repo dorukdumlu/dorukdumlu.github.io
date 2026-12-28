@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://dorukdumlu.com/work/phone-survey-agent/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Doruk Dumlu">
-<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og/phone-survey-agent.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -22,18 +22,23 @@
 <style>
 :root {
   --paper: #f9f9f9; --ink: #2e2b27; --night: #2e2b27; --night-ink: #f9f9f9; --violet: #4314ff;
-  --soft: #b9a8ff; --grid: rgba(46, 43, 39, 0.06); --rule: rgba(67, 20, 255, 0.18);
+  --soft: #b9a8ff; --muted: #6b665e; --grid: rgba(46, 43, 39, 0.06); --rule: rgba(67, 20, 255, 0.18);
+  --read: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --pad: max(80px, calc((100vw - 1280px) / 2));
 }
 @media screen {
-  :root { --paper: #171614; --ink: #ece9e3; --violet: #b3a5ff; --grid: rgba(236, 233, 227, 0.05);
+  :root { --paper: #171614; --ink: #e6e2dc; --violet: #b3a5ff; --muted: #a29d94; --grid: rgba(236, 233, 227, 0.05);
     --rule: rgba(179, 165, 255, 0.22); }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; color: var(--violet); background-color: var(--paper);
+/* Same reading face and ink as the posts; Syne and violet are for headings, figures and controls. */
+body { margin: 0; color: var(--ink); background-color: var(--paper);
   background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0); background-size: 15px 15px;
-  font: 400 17px/27px "Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  font: 400 18px/1.6 var(--read); font-variant-numeric: lining-nums; }
+header.top, .hero, h2, h3, .lead, .big, .turn, .diagram, .call .said b, ol.path li::before, ul.next, footer {
+  font-family: "Syne", var(--read); }
+h2, h3, .big, .turn button, .turn output, .diagram, .call .said b, .call .pl, ol.path li::before { color: var(--violet); }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 header.top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center;
@@ -70,9 +75,15 @@ ol.path b, .rules b { font-weight: 600; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 22px; }
 th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-top: 1px solid var(--rule); }
-th { font-weight: 500; text-transform: uppercase; font-size: 12px; opacity: .75; }
+th { font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .02em; color: var(--muted); }
 td.n { white-space: nowrap; font-weight: 500; }
-.note { font-size: 15px; line-height: 23px; opacity: .78; }
+.note { font-size: 16px; line-height: 1.55; color: var(--muted); }
+ul.next { list-style: none; margin: 0; padding: 0; }
+ul.next a { display: block; padding: 16px 0; border-top: 1px solid var(--rule); font-size: 22px; line-height: 1.3;
+  font-weight: 500; color: var(--violet); text-decoration: none; }
+ul.next li:first-child a { border-top: 0; padding-top: 0; }
+ul.next a:hover { text-decoration: underline; }
+ul.next span { display: block; font: 400 15px/1.5 var(--read); color: var(--muted); }
 .full { grid-column: 1 / -1; }
 footer { padding: 48px var(--pad) 64px; color: var(--ink); display: flex; justify-content: space-between; gap: 24px;
   flex-wrap: wrap; }
@@ -105,7 +116,7 @@ audio { width: 100%; max-width: 520px; margin: 4px 0 14px; display: block; }
   border: 1.5px solid currentColor; border-radius: 999px; padding: 6px 16px; }
 .turn button:hover, .turn button[aria-pressed="true"] { background: var(--violet); color: var(--paper); border-color: transparent; }
 .turn output { font-variant-numeric: tabular-nums; min-width: 4.5ch; font-weight: 600; }
-.turn .say { flex-basis: 100%; margin: 0; opacity: .85; }
+.turn .say { flex-basis: 100%; margin: 0; font-family: var(--read); opacity: .85; }
 .turn[hidden] { display: none; }
 /* A call as a transcript: what was said on the left, what the system did on the right. */
 .call { grid-column: 1 / -1; }
@@ -114,8 +125,8 @@ audio { width: 100%; max-width: 520px; margin: 4px 0 14px; display: block; }
 .call .said { position: relative; padding-left: 44px; }
 .call p { margin: 0; }
 .call .said b { font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; }
-.call [lang="tr"] { color: var(--ink); font-weight: 500; }
-.call .en { opacity: .75; font-size: 15px; line-height: 23px; }
+.call [lang="tr"] { font-weight: 600; }
+.call .en { color: var(--muted); font-size: 16px; line-height: 1.5; }
 .call .row:not(.ece) .said { padding-left: 44px; }
 .call .pl { position: absolute; left: 0; top: 2px; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
   border: 1.5px solid currentColor; background: none; color: inherit; padding: 0; }
@@ -164,7 +175,7 @@ call. If they say "call me later", it calls at that time. If they say "never cal
 <h2>One call, line by line</h2>
 <div>
 <audio controls preload="none" src="/assets/audio/ece-tv.mp3"></audio>
-<p>Six of Ece's lines from the Turkish TV survey, in the voice production calls use. It won a blind listening test against the one before it. The caller's replies are written for this page. On the right is what the system does at that
+<p>Six of Ece's lines from the Turkish TV survey, in the voice production calls use. It won a blind listening test against the one before it. The caller's replies are written for this page. With each line is what the system does at that
 moment.</p>
 </div>
 <div class="call" id="call">
@@ -364,6 +375,16 @@ live calls.</p>
 <p>Every release passes the simulated-survey gate at a 95% interval, and coded answers are checked by blind
 listening scored with Cohen's kappa.</p>
 </div>
+</section>
+
+<section id="next">
+<h2>Hear one, or read on</h2>
+<ul class="next">
+<li><a href="/work/voice-demo/"><span>Live demo</span>Talk to a Turkish voice agent in the browser</a></li>
+<li><a href="/blog/asr-nonspeech-streaming/"><span>The speech gate</span>A cough should not confirm a payment</a></li>
+<li><a href="/blog/esl-content-length-bytes/"><span>FreeSWITCH</span>Ğ is two bytes: how one caller's name could drop another call's hangup</a></li>
+<li><a href="/blog/short-answers-stt/"><span>The recognizer</span>I said twelve. The recognizer wrote 2.</a></li>
+</ul>
 </section>
 </main>
 

@@ -3,7 +3,7 @@ title: Every word was right and the number was still wrong
 date: 2026-12-27
 slug: same-words-two-numbers
 status: published
-summary: The same Turkish words can be 720 453 or 724 153. That happened in 20 of 161 phone turns with a long number. A small language model usually picked one without asking. A short function returns both. The agent reads one back digit by digit, and the other one if the caller says no.
+summary: The same Turkish words can be 720 453 or 724 153, and a small language model usually picks one without asking. A short function returns both. The agent reads one back digit by digit, and the other one if the caller says no.
 description: The same Turkish words can be two different customer numbers, and French, Italian and Korean have it too. How often it happens on phone calls, a function that returns both numbers, and how to read them back.
 related_prs:
 stats:

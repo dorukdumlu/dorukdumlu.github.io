@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer · Doruk Dumlu</title>
+<title>I said twelve. The recognizer wrote 2. · Doruk Dumlu</title>
 <meta name="description" content="120 hard Turkish survey answers, recorded, through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.">
 <meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/short-answers-stt/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Doruk Dumlu">
-<meta property="og:title" content="My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer">
+<meta property="og:title" content="I said twelve. The recognizer wrote 2.">
 <meta property="og:description" content="120 hard Turkish survey answers, recorded, through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/short-answers-stt/">
-<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og/short-answers-stt.png">
 <meta property="article:published_time" content="2026-12-23">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=4">
+<link rel="stylesheet" href="/assets/post.css?v=5">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -31,8 +31,8 @@
 </header>
 <div class="hero">
 <p class="kicker"><time datetime="2026-12-23">2026-12-23</time> · 11 min read</p>
-<h1>My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</h1>
-<p class="sub">I recorded 120 short Turkish answers to a voice survey, picked to be hard, and ran them through Whisper, ElevenLabs Scribe v1 and v2, and Google chirp_3. A rule-based reader that gets 113 of them right from text got 68 to 97 right from the transcripts. Scribe v2 made 33 fewer word errors than v1 and got 1 more answer through. With the best recognizer, 4 of the 5 wrong values it caused were dropped words, such as &quot;on iki&quot; (twelve) written as &quot;2&quot;.</p>
+<h1>I said twelve. The recognizer wrote 2.</h1>
+<p class="sub">I recorded 120 short Turkish answers, picked to be hard, and ran them through Whisper, ElevenLabs Scribe and Google Chirp 3. Most mistakes cost one more question. The dangerous ones still look like an answer.</p>
 <dl class="stats"><div><dt>of 120 answers read right from the written text</dt><dd>113</dd></div><div><dt>of the same 120 read right through Google chirp_3 with phrase hints</dt><dd>97</dd></div><div><dt>through ElevenLabs Scribe v2, which has a lower word error rate than Scribe v1 and reads 1 more answer</dt><dd>78</dd></div><div><dt>of 380 single words from 252 other speakers read right through the same recognizer</dt><dd>327</dd></div></dl>
 </div>
 <div class="layout">
@@ -406,7 +406,7 @@ python -X utf8 bench/mswc.py report google-chirp3-hints
 <code>tag_audio_events</code> on. Whisper: faster-whisper, beam 5. All on 17 and 18 December 2026.</p>
 <p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
 <nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
-<li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google&#x27;s endpoint</a></li>
+<li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment</a></li>
 <li><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a></li>
 <li><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a></li>
 </ul></nav>

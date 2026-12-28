@@ -3,7 +3,7 @@ title: My number check caught a small LLM's mistakes and missed most of its own 
 date: 2026-12-27
 slug: number-check-blind-spot
 status: published
-summary: I wrote a check that reads the numbers back out of a text meant for TTS and compares them with the source. It stopped 111 of 114 wrong readings by Qwen 2.5 7B, and 4 of 57 by the rules it falls back to. 49 of the 53 it missed are one kind of mistake, an ordinal read as a plain number.
+summary: I wrote a check that reads the numbers back out of a text meant for TTS and compares them with the source. It stopped almost every wrong reading by a small LLM. When it refuses a line, fixed rules read it instead, and it missed nearly every mistake those rules made.
 description: A number check in front of TTS stopped 111 of 114 wrong readings by a small LLM and 4 of 57 by the rules it falls back to. Here is why.
 related_prs:
 stats:

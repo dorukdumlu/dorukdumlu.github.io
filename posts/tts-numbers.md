@@ -3,7 +3,7 @@ title: ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one sett
 date: 2026-12-21
 slug: tts-numbers
 status: published
-summary: I sent 67 lines a Turkish bank's voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got the numbers right in 23 by default and in 64 with one setting. Google read a number before a full stop as an ordinal in 77 of 80 readings.
+summary: I sent the lines a Turkish bank's voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got most of them wrong by default, and one setting fixes nearly all of those. Google has another problem: it reads a number before a full stop as an ordinal.
 description: ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads "1250." as "1250th".
 related_prs:
 stats:
@@ -55,20 +55,21 @@ Whisper large-v3-turbo. A line counts as right when either of them heard its num
 
 That puts a recogniser between me and the audio, so the "spoken" column is there as a control. Every voice I
 ran it on scores 67 of 67. When one of those voices then misses a line in another column, the likely cause is
-the audio, not the recognisers. I did not run the control for the three ElevenLabs rows with an empty "spoken" cell.
+the audio, not the recognisers. The other rows say "not run".
 
-| TTS | spoken | as written | as written, normalization `"on"` | turkce-normalize | normalizer-tr | trnorm-js |
-|---|---|---|---|---|---|---|
-| ElevenLabs Flash v2.5, voice Daniel | 67 | 23 (25) | 64 | | | |
-| ElevenLabs Flash v2.5, voice Matilda | | 21 (23) | | | | |
-| ElevenLabs Multilingual v2, Daniel | | 24 (27) | | | | |
-| ElevenLabs v3, Daniel | | 33 (34) | | | | |
-| Google Chirp 3 HD, Kore | 67 | 53 (58) | | 65 | 66 | 65 |
-| Google Chirp 3 HD, Charon | 67 | 54 (59) | | 65 | 65 | 65 |
-| Google WaveNet, tr-TR-Wavenet-E | 67 | 60 | | 67 | 66 | 65 |
-| Google Standard, tr-TR-Standard-A | 67 | 60 | | 67 | 66 | 65 |
-| Cartesia Sonic 3, Kerem | 67 | 47 (49) | | 67 | | |
-| Piper, tr_TR-dfki-medium | 67 | 42 | | 67 | 65 | 65 |
+| Lines right, of 67 | spoken | as written |
+|---|---|---|
+| ElevenLabs Flash v2.5, voice Daniel | 67 | 23 (25) |
+| the same, normalization `"on"` | not run | 64 |
+| ElevenLabs Flash v2.5, voice Matilda | not run | 21 (23) |
+| ElevenLabs Multilingual v2, Daniel | not run | 24 (27) |
+| ElevenLabs v3, Daniel | not run | 33 (34) |
+| Google Chirp 3 HD, Kore | 67 | 53 (58) |
+| Google Chirp 3 HD, Charon | 67 | 54 (59) |
+| Google WaveNet E | 67 | 60 |
+| Google Standard A | 67 | 60 |
+| Cartesia Sonic 3, Kerem | 67 | 47 (49) |
+| Piper, dfki-medium | 67 | 42 |
 
 The numbers in brackets also accept a decimal read without "virgül" (*comma*), like "otuz dört yetmiş beş"
 for `34,75`. People say prices that way, but my list of accepted readings does not include it.
@@ -158,6 +159,15 @@ taksiti". And "09:00" came out as "dokuz sıfır sıfır".
 
 I put the three normalizers in front of the four Google voices and Piper, and turkce-normalize in front of
 Cartesia. Every one of those runs scored 65 to 67. I did not put a normalizer in front of ElevenLabs.
+
+| Lines right, of 67 | turkce-normalize | normalizer-tr | trnorm-js |
+|---|---|---|---|
+| Google Chirp 3 HD, Kore | 65 | 66 | 65 |
+| Google Chirp 3 HD, Charon | 65 | 65 | 65 |
+| Google WaveNet E | 67 | 66 | 65 |
+| Google Standard A | 67 | 66 | 65 |
+| Cartesia Sonic 3, Kerem | 67 | not run | not run |
+| Piper, dfki-medium | 67 | 65 | 65 |
 
 Most of the lines still missed are the normalizers' own mistakes. trnorm-js reads `2024-118734` with "ila"
 (*to*), as if it were a range. It also reads the tracking number `7340 1129 58` as thousands. normalizer-tr reads

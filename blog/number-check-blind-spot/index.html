@@ -12,7 +12,7 @@
 <meta property="og:title" content="My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s">
 <meta property="og:description" content="A number check in front of TTS stopped 111 of 114 wrong readings by a small LLM and 4 of 57 by the rules it falls back to. Here is why.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/number-check-blind-spot/">
-<meta property="og:image" content="https://dorukdumlu.com/assets/og.png">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og/number-check-blind-spot.png">
 <meta property="article:published_time" content="2026-12-27">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
@@ -21,7 +21,7 @@
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=4">
+<link rel="stylesheet" href="/assets/post.css?v=5">
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -32,7 +32,7 @@
 <div class="hero">
 <p class="kicker"><time datetime="2026-12-27">2026-12-27</time> · 6 min read</p>
 <h1>My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s</h1>
-<p class="sub">I wrote a check that reads the numbers back out of a text meant for TTS and compares them with the source. It stopped 111 of 114 wrong readings by Qwen 2.5 7B, and 4 of 57 by the rules it falls back to. 49 of the 53 it missed are one kind of mistake, an ordinal read as a plain number.</p>
+<p class="sub">I wrote a check that reads the numbers back out of a text meant for TTS and compares them with the source. It stopped almost every wrong reading by a small LLM. When it refuses a line, fixed rules read it instead, and it missed nearly every mistake those rules made.</p>
 <dl class="stats"><div><dt>of 114 wrong readings by Qwen 2.5 7B that the check stopped</dt><dd>111</dd></div><div><dt>of 82, counting only wrong readings with no digit left in them</dt><dd>79</dd></div><div><dt>of 57 wrong readings by the rule-based fallback that it stopped, on lines half of which were picked for ordinals</dt><dd>4</dd></div><div><dt>of 295 right readings by Claude Haiku 5.5 that it refused</dt><dd>17</dd></div></dl>
 </div>
 <div class="layout">

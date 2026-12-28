@@ -1,9 +1,9 @@
 ---
-title: A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google's endpoint
+title: A cough should not confirm a payment
 date: 2026-12-17
 slug: asr-nonspeech-streaming
 status: published
-summary: On 412 coughs, laughs, footsteps and other sounds on a phone line, Silero in front of Google's Chirp 3 let 2 through as a yes. Waiting for Google's own endpoint let 1 through, but a real short "evet" then waited 2.8 seconds for its transcript instead of 1.3. Both paths lost 4 of 21 real yes-answers. The benchmark number that started this, 168 yeses from chirp_2, measured how the clips were cut more than the model.
+summary: A cough can come back from the recognizer as "evet" (yes), and the agent takes it for consent. With a speech gate in front of Google's Chirp 3 that almost never happened, and a real answer got its transcript in half the time Google's own endpoint needs.
 description: Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as "evet", at 1.3 s per real answer. Google's own endpoint: 1 of 412, at 2.8 s.
 related_prs:
 stats:

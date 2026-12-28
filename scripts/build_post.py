@@ -98,7 +98,8 @@ def render_stats(stats) -> str:
 
 
 def reading_minutes(md_text: str) -> int:
-    words = len(re.findall(r"\w+", re.sub(r"```.*?```", "", md_text, flags=re.S)))
+    text = re.sub(r"```.*?```|<!--.*?-->|<(svg|script|style)\b.*?</\1>|<[^>]+>", " ", md_text, flags=re.S)
+    words = len(re.findall(r"\w+", text))
     return max(1, round(words / 230))
 
 
@@ -113,6 +114,10 @@ def render(post) -> str:
         "description": html.escape(meta.get("description") or meta["summary"], quote=True),
         "summary": html.escape(meta["summary"], quote=True),
         "url": url,
+        # drawn by build_og.py; a post without its own picture shares the general one
+        "image": f"{SITE}/assets/og/{meta['slug']}.png"
+        if (ROOT / "assets" / "og" / f"{meta['slug']}.png").is_file()
+        else f"{SITE}/assets/og.png",
         "date": html.escape(meta["date"]),
         "body": body,
         "toc": render_toc(body),

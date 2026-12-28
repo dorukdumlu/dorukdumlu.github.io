@@ -48,6 +48,14 @@ class CheckFilesTest(unittest.TestCase):
         self.assertEqual(check_site.check_files(self.root), ([], {"https://example.com/a": "index.html"}))
 
 
+class ReadingMinutesTest(unittest.TestCase):
+    def test_a_drawing_is_not_read(self):
+        words = "word " * 460
+        drawing = "<svg>" + '<rect x="1.5" y="2.5"/>' * 500 + "</svg>"
+        self.assertEqual(build_post.reading_minutes(words), 2)
+        self.assertEqual(build_post.reading_minutes(words + drawing + "<!-- a note -->"), 2)
+
+
 class MarkTurkishTest(unittest.TestCase):
     def test_quoted_turkish_only(self):
         self.assertEqual(

@@ -28,9 +28,10 @@ header.top a:hover .lbl, header.top a.lbl:hover { text-decoration: underline; }
 .dd { font-size: 30px; line-height: 48px; font-weight: 800; letter-spacing: -0.09em; padding-right: .09em; }
 .lbl { font-weight: 500; text-transform: uppercase; font-size: 16px; }
 
-.hero { background: var(--night); color: var(--night-ink); padding: 180px var(--pad) 64px; font-family: "Syne", var(--read); }
+/* the title starts on the same left edge as the text under it */
+.hero { background: var(--night); color: var(--night-ink); padding: 148px var(--pad) 56px max(24px, calc(50% - 336px)); font-family: "Syne", var(--read); }
 .hero .kicker { font-weight: 500; text-transform: uppercase; color: var(--soft); margin: 0 0 20px; font-size: 15px; }
-.hero h1 { font-size: clamp(36px, 5.2vw, 76px); line-height: 1.04; font-weight: 500; letter-spacing: -0.025em;
+.hero h1 { font-size: clamp(36px, 4.4vw, 64px); line-height: 1.06; font-weight: 500; letter-spacing: -0.025em;
   margin: 0; max-width: 15em; }
 .hero .sub { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; max-width: 40em; margin: 28px 0 0; opacity: .82; }
 
@@ -79,7 +80,7 @@ footer.site a:hover { text-decoration: underline; }
   :root { --pad: 24px; }
   body { font-size: 17px; }
   header.top { padding: 16px 20px; }
-  .hero { padding-top: 120px; padding-bottom: 48px; }
+  .hero { padding-top: 92px; padding-bottom: 32px; }
   main.post { padding-top: 40px; }
   main.post h2 { font-size: 26px; }
   ol.posts a { font-size: 23px; }
@@ -92,19 +93,19 @@ footer.site a:hover { text-decoration: underline; }
   .progress { animation: grow linear both; animation-timeline: scroll(root); }
   @keyframes grow { to { transform: scaleX(1); } }
 }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; margin: 40px 0 0;
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; margin: 32px 0 0;
   max-width: 980px; border-top: 1px solid rgba(249, 249, 249, .16); }
 .stats div { padding: 18px 24px 0 0; }
-.stats dd { margin: 0; order: -1; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; font-weight: 600;
+.stats dd { margin: 0; order: -1; font-size: clamp(27px, 2.6vw, 38px); line-height: 1; font-weight: 600;
   letter-spacing: -0.02em; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
 .stats div { display: flex; flex-direction: column; }
 .stats dt { font-family: var(--read); font-size: 15px; line-height: 1.4; margin-top: 10px; opacity: .78; max-width: 16em; }
 
 .layout { position: relative; }
 .toc { display: none; }
-@media (min-width: 1240px) {
-  .toc { display: block; position: absolute; top: 64px; bottom: 0; left: max(24px, calc(50% - 360px - 300px));
-    width: 240px; font-family: "Syne", var(--read); font-size: 14px; line-height: 1.35; }
+@media (min-width: 1300px) {
+  .toc { display: block; position: absolute; top: 64px; bottom: 0; left: var(--pad);
+    width: min(240px, calc(50% - 336px - var(--pad) - 32px)); font-family: "Syne", var(--read); font-size: 14px; line-height: 1.35; }
   .toc > * { position: sticky; top: 32px; }
   .toc p { margin: 0 0 10px; text-transform: uppercase; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
   .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); top: 64px; }
@@ -121,7 +122,7 @@ main.post h2 { scroll-margin-top: 24px; }
 .toc-m ol { list-style: none; margin: 0; padding: 0 18px 10px; }
 .toc-m a { display: block; padding: 11px 0; color: var(--ink); text-decoration: none; border-top: 1px solid var(--rule); }
 @media (max-width: 720px) { .toc-m { margin: 24px 24px -12px; } }
-@media (min-width: 1240px) { .toc-m { display: none; } }
+@media (min-width: 1300px) { .toc-m { display: none; } }
 
 /* where to go after the last line */
 .related { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 28px; }
@@ -141,6 +142,10 @@ tbody tr:hover td { background: var(--code); }
 figure.fig { margin: 2em 0; padding: 22px 22px 16px; background: var(--code); border-radius: 10px; }
 figure.fig figcaption { font-size: 15px; line-height: 1.5; color: var(--muted); margin-top: 12px; }
 figure.fig svg { display: block; width: 100%; max-width: 560px; height: auto; }
+/* a figure drawn twice: one for the text column, one for phones, so its words stay readable */
+figure.fig svg.wide { max-width: none; }
+figure.fig svg.tall { display: none; }
+@media (max-width: 560px) { figure.fig svg.wide { display: none; } figure.fig svg.tall { display: block; } }
 .lead { font-size: 1.14em; line-height: 1.6; }
 @media (min-width: 900px) { figure.wide { margin-left: -90px; margin-right: -90px; } }
 

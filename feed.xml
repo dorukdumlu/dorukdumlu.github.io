@@ -29,7 +29,7 @@
 <description>A voice agent cut 11 of 165 long Turkish numbers in half. Counting the expected digits brought that to 0 or 1, with less waiting.</description>
 </item>
 <item>
-<title>My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer</title>
+<title>I said twelve. The recognizer wrote 2.</title>
 <link>https://dorukdumlu.com/blog/short-answers-stt/</link>
 <guid>https://dorukdumlu.com/blog/short-answers-stt/</guid>
 <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
@@ -57,7 +57,7 @@
 <description>Cartesia sonic-3 read two-decimal Turkish prices right in 1 of 14 tries, spelled-out prices in 4 of 4. Its word timestamps are close to two reference models.</description>
 </item>
 <item>
-<title>A cough should not confirm a payment. A speech gate keeps it out at half the wait of Google's endpoint</title>
+<title>A cough should not confirm a payment</title>
 <link>https://dorukdumlu.com/blog/asr-nonspeech-streaming/</link>
 <guid>https://dorukdumlu.com/blog/asr-nonspeech-streaming/</guid>
 <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>

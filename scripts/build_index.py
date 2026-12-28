@@ -94,7 +94,7 @@ def blog_index(entries: list[Entry]) -> str:
 <meta property="og:title" content="Writing · Doruk Dumlu">
 <meta property="og:description" content="Write-ups of Turkish voice-agent bugs I found and fixed, with the measurements behind them.">
 <meta property="og:url" content="{SITE}/blog/">
-<meta property="og:image" content="{SITE}/assets/og.png">
+<meta property="og:image" content="{SITE}/assets/og/blog.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -102,7 +102,7 @@ def blog_index(entries: list[Entry]) -> str:
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=4">
+<link rel="stylesheet" href="/assets/post.css?v=5">
 </head>
 <body>
 <header class="top">

@@ -55,7 +55,10 @@ Drafts and the post backlog (`PLAN.md`) live in a separate private repo, cloned 
 rebuild every post; `check_site.py` names the ones that are out of date.
 
 Posts, the blog index and `404.html` share `assets/post.css`. The share image `assets/og.png` is
-rendered from `templates/og.html` (the render command is in that file).
+rendered from `templates/og.html` (the render command is in that file). Every post, the blog index and
+the case study have their own image in `assets/og/`, drawn with Chrome by `python scripts/build_og.py` from the page's
+title. For a new post run `build_post.py`, `build_og.py`, then `build_post.py` again. After a title change run
+`build_og.py <slug>`.
 
 The CV is one source, `cv/index.html`, which is both the web page and the print layout. After an edit,
 serve the site on port 8137 (`python -m http.server 8137`) and print it to PDF with headless Edge:

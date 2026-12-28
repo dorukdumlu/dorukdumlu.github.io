@@ -1,9 +1,9 @@
 ---
-title: My parser reads 113 of 120 Turkish answers from text, and 97 through the best recognizer
+title: I said twelve. The recognizer wrote 2.
 date: 2026-12-23
 slug: short-answers-stt
 status: published
-summary: I recorded 120 short Turkish answers to a voice survey, picked to be hard, and ran them through Whisper, ElevenLabs Scribe v1 and v2, and Google chirp_3. A rule-based reader that gets 113 of them right from text got 68 to 97 right from the transcripts. Scribe v2 made 33 fewer word errors than v1 and got 1 more answer through. With the best recognizer, 4 of the 5 wrong values it caused were dropped words, such as "on iki" (twelve) written as "2".
+summary: I recorded 120 short Turkish answers, picked to be hard, and ran them through Whisper, ElevenLabs Scribe and Google Chirp 3. Most mistakes cost one more question. The dangerous ones still look like an answer.
 description: 120 hard Turkish survey answers, recorded, through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.
 related_prs:
 stats:
