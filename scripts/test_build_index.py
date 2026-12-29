@@ -64,6 +64,16 @@ class BuildIndexTest(unittest.TestCase):
         self.assertTrue(new.startswith("<p>before</p>") and new.endswith("<p>after</p>"))
         self.assertEqual(build_index.home(new, entries), new)
 
+    def test_a_post_on_the_home_page_says_what_to_draw(self):
+        e = build_index.Entry("x", "T", "Sum", "2026-12-14", went_in="[en] a cough", came_out="[wrong] evet | yes",
+                              picture="/a.webp 0 .4", hear="/a.wav | 5 | 0 2.1 | Hear it | heard as “evet”")
+        scene = build_index._scene(e)
+        self.assertIn('data-in="a cough" data-out="evet" data-wrong="out" data-picture="/a.webp 0 .4"', scene)
+        self.assertIn('data-src="/a.wav" data-t0="0" data-d="5" data-a="0" data-b="2.1"', scene)
+        plain = build_index._scene(build_index.Entry("x", "T", "Sum", "2026-12-14", went_in='<i class="x">3.</i> taksit | y', came_out="z", caption="Cap"))
+        self.assertIn('data-in="3. taksit" data-out="z">', plain)
+        self.assertIn('<p class="cap">Cap</p>', plain)
+
     def test_missing_meta_is_an_error(self):
         d = Path(self.tmp.name) / "blog" / "broken"
         d.mkdir()

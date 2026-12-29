@@ -63,8 +63,7 @@ and the CV share `assets/og.png`: `build_og.py home`, from `templates/og.html`.
 ## How the pages look
 
 One stylesheet, `assets/site.css`, and one script, `assets/site.js`, for every page. Two pages add to them: the home
-page has `assets/home.js` for the big "3.", and the voice demo (`work/voice-demo/`) has the few rules a live call needs
-in the page itself.
+page (next section), and the voice demo (`work/voice-demo/`) with the few rules a live call needs in the page itself.
 
 - One line runs down every page: names, times and buttons to its left, sound and words to its right.
 - Pink means wrong and nothing else.
@@ -78,7 +77,21 @@ in the page itself.
 - `scripts/typeset.py` curls the quotes and keeps a number on one line with its unit in posts and lists. It changes
   no word. `index.html`, the case study, the voice demo, the CV and `404.html` are written by hand, quotes and all.
 
-After a change to `site.css`, `site.js` or `home.js`, raise the `?v=` in every page that loads it.
+After a change to a file in `assets/`, raise the `?v=` in every page that loads it.
+
+### The moving dots on the home page
+
+`assets/field.js` draws one field of 9,000 dots over the page (WebGL; a plain canvas where there is none), and
+`assets/home.css` leaves the room for it. The dots of the big "3." (`assets/home.js`: one for each ordinal I tested) fly
+down the page and take the shape of the thing being read. With reduced motion on they are simply there.
+
+- `data-dots` marks the places where the dots may stand, `data-show` the things in a column beside such a place.
+- `data-show="two"` needs no code. `data-in` and `data-out` are the words before and after; `|` starts a new line.
+  `data-wrong` is the side in pink. `data-picture` shows a part of a sound picture instead of `data-in`.
+- The three posts there are written by `build_index.py` from `went_in`, `came_out`, `picture`, `hear` and `caption` in
+  the post's header.
+- On a phone the picture stays at the top of the screen and the text runs under it. Look at 390 by 664, which is what
+  Safari leaves of an iPhone, not at 390 by 844.
 
 The fonts in `assets/fonts/` are subsets served from here, under the SIL Open Font License
 ([assets/fonts/OFL.txt](assets/fonts/OFL.txt)). `zero.woff2` holds one character: Atkinson's zero without its slash.

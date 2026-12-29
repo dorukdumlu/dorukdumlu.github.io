@@ -1,0 +1,142 @@
+/* The first page with the moving dots (field.js). Everything shared is in site.css. */
+
+.field { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5 }
+@supports (height: 100lvh) { .field { height: 100lvh } }
+.sign canvas { opacity: 0 }
+.tip { z-index: 6 }
+
+/* A stage holds still for a while: one picture as wide as the page */
+.stage { position: relative; margin-top: 12vh }
+.stage .pin { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 3vh 0 }
+.stage h2 { margin: 0 var(--m) }
+.stage:after { content: ""; display: block; height: 40vh }   /* for so long it holds still */
+.vo { height: clamp(190px,34vh,420px); margin: 3vh var(--m) 0; cursor: pointer }
+.voice .pts { display: flex; flex-wrap: wrap; gap: 4px 26px; height: auto; margin: 16px var(--m) 0; font-size: 16px }
+.voice .pts span { position: static }
+.under { display: grid; grid-template-columns: var(--ax) minmax(0,1.25fr) minmax(0,1fr); margin: 2.6vh var(--m) 0; align-items: start }
+.under .pl { font-size: 19px }
+.under .lines { margin: 0; padding-right: clamp(30px,4.4vw,64px) }
+.under .did2 p { font-size: 18px; line-height: 1.45 }
+.under .did2 p+p { margin-top: 10px }
+.under .lines .tr { font-size: clamp(20px,1.6vw,24px) !important }
+.under .lines .en { font-size: 17px !important; margin-top: 8px !important }
+
+.owed { margin-top: 0 }
+.am { height: clamp(150px,44vh,25vw); margin: 6vh var(--m) 0; cursor: pointer }
+.debt .ax { margin-top: 7vh }
+.debt { margin-top: 0 !important }
+.say { display: grid }
+.say p { grid-area: 1/1; transition: opacity .35s, transform .5s }
+.say b { font-size: clamp(26px,3.2vw,50px); text-wrap: balance }
+.debt:not([data-on]) .say { display: block }
+.debt[data-on="0"] .x, .debt[data-on="1"] .say p:not(.x) { opacity: 0; transform: translateY(14px) }
+
+/* Things in a column, the dots beside them show the one you read */
+.flow { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: clamp(40px,6vw,100px); margin: 0 var(--m) }
+.flow li[data-show] { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start }
+.two2 li[data-show] { min-height: 50vh }
+.flow .fig { position: sticky; top: 0; height: 100vh; display: flex; align-items: center }
+.flow .fig>div { width: 100%; height: min(52vh,38vw); cursor: pointer }
+.flow h3 { font: 600 clamp(28px,2.9vw,44px)/1.08 var(--f); letter-spacing: -.026em; text-wrap: balance }
+.flow h3 a { text-decoration-color: transparent }
+.flow h3 a:hover { text-decoration-color: currentColor }
+.two2 h3 a { text-decoration-color: #8d8b86 }
+.flow p { margin-top: 14px; max-width: 32em }
+.flow .k { font: 400 16px/1.4 var(--f); color: var(--dim); margin: 0 0 10px }
+.flow .cap { font: 400 19px/1.4 var(--f); color: var(--ink); margin-top: 26px }
+.flow .pr { margin-top: 26px }
+.flow .pr .pl { font-size: 19px }
+.flow li { transition: opacity .4s }
+.flow li[data-show]:not(.cur) { opacity: .38 }
+.flow li[data-show]:focus-within { opacity: 1 }
+.flow .end { font-size: 19px; padding-bottom: 10vh }
+.flow .hd { padding-top: 14vh }
+.flow .hd p { margin: 0; font: 500 clamp(26px,2.2vw,31px)/1.25 var(--f); letter-spacing: -.015em; color: var(--ink); padding: 0 }
+.chg { margin-top: 18px; width: 100% }
+.chg summary { cursor: pointer; font-size: 16px; color: var(--mid); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; list-style: none; padding: 6px 0; width: max-content }
+.chg summary::-webkit-details-marker { display: none }
+.flow ol, .flow li, .chg, .chg>div { min-width: 0; max-width: 100% }
+.chg pre { overflow-x: auto; max-width: 100% }
+.chg .k { margin-top: 12px }
+
+footer { margin: 22vh var(--m) 60px; display: block !important }
+.last { font: 600 clamp(38px,6.6vw,108px)/1.02 var(--f) !important; letter-spacing: -.036em; color: var(--ink) !important; max-width: 13em; text-wrap: balance; word-spacing: 0 }
+.last a { text-decoration-thickness: .045em; text-underline-offset: .12em }
+.last i { display: inline-block; width: .19em; height: .19em; margin-left: .06em }
+footer .side { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 12vh; padding: 0 }
+
+@media (max-width: 1100px) {
+  .under { grid-template-columns: 1fr 1fr; row-gap: 26px; column-gap: 36px }
+  .under .pl { grid-column: 1/3; grid-row: 1; justify-self: start }
+  .under .lines { grid-column: 1; grid-row: 2; padding: 0 }
+  .under .did2 { grid-column: 2; grid-row: 2; margin: 0 }
+}
+/* A phone: the same scenes, each as wide and nearly as tall as the screen. svh does not jump with the address bar. */
+@media (max-width: 760px) {
+  .who { display: contents }
+  .hero .h0 { order: 0 }
+  .sign>div { order: 1; margin: 14px 0 0 }
+  .sign canvas { width: 100%; height: min(calc((100vw - 2*var(--m))*.91),50svh); aspect-ratio: auto }
+  .dot .wr { order: 2; margin-top: 18px }
+  .dot .en { order: 2 }
+  .pr2 { order: 3; margin-top: 14px }
+  .sign figcaption { order: 4; margin-top: 22px }
+  .hero .who p { order: 5; margin-top: 30px }
+  .hero .do { order: 6 }
+
+  .stage { margin-top: 70px }
+  .stage:after { height: 55svh }
+  .stage .pin { min-height: 100svh; padding: 18px 0; justify-content: flex-start }
+  .stage h2 { font-size: 28px }
+  .rec { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 0 var(--m) }
+  .vo { grid-column: 1/3; grid-row: 1; height: 36svh; margin: 12px calc(10px - var(--m)) 0 }
+  .voice .pts { grid-column: 2; grid-row: 2; margin: 12px 0 0; text-align: right }
+  .voice .pts span { display: none }
+  .voice .pts .cur { display: block }
+  .under { display: contents }
+  .under .pl { grid-column: 1; grid-row: 2; justify-self: start; margin-top: 12px; font-size: 18px }
+  .under .lines { grid-column: 1/3; grid-row: 3; margin-top: 16px; align-self: start }
+  .under .lines .tr { font-size: 19px !important; line-height: 1.28 }
+  .under .lines .en { font-size: 16px !important; line-height: 1.4; margin-top: 6px !important }
+  .under .did2 { grid-column: 1/3; grid-row: 4; margin: 34px 0 0 }
+
+  .owed .pin { justify-content: center; padding-bottom: 12svh }
+  .am { height: 27vw; margin: 9svh 10px 0 }
+  .debt .ax { margin-top: 7svh }
+  .debt .side { font-size: 18px }
+  .say { margin-top: 16px }
+  .say b { font-size: 33px; line-height: 1.1 }
+
+  .flow { display: flex; flex-direction: column-reverse; isolation: isolate }
+  .flow .fig { height: 45svh; background: var(--g); z-index: 2; margin: 0 calc(-1*var(--m)); padding: 14px 10px 0 }
+  .flow .fig:after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 26px; background: linear-gradient(var(--g),transparent) }
+  .flow .fig>div { height: 37svh }
+  .flow li[data-show] { min-height: 58svh; justify-content: flex-start; padding-top: 34px }
+  .two2 li[data-show] { min-height: 46svh }
+  .flow li[data-show]:not(.cur) { opacity: .3 }
+  .flow h3 { font-size: 27px }
+  .flow p { font-size: 18px; margin-top: 10px }
+  .flow .k { margin: 0 0 6px }
+  .flow .cap, .flow .pr { margin-top: 18px }
+  .flow .hd { padding: 60px 0 0 }
+  .flow .end { padding-bottom: 60px }
+  .chg { margin-top: 8px }
+  .chg summary { padding: 11px 0 }
+
+  footer { margin: 110px var(--m) 50px }
+  .last { font-size: 13vw !important }
+  footer .side { margin-top: 70px }
+}
+/* A phone on its side: too low for anything to hold still */
+@media (min-width: 761px) and (max-height: 540px) {
+  .sign { height: 86vh }
+  .stage:after { display: none }
+  .stage .pin { position: static; min-height: 0; padding: 24px 0 }
+  .stage { margin-top: 60px }
+  .vo { height: 52vh }
+  .am { margin-top: 24px; height: 18vw }
+  .debt .ax { margin-top: 28px }
+  .flow li[data-show] { min-height: 100vh }
+  .flow .fig>div { height: 62vh }
+}
+@media (prefers-reduced-motion: reduce) { .say p, .flow li { transition: none } }

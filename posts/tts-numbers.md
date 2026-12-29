@@ -6,6 +6,7 @@ status: published
 part: Text to speech
 went_in: 0718 | a verification code, read aloud
 came_out: [wrong] sinks | all a recognizer heard
+hear: /assets/audio/tts-numbers/el-0718-default.wav | 1.950 | 0 1.95 | Hear the code 0718 | all a recognizer heard was “sinks”
 summary: I sent the lines a Turkish bank's voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got most of them wrong by default, and one setting fixes nearly all of those. Google has another problem: it reads a number before a full stop as an ordinal.
 description: ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads "1250." as "1250th".
 related_prs:

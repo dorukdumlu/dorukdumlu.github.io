@@ -46,6 +46,9 @@ class Entry:
     part: str = ""  # where in the pipeline it goes wrong
     went_in: str = ""  # what the machine was given: "text | gloss" with flags, see postlib.py
     came_out: str = ""  # what came back
+    picture: str = ""  # home page: the picture of the sound that went in, and the part of it to show
+    hear: str = ""  # home page: "file | seconds | from to | label | small label"
+    caption: str = ""  # home page: a line under the summary, when there is nothing to hear
 
     @property
     def url(self) -> str:
@@ -76,6 +79,9 @@ def read_entries(root: Path = ROOT) -> list[Entry]:
                 part=meta.get("part", ""),
                 went_in=meta.get("went_in", ""),
                 came_out=meta.get("came_out", ""),
+                picture=meta.get("picture", ""),
+                hear=meta.get("hear", ""),
+                caption=meta.get("caption", ""),
             )
         )
     return sorted(entries, key=lambda e: (e.date, e.slug), reverse=True)
@@ -101,9 +107,37 @@ def pair(e: Entry) -> str:
     return _said(e.went_in) + _said(e.came_out) if e.went_in else ""
 
 
-def _row(e: Entry) -> str:
+def _when(e: Entry) -> str:
     day = datetime.strptime(e.date, "%Y-%m-%d")
-    when = f"{day.day} {day:%B}" + (f", {e.minutes} min" if e.minutes else "")
+    return f"{day.day} {day:%B}" + (f", {e.minutes} min" if e.minutes else "")
+
+
+def _word(line: str) -> str:
+    """The bare words of one side of a pair."""
+    return re.sub(r"<[^>]+>|\[(?:person|wrong|en)\] *", "", line).partition("|")[0].strip()
+
+
+def _scene(e: Entry) -> str:
+    """A post on the home page: assets/field.js draws what went in and what came out beside it."""
+    wrong = ' data-wrong="out"' if "[wrong]" in e.came_out else ""
+    picture = f' data-picture="{e.picture}"' if e.picture else ""
+    under = f'<p class="cap">{e.caption}</p>' if e.caption else ""
+    if e.hear:
+        src, length, part, label, small = (x.strip() for x in e.hear.split("|"))
+        a, b = part.split()
+        under = (
+            f'<div class="pr" data-src="{src}" data-t0="0" data-d="{length}" data-a="{a}" data-b="{b}">'
+            f'<button type="button" class="pl" aria-pressed="false"><span>{label}<small>{small}</small></span></button></div>'
+        )
+    return (
+        f'<li data-show="two" data-in="{_word(e.went_in)}" data-out="{_word(e.came_out)}"{wrong}{picture}>'
+        f'<p class="k">{html.escape(e.part)}, {_when(e)}</p>\n'
+        f'<h3><a href="/blog/{e.slug}/">{e.title}</a></h3>\n<p>{e.summary}</p>{under}</li>'
+    )
+
+
+def _row(e: Entry) -> str:
+    when = _when(e)
     sides = f'<span class="io">{pair(e)}</span>' if e.went_in else ""
     return (
         f'<li><a class="ax" href="/blog/{e.slug}/"><span class="side"><span>{html.escape(e.part)}</span><span>{when}</span></span>\n'
@@ -123,8 +157,8 @@ def _start(entries: list[Entry]) -> list[Entry]:
 
 def home(page: str, entries: list[Entry]) -> str:
     """The home page with its list of posts written again."""
-    first = listing(_start(entries)[:ON_HOME], columns="What went in, what came out")
-    new = f'{first}\n<p class="more"><a href="/blog/">All {word(len(entries))} posts</a></p>\n'
+    scenes = "\n".join(map(_scene, _start(entries)[:ON_HOME]))
+    new = f'<ol>\n{scenes}\n<li class="end"><a href="/blog/">All {word(len(entries))} posts</a></li>\n</ol>\n'
     return HOME_LIST.sub(lambda m: m.group(1) + typeset(new), page)
 
 

@@ -6,6 +6,8 @@ status: published
 part: Turn-taking
 went_in: [en] a cough
 came_out: [wrong] evet | yes
+picture: /assets/sound/cough.webp 0 .42
+hear: /assets/audio/asr-nonspeech/cough.wav | 5 | 0 2.1 | Hear the cough | the recognizer wrote “evet”, yes
 summary: A cough can come back from the recognizer as "evet" (yes), and the agent takes it for consent. With a speech gate in front of Google's Chirp 3 that almost never happened, and a real answer got its transcript in half the time Google's own endpoint needs.
 description: Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as "evet", at 1.3 s per real answer. Google's own endpoint: 1 of 412, at 2.8 s.
 related_prs:

@@ -20,8 +20,10 @@ const phrases = SIGN.ph.split("|").flatMap(s => {
 });
 const STILL_WRONG = 2;   // the first two dots, "0." with the patch
 
+const THREE = { right: new Float32Array(SIGN.n), k: 1, picked: -1, patched: 0 };
+
 all("[data-sign]").forEach(sign => {
-  const canvas = sign.querySelector("canvas"), g = canvas.getContext("2d"), tip = sign.querySelector(".tip");
+  const canvas = sign.querySelector("canvas"), tip = sign.querySelector(".tip");
   const hero = sign.closest(".hero"), sentence = hero.querySelector(".dot"), who = hero.querySelector(".who"), tie = hero.querySelector(".tie");
   const css = getComputedStyle(document.documentElement), PINK = css.getPropertyValue("--v").trim(), INK = css.getPropertyValue("--ink").trim();
   const n = SIGN.n, [cx, cy] = SIGN.c, x = i => places[2 * i], y = i => places[2 * i + 1];
@@ -29,37 +31,12 @@ all("[data-sign]").forEach(sign => {
   const right = new Float32Array(n);   // 0: read wrong, 1: read right, between: changing
   let patched = 0, W = 0, H = 0, k = 0, running = 0, picked = -1, demo = 0, demoRan = false;
 
-  function draw() {
-    const r = k * .00285, white = new Path2D(), pink = new Path2D();
-    const add = (path, i, s) => { path.moveTo(x(i) * k + s, y(i) * k); path.arc(x(i) * k, y(i) * k, s, 0, 7); };
-    g.clearRect(0, 0, W, H);
-    for (let i = 0; i < n; i++) {
-      const v = right[i];
-      if (v <= 0) add(pink, i, i < STILL_WRONG && patched ? Math.max(r * 2.3, 2.6) : r);
-      else if (v >= 1) add(white, i, r);
-      else add(v > .5 ? white : pink, i, r * (1 + 1.1 * Math.sin(v * Math.PI)));
-    }
-    g.fillStyle = PINK;
-    g.fill(pink);
-    g.fillStyle = INK;
-    g.fill(white);
-    if (picked >= 0) {
-      g.beginPath();
-      g.arc(x(picked) * k, y(picked) * k, Math.max(r * 3, 6), 0, 7);
-      g.lineWidth = 2;
-      g.strokeStyle = INK;
-      g.stroke();
-    }
-  }
+  const draw = () => { THREE.right = right; THREE.k = k; THREE.picked = picked; THREE.patched = patched; };   // field.js draws it
 
   function resize() {
-    const d = devicePixelRatio || 1;
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     if (!W) return;
-    canvas.width = W * d;
-    canvas.height = H * d;
-    g.setTransform(d, 0, 0, d, 0, 0);
     k = Math.min(W / SIGN.w, H);
     level();
     draw();
@@ -147,6 +124,6 @@ all("[data-sign]").forEach(sign => {
     if (!seen.some(s => s.isIntersecting)) return;
     watch.disconnect();
     if (demoRan || sound) return;
-    demo = setTimeout(() => { show(1); demo = setTimeout(() => show(0), 3600); }, 1100);
+    demo = setTimeout(() => { show(1); demo = setTimeout(() => show(0), 3600); }, 2600);
   }, { threshold: .7 }).observe(canvas);
 });

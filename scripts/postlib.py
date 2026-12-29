@@ -16,6 +16,9 @@ Front matter is a small subset of YAML, parsed here so the scripts need no YAML 
     part: Text to speech     # where in the pipeline it goes wrong, shown beside the summary and in the lists
     went_in: [person] onu | that one        # what the machine was given, and a gloss; for the lists
     came_out: [wrong] 10 | ten              # what came back
+    picture: /assets/sound/x.webp 0 .5      # home page only: the sound that went in, and the part of its picture
+    hear: /assets/audio/x.wav | 5 | 0 2.1 | Hear it | what it was heard as    # home page only: file, seconds, part
+    caption: One letter, two bytes          # home page only: a line where there is nothing to hear
     related:                 # optional, slugs of the posts to read next
       - tts-numbers
     ---

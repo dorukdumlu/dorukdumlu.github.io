@@ -110,8 +110,8 @@ document.addEventListener("click", e => {
   if (hear) {
     const rec = document.querySelector(".rec"), button = rec.querySelector("button.pl");
     if (pressed === button && sound) return pauseOrGoOn();
-    const tall = rec.offsetHeight > innerHeight * .75;
-    (tall ? button : rec).scrollIntoView({ block: tall ? "start" : "center", behavior: calm.matches ? "auto" : "smooth" });
+    const stage = rec.closest(".pin"), tall = rec.offsetHeight > innerHeight * .75;
+    (stage || (tall ? button : rec)).scrollIntoView({ block: stage || tall ? "start" : "center", behavior: calm.matches ? "auto" : "smooth" });
     button.focus({ preventScroll: true });
     return play(rec, button, 0, +rec.dataset.d);
   }
