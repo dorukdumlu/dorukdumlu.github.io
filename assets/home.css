@@ -1,6 +1,6 @@
 /* The first page with the moving dots (field.js). Everything shared is in site.css. */
 
-.field { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5 }
+.field { position: absolute; height: 100vh; max-width: none; pointer-events: none; z-index: 5 }   /* field.js says where */
 @supports (height: 100lvh) { .field { height: 100lvh } }
 .sign canvas { opacity: 0 }
 .tip { z-index: 6 }
@@ -59,7 +59,7 @@
 .chg pre { overflow-x: auto; max-width: 100% }
 .chg .k { margin-top: 12px }
 
-footer { margin: 22vh var(--m) 60px; display: block !important }
+footer { position: relative; margin: 22vh var(--m) 60px; display: block !important }
 .last { font: 600 clamp(38px,6.6vw,108px)/1.02 var(--f) !important; letter-spacing: -.036em; color: var(--ink) !important; max-width: 13em; text-wrap: balance; word-spacing: 0 }
 .last a { text-decoration-thickness: .045em; text-underline-offset: .12em }
 .last i { display: inline-block; width: .19em; height: .19em; margin-left: .06em }
@@ -131,7 +131,7 @@ footer .side { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 12vh; 
 @media (min-width: 761px) and (max-height: 540px) {
   .sign { height: 86vh }
   .stage:after { display: none }
-  .stage .pin { position: static; min-height: 0; padding: 24px 0 }
+  .stage .pin { position: relative; min-height: 0; padding: 24px 0 }
   .stage { margin-top: 60px }
   .vo { height: 52vh }
   .am { margin-top: 24px; height: 18vw }

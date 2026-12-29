@@ -3,7 +3,9 @@
    from the thing itself: the picture of a sound or the letters of a word.
 
    A place for a shape is an element with data-dots. The one nearest to the middle of the window holds the dots; when
-   another takes over, they fly there. Needs site.js (all, calm, play, stop, sound) and home.js (places, SIGN, THREE). */
+   another takes over, they fly there. The canvas always sits inside the part of the page that holds the place, so the
+   browser scrolls the dots together with the words. A canvas fixed to the window cannot do that: a phone scrolls first
+   and lets the script draw later, and the dots shake. Needs site.js (all, calm, play, stop, sound) and home.js (places, SIGN, THREE). */
 
 (() => {
   const N = 9000, INK = [243, 243, 241], PINK = [255, 61, 110];
@@ -18,7 +20,6 @@
   const canvas = document.createElement("canvas"), data = new Float32Array(N * 5);
   canvas.className = "field";
   canvas.setAttribute("aria-hidden", "true");
-  document.body.append(canvas);
   let gl = null, flat = null, program = null, WW = 0, HH = 0;
   const colour = c => `vec3(${c.map(v => (v / 255).toFixed(4))})`;
 
@@ -46,6 +47,29 @@
     });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  /* The canvas goes into the part of the page that holds a place: as wide as the page, as tall as the window. Where dots
+     are is counted from its corner, so when it moves they are counted again and stay where they were on the screen. */
+  let home = null, base = null, moved = false;
+  function settle(host, e) {
+    const old = base, page = document.documentElement;
+    if (host !== home) host.append(canvas);
+    home = host;
+    const h = host.getBoundingClientRect(), r = e.getBoundingClientRect();
+    canvas.style.width = page.clientWidth + "px";
+    const top = getComputedStyle(host).position === "sticky" ? 0
+      : Math.max(-(h.top + scrollY), Math.min(page.scrollHeight - h.top - scrollY - canvas.clientHeight, r.top + r.height / 2 - h.top - canvas.clientHeight / 2));
+    canvas.style.left = -h.left + "px";
+    canvas.style.top = top + "px";
+    fit();
+    base = canvas.getBoundingClientRect();
+    if (!old) return;
+    let mid = 0;
+    const right = old.left - base.left;
+    for (let i = 0; i < N; i += 50) mid += Y[i] * 50 / N;
+    const from = mid + old.top - base.top, down = Math.max(-.4 * HH, Math.min(1.4 * HH, from)) - mid;   // after a jump they come from the edge, not from miles away
+    for (let i = 0; i < N; i++) { X[i] += right; TX[i] += right; Y[i] += down; TY[i] += down; }
   }
 
   function fit() {
@@ -77,6 +101,8 @@
   }
 
   /* ---------- shapes ---------- */
+
+  const SHEET = innerWidth < 761 ? 600 : 900;   // pixels across the picture a shape is worked out from
 
   /* The order in which dots and points are matched: by column, then by height, so that flights do not cross. */
   function order(x, y, n) {
@@ -148,7 +174,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
       return at;
     });
     const top = Math.min(...box.map(b => b.y - b.up)), low = Math.max(...box.map(b => b.y + b.down)), left = Math.min(...box.map(b => b.l));
-    const s = Math.min(1, 900 / (wide - left)), w = Math.ceil((wide - left) * s) + 4, h = Math.ceil((low - top) * s) + 4, g = pad(w, h), d = new Uint8Array(w * h);
+    const s = Math.min(1, SHEET / (wide - left)), w = Math.ceil((wide - left) * s) + 4, h = Math.ceil((low - top) * s) + 4, g = pad(w, h), d = new Uint8Array(w * h);
     g.font = font; g.letterSpacing = "-6px"; g.fillStyle = "#fff"; g.setTransform(s, 0, 0, s, 2 - left * s, 2 - top * s);
     const part = new Uint8Array(w * h);
     box.forEach((b, i) => {
@@ -186,7 +212,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
   function voice(src, cut = [0, 1], n = N) {
     const shape = { sound: true }, img = new Image();
     img.onload = () => {
-      const w = 900, h = 260, g = pad(w, h), d = new Uint8Array(w * h);
+      const w = SHEET, h = Math.round(SHEET * .29), g = pad(w, h), d = new Uint8Array(w * h);
       g.drawImage(img, img.width * cut[0], 0, img.width * (cut[1] - cut[0]), img.height, 0, 0, w, h);
       const px = g.getImageData(0, 0, w, h).data;
       for (let j = 0; j < d.length; j++) { const v = px[4 * j] / 255 * px[4 * j + 3] / 255; d[j] = v < .16 ? 0 : 255 * v ** 1.7; }
@@ -275,7 +301,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
     if (!s.ready) return false;
     const from = still() ? -9 : 1.5, gone = t > from + .35;
     debt.dataset.on = gone ? 1 : 0;
-    const w = Math.min(r.width, r.height / s.h * s.w), h = s.h * w / s.w, close = ramp(t, from + .3, from + .75), floor = debt.closest(".pin").getBoundingClientRect().bottom - h * .13 - 26, drop = fall(t - from, Math.max(20, floor - (r.top + (r.height + h) / 2 - h * .13)));
+    const w = Math.min(r.width, r.height / s.h * s.w), h = s.h * w / s.w, close = ramp(t, from + .3, from + .75), floor = debt.closest(".pin").getBoundingClientRect().bottom - base.top - h * .13 - 26, drop = fall(t - from, Math.max(20, floor - (r.top + (r.height + h) / 2 - h * .13)));
     const c = i => ramp(t, from + .35 + i * .12, from + .6 + i * .12);
     lay(s, r, { left: 0, move: i => i === 1 ? [0, drop, c(0)] : i === 0 ? [0, 0, c(1)] : [-s.width[1] * w * close, 0, c(i)] });
   }
@@ -376,8 +402,6 @@ onmessage = ({ data: { w, h, d, n } }) => {
   let mx = -999, my = -999;
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; wake(); } }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { mx = my = -999; });
-  ["touchstart", "touchmove"].forEach(n => addEventListener(n, e => { mx = e.touches[0].clientX; my = e.touches[0].clientY; wake(); }, { passive: true }));
-  ["touchend", "touchcancel"].forEach(n => addEventListener(n, () => { mx = my = -999; }, { passive: true }));
 
   let begun = false;
   function frame(now) {
@@ -385,7 +409,11 @@ onmessage = ({ data: { w, h, d, n } }) => {
     const dt = Math.min(.034, (now - last) / 1000 || .016);
     last = now;
     clock += dt;
-    const at = look();
+    const at = look(), host = at.e.closest(".pin, .fig, .hero, footer");
+    if (host !== home || moved) { settle(host, at.e); moved = false; }
+    base = canvas.getBoundingClientRect();
+    const seen = at.r.bottom > -60 && at.r.top < innerHeight + 60, ax0 = mx - base.left, ay0 = my - base.top;
+    at.r = new DOMRect(at.r.left - base.left, at.r.top - base.top, at.r.width, at.r.height);   // counted from the canvas
     if (at.name !== scene.name || at.e !== scene.e || at.item !== scene.item) {
       if (scene.item) scene.item.classList.remove("cur");
       if (scene.name === "call") { silent = 0; if (!sound) showLine(0); chosen = false; }
@@ -393,7 +421,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
       scene = { ...at, since: clock, top: at.r.top, x: at.r.left };
       if (scene.item) scene.item.classList.add("cur");
     }
-    // The shape is fixed to its place: when the place moves with the page, so do the dots.
+    // The shape is fixed to its place: when the place moves (a line above it grew), so do the dots.
     const down = at.r.top - scene.top, right = at.r.left - scene.x;
     scene.top = at.r.top; scene.x = at.r.left;
     if (down || right) for (let i = 0; i < N; i++) { X[i] += right; Y[i] += down; }
@@ -415,7 +443,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
       if (flying > 1.3) k = 420;
       const tx = TX[i], ty = TY[i];
       let ax = 0, ay = 0;
-      const px = tx - mx, py = ty - my, q = px * px + py * py;
+      const px = tx - ax0, py = ty - ay0, q = px * px + py * py;
       if (q < 6400 && scene.name !== "end") { const m = Math.sqrt(q) + .01, f = (1 - m / 80) ** 2 * (scene.name === "sign" ? 7 : 30); ax = px / m * f; ay = py / m * f; }
       const gx = tx + ax, gy = ty + ay;
       if (calmNow) { X[i] = gx; Y[i] = gy; }
@@ -437,7 +465,6 @@ onmessage = ({ data: { w, h, d, n } }) => {
       data[n++] = X[i]; data[n++] = Y[i]; data[n++] = R[i]; data[n++] = C[i]; data[n++] = B[i];
     }
     paint(n);
-    const seen = at.r.bottom > -60 && at.r.top < innerHeight + 60;
     if ((seen && !calmNow) || flying < 2.5 || !ok || (sound && !sound.paused)) wake();
   }
   function wake() { if (!asked && !document.hidden) asked = requestAnimationFrame(frame); }
@@ -445,7 +472,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
   /* ---------- the page ---------- */
 
   addEventListener("scroll", wake, { passive: true });
-  addEventListener("resize", () => { fit(); wake(); });
+  addEventListener("resize", () => { moved = true; wake(); });
   document.addEventListener("visibilitychange", wake);
   document.addEventListener("reading", wake);
   document.addEventListener("click", e => {
@@ -463,7 +490,6 @@ onmessage = ({ data: { w, h, d, n } }) => {
   canvas.addEventListener("webglcontextlost", e => e.preventDefault());   // a phone may take it back in the background
   canvas.addEventListener("webglcontextrestored", () => { start(); fit(); wake(); });
   start();
-  fit();
   document.fonts.load('600 40px "Atkinson Hyperlegible Next"', "2450.75 TLevetĞşıİ").then(() => document.fonts.load('600 40px "Plain Zero"', "0")).then(() => {
     wake();
     // The next shapes are made ahead, in the order of the page.

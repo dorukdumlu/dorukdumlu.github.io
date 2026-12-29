@@ -90,6 +90,8 @@ down the page and take the shape of the thing being read. With reduced motion on
   `data-wrong` is the side in pink. `data-picture` shows a part of a sound picture instead of `data-in`.
 - The three posts there are written by `build_index.py` from `went_in`, `came_out`, `picture`, `hear` and `caption` in
   the post's header.
+- The canvas sits inside the part of the page whose dots it draws, and moves to the next one with them. Do not fix it
+  to the window: a phone scrolls the page before the script draws, and the dots shake (they did, on 29 December).
 - On a phone the picture stays at the top of the screen and the text runs under it. Look at 390 by 664, which is what
   Safari leaves of an iPhone, not at 390 by 844.
 
