@@ -23,13 +23,10 @@
 <style>
 /* Only what a live call needs; everything else is in site.css. */
 [hidden] { display: none !important }
-.meta { margin-top: 26px }
-.meta div { align-items: baseline }
-.meta dd { margin: 0; font: 400 19px/1.6 var(--r); color: var(--mid) }
-.try-it { margin-top: 56px }
-.try-it>h2 { margin: 0 var(--m) 24px }
-.dial { align-items: center; scroll-margin-top: 28px }
-.dial .side { padding-right: 0; white-space: nowrap }
+.try-it { margin-top: 40px }
+.dial { scroll-margin-top: 28px }
+.dial .side { padding-right: 24px }
+.dial h2 { margin: -4px 0 26px; color: var(--ink) }
 .go { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 14px;
   font: 600 19px/1.3 var(--f); color: var(--ink) }
 .go:before { content: ""; flex: none; width: 60px; height: 60px; background: var(--ink) no-repeat 50%/22px 28px;
@@ -38,11 +35,21 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M0 0h18v18H0z' fill='%230d0d0d'/%3E%3C/svg%3E") }
 .go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px }
 .go[disabled] { opacity: .5; cursor: default }
-.dial .note { margin: 0; font-size: 19px }
-.state { font: 500 21px/1.4 var(--f); color: var(--ink); max-width: 32em }
+.dial .note { margin: 16px 0 0; font: 400 16px/1.4 var(--f); color: var(--dim) }
+.dial .note:has(+.state:not(:empty)) { display: none }
+.state { margin-top: 16px; font: 500 17px/1.4 var(--f); color: var(--ink) }
 .state:empty { display: none }
-.note:not([hidden])+.state { margin-top: 4px }
-#turnstile:not(:empty) { margin-top: 14px }
+.show { min-width: 0 }
+.show .pc, .scope { height: clamp(170px,30vh,280px) }
+.said { position: relative; margin-top: 20px }
+.said .pl { font-size: 17px; color: var(--ink) }
+.said .tr { font: 500 clamp(22px,1.75vw,26px)/1.3 var(--f); letter-spacing: -.012em; color: var(--ink); max-width: 26em }
+.said .en { margin-top: 8px; font-size: 18px; line-height: 1.5; max-width: 36em }
+.scope { position: relative }
+.scope canvas { display: block; width: 100%; height: 100% }
+.scope span { position: absolute; left: 0; top: 0; padding: 0 8px 3px 0; background: var(--g); font-size: 16px; line-height: 1.2; color: var(--ink) }
+.scope span+span { top: calc(50% + 11px) }
+#turnstile:not(:empty) { margin-bottom: 16px }
 .try-it h3 { font-size: 19px; line-height: 1.4 }
 .words { margin-top: 40px }
 .words h3 { margin: 0 var(--m) 10px }
@@ -79,6 +86,9 @@
 .facts details ul { list-style: disc; padding-left: 1.1em; margin: 2px 0 12px }
 .facts details li { font: 400 18px/1.5 var(--r); color: var(--mid); margin: 0 0 .35em }
 .facts details p { font-size: 18px; margin: 0 0 14px }
+@media (min-width:761px) {
+  .said .pl { position: absolute; left: calc(-1*var(--ax)); top: 2px }
+}
 @media (min-width:1101px) {
   .panel .log { min-height: 300px }
   .kept { position: absolute; top: 0; right: var(--m); width: 25em; padding-left: 46px }
@@ -94,21 +104,26 @@
   .kept h3 { margin: 0; padding-right: 30px }
 }
 @media (min-width:761px) and (max-height:760px) {
-  .meta { margin-top: 14px }
-  .try-it { margin-top: 30px }
-  .try-it>h2 { margin-bottom: 14px }
+  .try-it { margin-top: 24px }
+  .dial h2 { margin-bottom: 14px }
+  .dial .note, .state { margin-top: 10px }
+  .show .pc, .scope { height: 176px }
   .words { margin-top: 26px }
 }
 @media (max-width:760px) {
-  .meta { margin-top: 16px }
-  .meta div { display: grid; grid-template-columns: 92px minmax(0,1fr) }
-  .meta dd { font-size: 17px; line-height: 1.45 }
   .try-it { margin-top: 34px }
-  .dial { scroll-margin-top: 14px }
-  .try-it>h2 { margin-bottom: 14px }
+  .dial { scroll-margin-top: -30px }
+  .dial h2 { margin: 0 0 14px }
+  .dial .side { padding: 0 }
+  .show { margin-top: 20px }
+  .show .pc, .scope { height: 132px }
+  .said { margin-top: 14px }
+  .said .pl { margin-bottom: 14px }
+  .live .words li:not([hidden])~li { display: none }  /* the next word to say: the talk needs the room */
+  .said .tr { font-size: 21px }
+  .said .en { font-size: 17px }
   .go:before { width: 52px; height: 52px }
-  .dial .note { margin-top: 12px; font-size: 17px }
-  .state { font-size: 19px; margin-top: 12px }
+  .dial .note, .state { margin-top: 12px }
   .words { margin-top: 28px }
   .words li { padding: 6px 0 }
   .words .side { display: block; font-size: 16px }
@@ -131,21 +146,25 @@
 <div class="ax open1"><p class="side"><span>Live demo</span></p><p>A short tea and coffee survey, the same shape as the phone surveys my production agent runs. No
       language model decides your answers: rules read them, and the page shows what it heard and what it
       wrote down.</p></div>
-<dl class="meta">
-<div class="ax"><dt class="side">Language</dt><dd>Turkish, English glosses on screen</dd></div>
-<div class="ax"><dt class="side">Length</dt><dd>Four questions, three minutes at most</dd></div>
-</dl>
-
 <section class="try-it" id="demo"
   data-worker="https://tr-voice-demo.dorukd.workers.dev"
   data-sitekey="0x4AAAAAAG81v5DYhtRGYhJT">
+<div class="ax dial" data-src="/assets/audio/demo-first-line.mp3" data-t0="0" data-d="8.4">
+<div class="side">
 <h2>Try it</h2>
-<div class="ax dial">
-<div class="side"><button class="go" id="start" type="button">Start the call</button></div>
-<div>
+<button class="go" id="start" type="button">Start the call</button>
 <p class="note" id="micnote">Uses your microphone. Your voice is not recorded.</p>
 <p class="state" id="state" role="status" aria-live="polite"></p>
+</div>
+<div class="show">
 <div id="turnstile"></div>
+<div id="first">
+<div class="pc"><img src="/assets/sound/demo-first-line.webp" alt="Spectrogram of the agent’s first line, 8 seconds"><span class="ph"></span></div>
+<div class="said"><button type="button" class="pl" aria-pressed="false"><span>Hear the first line<small>8&nbsp;seconds</small></span></button>
+<div><p class="tr" lang="tr">Merhaba! Ben bir anket asistanıyım. Bu bir demo, sesinizi kaydetmiyorum. Çayla kahve üzerine dört kısa soru sorabilir miyim?</p>
+<p class="en">Hello! I’m a survey assistant. This is a demo, I’m not recording your voice. May I ask you four short questions about tea and coffee?</p></div></div>
+</div>
+<div class="scope" id="scope" hidden><canvas role="img" aria-label="Both voices of this call as sound pictures, the agent above and you below"></canvas><span>Agent</span><span>You</span></div>
 </div>
 </div>
 <audio id="botaudio" autoplay hidden></audio>
@@ -196,6 +215,8 @@ English in the <a href="/work/phone-survey-agent/#listen">case study</a>.</p></d
 </div>
 
 <ul class="kv facts">
+<li class="ax"><b class="side">Language</b><p>Turkish, English glosses on screen</p></li>
+<li class="ax"><b class="side">Length</b><p>Four questions, three minutes at most</p></li>
 <li class="ax"><b class="side">Stack</b><p>Pipecat, Google Chirp 3 for hearing, a pre-rendered Gemini voice</p></li>
 <li class="ax"><b class="side">Your voice</b><div>
 <p>Transcribed live, not recorded or stored</p>
@@ -238,6 +259,7 @@ English in the <a href="/work/phone-survey-agent/#listen">case study</a>.</p></d
 
 <script type="module">
 import { newTally, count, summary } from "./tally.js";
+import { newScope } from "./scope.js";
 
 const PIN = { client: "1.19.0", daily: "1.8.0", small: "1.12.0" };
 const demo = document.getElementById("demo");
@@ -335,8 +357,22 @@ function fit() {
 }
 addEventListener("resize", fit);
 
+// The two voices, drawn. The call does not depend on it: whatever fails here leaves the words.
+let scope = null;
+function drawing(step) {
+  try { if (scope) step(scope); } catch { hideScope(); }
+}
+function hideScope() {
+  scope = null;
+  $("scope").hidden = true;
+}
+
 // The call moves to the top of the screen when the agent starts to speak.
 function showCall() {
+  $("first").hidden = true;
+  demo.classList.add("live");
+  $("scope").hidden = !scope;
+  drawing((s) => s.begin());
   $("panel").hidden = false;
   fit();
   dial.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -409,6 +445,10 @@ async function askForMicrophone() {
 
 async function start() {
   $("start").disabled = true;
+  $("first").querySelector("[aria-pressed=true]")?.click();  // the first line falls silent
+  // made inside the click, or a phone keeps it asleep
+  drawing((s) => s.remove());
+  try { scope = newScope($("scope").querySelector("canvas")); } catch { scope = null; }
   say("Asking for your microphone…");
   if (!(await askForMicrophone())) { $("start").disabled = false; return; }
   say("Loading the call client…");
@@ -450,7 +490,9 @@ async function start() {
     callbacks: {
       onTrackStarted: (track, participant) => {
         // the client hands over the agent's audio track; nothing plays it unless the page does
-        if (track.kind !== "audio" || participant?.local) return;
+        if (track.kind !== "audio") return;
+        drawing((s) => s.listen(track, participant?.local ? 1 : 0));
+        if (participant?.local) return;
         $("botaudio").srcObject = new MediaStream([track]);
         $("botaudio").play().catch(() => say("Click anywhere on the page to hear the agent."));
       },
@@ -465,6 +507,7 @@ async function start() {
         if (d?.type === "latency") {
           $("lat").textContent = `${(d.ms / 1000).toFixed(1)} s`;
           $("latnote").textContent = "measured by the agent, without your network";
+          drawing((s) => (s.blank ? hideScope() : s.latency(d.ms)));
           return;
         }
         if (d?.type !== "survey") return;
@@ -487,6 +530,8 @@ async function start() {
       },
       onDisconnected: () => {
         report();
+        demo.classList.remove("live");
+        drawing((s) => { s.end(); if (s.blank) hideScope(); });
         say(resting ? "The demo is resting for today: its daily speech budget is used up. Come back tomorrow." : "Call ended.");
         if (resting) { $("start").hidden = true; return; }
         $("start").disabled = false;
