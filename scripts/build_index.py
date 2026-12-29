@@ -131,6 +131,7 @@ def _scene(e: Entry) -> str:
         )
     return (
         f'<li data-show="two" data-in="{_word(e.went_in)}" data-out="{_word(e.came_out)}"{wrong}{picture}>'
+        f'<div class="slot" data-dots="flow"></div>'
         f'<p class="k">{html.escape(e.part)}, {_when(e)}</p>\n'
         f'<h3><a href="/blog/{e.slug}/">{e.title}</a></h3>\n<p>{e.summary}</p>{under}</li>'
     )

@@ -8,7 +8,7 @@
    and lets the script draw later, and the dots shake. Needs site.js (all, calm, play, stop, sound) and home.js (places, SIGN, THREE). */
 
 (() => {
-  const N = 9000, INK = [243, 243, 241], PINK = [255, 61, 110];
+  const N = innerWidth < 761 ? 6200 : 9000, INK = [243, 243, 241], PINK = [255, 61, 110];
   const f32 = () => new Float32Array(N);
   const X = f32(), Y = f32(), VX = f32(), VY = f32(), R = f32(), C = f32(), B = f32();     // where a dot is: place, speed, size, pink, light
   const TX = f32(), TY = f32(), TR = f32(), TC = f32(), TB = f32(), K = f32();             // where it should be, and how hard it is pulled
@@ -51,6 +51,7 @@
 
   /* The canvas goes into the part of the page that holds a place: as wide as the page, as tall as the window. Where dots
      are is counted from its corner, so when it moves they are counted again and stay where they were on the screen. */
+  const small = matchMedia("(max-width: 760px)");   // there nothing holds still, so the canvas stays in the page itself
   let home = null, base = null, moved = false;
   function settle(host, e) {
     const old = base, page = document.documentElement;
@@ -60,15 +61,14 @@
     canvas.style.width = page.clientWidth + "px";
     const top = getComputedStyle(host).position === "sticky" ? 0
       : Math.max(-(h.top + scrollY), Math.min(page.scrollHeight - h.top - scrollY - canvas.clientHeight, r.top + r.height / 2 - h.top - canvas.clientHeight / 2));
-    canvas.style.left = -h.left + "px";
-    canvas.style.top = top + "px";
+    canvas.style.transform = `translate(${Math.round(-h.left)}px,${Math.round(top)}px)`;   // not left and top: browsers count those as the page jumping
     fit();
     base = canvas.getBoundingClientRect();
     if (!old) return;
     let mid = 0;
     const right = old.left - base.left;
     for (let i = 0; i < N; i += 50) mid += Y[i] * 50 / N;
-    const from = mid + old.top - base.top, down = Math.max(-.4 * HH, Math.min(1.4 * HH, from)) - mid;   // after a jump they come from the edge, not from miles away
+    const down = Math.max(-.32 * innerHeight, Math.min(1.32 * innerHeight, mid + old.top)) - base.top - mid;   // from outside the window they come from its edge
     for (let i = 0; i < N; i++) { X[i] += right; TX[i] += right; Y[i] += down; TY[i] += down; }
   }
 
@@ -111,19 +111,22 @@
     return out;
   }
 
-  /* A worker spreads n points over a picture, more where it is brighter, and evens them out (Lloyd's method). */
+  /* A worker spreads n points over a picture, more where it is brighter, and evens them out (Lloyd's method). Each shape
+     is made twice: roughly, so that no phone waits for it, and once more when nothing else is asked for. */
   const worker = new Worker(URL.createObjectURL(new Blob([order + `
-onmessage = ({ data: { w, h, d, n } }) => {
-    const x = new Float32Array(n), y = new Float32Array(n), cells = [], S = 8;
+onmessage = ({ data: { w, h, d, n, turns, was } }) => {
+    const x = was ? was.x : new Float32Array(n), y = was ? was.y : new Float32Array(n), cells = [], S = 8;
+    if (!was) {
     for (let cy = 0; cy < h; cy += S) for (let cx = 0; cx < w; cx += S) cells.push([(cy / S) & 1 ? w - S - cx + (w % S ? S - w % S : 0) : cx, cy]);
     let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i];
     let run = 0, k = 0, rnd = 1; const next = () => (rnd = rnd * 16807 % 2147483647) / 2147483647;
     for (const [cx, cy] of cells) for (let j = cy; j < Math.min(h, cy + S); j++) for (let i = Math.max(0, cx); i < Math.min(w, cx + S); i++) {
       run += d[j * w + i] / sum * n; while (k < n && run > k + .5) { x[k] = i + next(); y[k] = j + next(); k++; } }
     while (k < n) { x[k] = x[k - 1]; y[k] = y[k - 1]; k++; }
+    }
     const g = Math.max(3, Math.sqrt(w * h / n)), gw = Math.ceil(w / g) + 1, gh = Math.ceil(h / g) + 1;
     const head = new Int32Array(gw * gh), link = new Int32Array(n), sx = new Float64Array(n), sy = new Float64Array(n), sw = new Float64Array(n);
-    for (let turn = 0; turn < 14; turn++) {
+    for (let turn = 0; turn < turns; turn++) {
       head.fill(-1); sx.fill(0); sy.fill(0); sw.fill(0);
       for (let i = 0; i < n; i++) { const c = (y[i] / g | 0) * gw + (x[i] / g | 0); link[i] = head[c]; head[c] = i; }
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -134,7 +137,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
         if (who >= 0) { sx[who] += px * v; sy[who] += py * v; sw[who] += v; } }
       for (let i = 0; i < n; i++) if (sw[i]) { x[i] = sx[i] / sw[i]; y[i] = sy[i] / sw[i]; }
     }
-    const by = Uint16Array.from(order(x, y, n)); postMessage({ x, y, by }, [x.buffer, y.buffer, by.buffer]); }`], { type: "text/javascript" })));
+    const by = was ? null : Uint16Array.from(order(x, y, n)); postMessage({ x, y, by }); }`], { type: "text/javascript" })));
   /* One shape at a time; the one the window needs goes first. */
   const jobs = [];
   let busy = null, drawing = false;
@@ -151,13 +154,18 @@ onmessage = ({ data: { w, h, d, n } }) => {
     let sum = 0;
     for (let i = 0; i < d.length; i++) sum += d[i];
     shape.cover = sum / 255 / (w * h);
-    shape.n = Math.round(Math.max(700, Math.min(N, gap)) * (innerWidth < 761 ? .6 : 1));
+    shape.n = Math.round(Math.max(700, Math.min(N, gap)) * (innerWidth < 761 ? .85 : 1));
     const done = (x, y, by) => {
-      Object.assign(shape, { ready: true, x: x.map(v => v / w), y: y.map(v => v / h), at: Uint16Array.from({ length: N }, (_, i) => by[Math.floor(rank[i] * shape.n / N)]),
+      if (by) {
+        shape.at = Uint16Array.from({ length: N }, (_, i) => by[Math.floor(rank[i] * shape.n / N)]);
+        jobs.push({ shape, done, again: true, ask: { w, h, d, n: shape.n, turns: 12, was: { x, y } } });
+      }
+      Object.assign(shape, { ready: true, x: x.map(v => v / w), y: y.map(v => v / h),
         b: Float32Array.from(x, (v, i) => d[(y[i] | 0) * w + (v | 0)] / 255) });
       if (shape.after) shape.after(shape);
     };
-    jobs.push({ shape, done, ask: { w, h, d, n: shape.n } });
+    const wait = jobs.findIndex(j => j.again);   // a new shape before a better one
+    jobs.splice(wait < 0 ? jobs.length : wait, 0, { shape, done, ask: { w, h, d, n: shape.n, turns: 2 } });
     send();
   };
 
@@ -241,6 +249,12 @@ onmessage = ({ data: { w, h, d, n } }) => {
     const u = t - T, v = G * T * .3, T2 = 2 * v / G;
     return u < T2 ? h - (v * u - G * u * u / 2) : h;
   };
+  /* When something falls. With reduced motion nothing does: it is simply down from then on. */
+  const falls = (t, at) => {
+    if (!still()) return at;
+    if (t > at && !scene.down) { scene.down = true; restless = clock; }
+    return t > at ? -9 : 99;
+  };
   const ramp = (t, a, b) => { const v = Math.max(0, Math.min(1, (t - a) / (b - a))); return v * v * (3 - 2 * v); };
 
   /* Puts a shape into a box. o: pink, light, head (where a sound is, 0 to 1), move(part) => [right, down] in pixels, sure (parts that follow exactly). */
@@ -282,7 +296,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
     const now = parts.findIndex(e => e.classList.contains("cur")), p = parts[now], a = +p.dataset.a, b = +p.dataset.b;
     const heard = sound && pressed && pressed.closest(".rec");
     if (heard) silent = sound.currentTime;
-    else if (!still() && !chosen && t > 1.1 && !sound) {
+    else if (!chosen && t > 1.1 && !sound) {
       silent += dt;
       if (silent > +rec.dataset.d) silent = 0;
       showLine(silent);
@@ -299,7 +313,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
   function amount(r, t) {
     const s = shape(AMOUNT.join(""), () => letters(AMOUNT, N));
     if (!s.ready) return false;
-    const from = still() ? -9 : 1.5, gone = t > from + .35;
+    const from = falls(t, 1.1), gone = t > from + .35;
     debt.dataset.on = gone ? 1 : 0;
     const w = Math.min(r.width, r.height / s.h * s.w), h = s.h * w / s.w, close = ramp(t, from + .3, from + .75), floor = debt.closest(".pin").getBoundingClientRect().bottom - base.top - h * .13 - 26, drop = fall(t - from, Math.max(20, floor - (r.top + (r.height + h) / 2 - h * .13)));
     const c = i => ramp(t, from + .35 + i * .12, from + .6 + i * .12);
@@ -315,7 +329,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
   function two(r, t, dt, item) {
     const d = item.dataset, heard = sound && item.contains(pressed), a = first(d), b = second(d);
     if (heard) scene.since = clock - 1.45;
-    const out = still() || (!heard && t > 1.6), s = out ? b : a;
+    const out = !heard && t > 1.6 && (b.ready || scene.out === true), s = out ? b : a;
     if (!s.ready) return false;
     const box = !out && s.sound ? { left: r.left, width: r.width, top: r.top + r.height * .2, height: r.height * .6 } : r;
     let head = -1;
@@ -336,23 +350,23 @@ onmessage = ({ data: { w, h, d, n } }) => {
         let gap = 0, at = 0;
         for (let q = 1; q < last.length; q++) { const d = s.y[last[q]] - s.y[last[q - 1]]; if (d > gap) { gap = d; at = (s.y[last[q]] + s.y[last[q - 1]]) / 2; } }
         for (let j = 0; j < s.n; j++) if (s.part[j] === 1 && s.y[j] < at) s.part[j] = 2;
-        s.width.push(0);
+        s.width[2] = 0;
       };
       return s;
     });
     if (!first.ready || !s.ready) return false;
-    const now = still() ? 9 : t, state = now < 1.3 ? 0 : 1, from = 2.7;
+    const state = t < 1.3 ? 0 : 1, from = falls(t, 2.7);
     if (scene.out !== state) { if (scene.out !== undefined) restless = clock; scene.out = state; }
     if (!state) { lay(first, r); return; }
-    const h = Math.min(r.height, r.width / s.w * s.h), c = 1 - ramp(now, from + .3, from + .7), floor = r.bottom - (r.top + (r.height - h) / 2) - h * .16;
-    lay(s, r, { move: i => i === 2 ? [0, fall(now - from, floor), 1, 1 - .5 * ramp(now, from + .5, from + 1)] : [0, 0, c] });
+    const h = Math.min(r.height, r.width / s.w * s.h), c = 1 - ramp(t, from + .3, from + .7), floor = r.bottom - (r.top + (r.height - h) / 2) - h * .16;
+    lay(s, r, { move: i => i === 2 ? [0, fall(t - from, floor), 1, 1 - .5 * ramp(t, from + .5, from + 1)] : [0, 0, c] });
   }
 
   /* The warning stops: it falls out of the picture. */
   function warning(r, t) {
     const s = shape("!", () => letters(["!"], 5000));
     if (!s.ready) return false;
-    const from = still() ? -9 : 1.4, h = Math.min(r.height, r.width / s.w * s.h), low = r.top + (r.height + h) / 2;
+    const from = falls(t, 1.4), h = Math.min(r.height, r.width / s.w * s.h), low = r.top + (r.height + h) / 2;
     lay(s, r, { pink: 1 });
     if (t > from) for (let i = 0; i < N; i++) {
       const wait = (low - TY[i]) / h * .5 + seed[i] * .3, pile = (seed[i] * 7919 % 1) ** 4 * h * .12, d = fall(t - from - wait, Math.max(1, low - TY[i] - pile));
@@ -366,7 +380,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
       TX[i] = r.left + (r.width - SIGN.w * k) / 2 + sx(i) * k; TY[i] = r.top + (r.height - k) / 2 + sy(i) * k; TC[i] = i < 2 ? 1 : 0; TB[i] = 1; K[i] = 0; TR[i] = own ? i < 2 ? Math.max(3, rad * 2.6) : Math.max(.8, rad) : 0; } },
     lines: one("67", () => drawn(900, 700, 6700, g => { for (let i = 0; i < 67; i++) { g.beginPath(); g.arc(45 + i % 10 * 90, 45 + Math.floor(i / 10) * 100, 31, 0, 7); g.fill(); } })),
     keys: (r, t) => { const s = shape("keys", () => letters(["1", " 2", " 3", "\n4", " 5", " 6", "\n7", " 8", " 9", "\n*", " 0", " #"], 8000)); if (!s.ready) return false;
-      const key = [4, 0, 8, 10][Math.floor(t / .55) % 4], on = t % .55 < .32 && !still() && t > .9; lay(s, r, { move: i => [0, 0, 0, on ? i === key ? 1 : .34 : .6] }); },
+      const key = [4, 0, 8, 10][Math.floor(t / .55) % 4], on = t % .55 < .32 && t > .9; lay(s, r, { move: i => [0, 0, 0, on ? i === key ? 1 : .34 : .6] }); },
     nis: one("nis", () => letters(["NİS."])),
     tr: one("tr", () => letters(["tr"])),
     end: r => { const c = r.left + r.width / 2, d = r.top + r.height / 2; for (let i = 0; i < N; i++) { const a = i * 2.399963, q = Math.sqrt(i / N) * r.width / 2; TX[i] = c + Math.cos(a) * q; TY[i] = d + Math.sin(a) * q; TR[i] = 1; TC[i] = 0; TB[i] = 1; K[i] = 0; } },
@@ -381,14 +395,17 @@ onmessage = ({ data: { w, h, d, n } }) => {
     let best = null, near = 1e9;
     for (const e of spots) {
       const r = e.getBoundingClientRect();
-      if (!r.width) continue;
+      if (!r.width || (scene.e && scene.e !== e && (r.top > innerHeight * .96 || r.bottom < innerHeight * .04))) continue;   // not in the window
       const off = Math.abs(r.top + r.height / 2 - mid) * (scene.e === e ? .82 : 1);
       if (off < near) { near = off; best = { e, r }; }
     }
     let name = best.e.dataset.dots, item = null;
     const flow = best.e.closest(".flow");
-    if (flow) {   // a column of things beside one picture: the one level with the picture
-      const line = innerWidth < 761 ? innerHeight * .66 : mid;
+    if (best.e.className === "slot") {   // on a phone each thing has its own place, above its words
+      item = best.e.parentElement;
+      name = item.dataset.show;
+    } else if (flow) {   // a column of things beside one picture: the one level with the picture
+      const line = mid;
       let d = 1e9;
       all("[data-show]", flow).forEach(s => {
         const r = s.getBoundingClientRect(), off = r.top > line ? r.top - line : r.bottom < line ? line - r.bottom : 0;
@@ -409,10 +426,20 @@ onmessage = ({ data: { w, h, d, n } }) => {
     const dt = Math.min(.034, (now - last) / 1000 || .016);
     last = now;
     clock += dt;
-    const at = look(), host = at.e.closest(".pin, .fig, .hero, footer");
-    if (host !== home || moved) { settle(host, at.e); moved = false; }
+    let at = look();
+    if (scene.e && (at.e !== scene.e || at.item !== scene.item)) {   // the old shape stays in its place until the new one is there
+      const now = scene;
+      scene = { ...at };
+      drawing = true;
+      const there = DRAW[at.name](at.r, 0, 0, at.item) !== false;
+      drawing = false;
+      scene = now;
+      if (!there) at = { e: now.e, r: now.e.getBoundingClientRect(), name: now.name, item: now.item };
+    }
+    const host = small.matches ? document.body : at.e.closest(".pin, .fig, .hero, footer");
+    if (host !== home || moved || (small.matches && at.e !== scene.e)) { settle(host, at.e); moved = false; }
     base = canvas.getBoundingClientRect();
-    const seen = at.r.bottom > -60 && at.r.top < innerHeight + 60, ax0 = mx - base.left, ay0 = my - base.top;
+    const seen = at.r.bottom > -60 && at.r.top < innerHeight + 60, level = (at.r.top + at.r.height / 2) / innerHeight, ax0 = mx - base.left, ay0 = my - base.top;
     at.r = new DOMRect(at.r.left - base.left, at.r.top - base.top, at.r.width, at.r.height);   // counted from the canvas
     if (at.name !== scene.name || at.e !== scene.e || at.item !== scene.item) {
       if (scene.item) scene.item.classList.remove("cur");
@@ -426,6 +453,9 @@ onmessage = ({ data: { w, h, d, n } }) => {
     scene.top = at.r.top; scene.x = at.r.left;
     if (down || right) for (let i = 0; i < N; i++) { X[i] += right; Y[i] += down; }
 
+    // Nothing happens before it can be seen: the clock of a scene starts when its place is well inside the window.
+    if (level > .08 && level < .78) scene.here = true;
+    if (!scene.here && !sound) scene.since = clock;
     drawing = true;
     const t = clock - scene.since, ok = DRAW[scene.name](at.r, t, dt, at.item) !== false;
     drawing = false;
@@ -437,6 +467,8 @@ onmessage = ({ data: { w, h, d, n } }) => {
       restless = clock + .25;
     }
     const flying = clock - restless, calmNow = still(), steps = dt > .02 ? 3 : 2, h = dt / steps, wave = clock * 1.3;
+    const swell = calmNow || scene.name === "call" ? 0 : (scene.name === "sign" ? .14 : .07) * (small.matches ? 2 : 1);
+    const push = scene.name === "end" ? 0 : scene.name === "sign" ? 7 : 30, f = Math.min(1, dt * (calmNow ? 7 : 11));
     if (ok || flying < 1) for (let i = 0; i < N; i++) {
       const own = seed[i], go = calmNow ? 1 : ramp(flying, own * .28, own * .28 + .35);
       let k = (55 + own * 75) * go + 3;
@@ -444,7 +476,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
       const tx = TX[i], ty = TY[i];
       let ax = 0, ay = 0;
       const px = tx - ax0, py = ty - ay0, q = px * px + py * py;
-      if (q < 6400 && scene.name !== "end") { const m = Math.sqrt(q) + .01, f = (1 - m / 80) ** 2 * (scene.name === "sign" ? 7 : 30); ax = px / m * f; ay = py / m * f; }
+      if (q < 6400 && push) { const m = Math.sqrt(q) + .01, by = (1 - m / 80) ** 2 * push; ax = px / m * by; ay = py / m * by; }
       const gx = tx + ax, gy = ty + ay;
       if (calmNow) { X[i] = gx; Y[i] = gy; }
       else {
@@ -456,8 +488,10 @@ onmessage = ({ data: { w, h, d, n } }) => {
         }
         X[i] = x; Y[i] = y; VX[i] = u; VY[i] = v;
       }
-      const breath = calmNow || scene.name === "call" ? 1 : 1 + (scene.name === "sign" ? .14 : .07) * Math.sin(tx * .011 + ty * .007 - wave * 2), f = calmNow ? 1 : Math.min(1, dt * 11);
-      R[i] += (TR[i] * breath - R[i]) * f; C[i] += (TC[i] - C[i]) * f; B[i] += (TB[i] - B[i]) * f;
+      const breath = swell ? 1 + swell * Math.sin(tx * .011 + ty * .007 - wave * 2) : 1;
+      if (calmNow && flying < .7) R[i] = TR[i] * ramp(flying, own * .4, own * .4 + .3);
+      else R[i] += (TR[i] * breath - R[i]) * f;
+      C[i] += (TC[i] - C[i]) * f; B[i] += (TB[i] - B[i]) * f;
     }
     let n = 0;
     for (let i = 0; i < N; i++) {
@@ -465,7 +499,7 @@ onmessage = ({ data: { w, h, d, n } }) => {
       data[n++] = X[i]; data[n++] = Y[i]; data[n++] = R[i]; data[n++] = C[i]; data[n++] = B[i];
     }
     paint(n);
-    if ((seen && !calmNow) || flying < 2.5 || !ok || (sound && !sound.paused)) wake();
+    if (seen || flying < 2.5 || !ok || (sound && !sound.paused)) wake();
   }
   function wake() { if (!asked && !document.hidden) asked = requestAnimationFrame(frame); }
 
@@ -485,7 +519,8 @@ onmessage = ({ data: { w, h, d, n } }) => {
       chosen = true;
       return play(rec, rec.querySelector("button.pl"), +p.dataset.a + (e.clientX - r.left) / r.width * (p.dataset.b - p.dataset.a), +rec.dataset.d);
     }
-    scene.since = clock; scene.out = undefined; restless = clock;   // once more
+    scene.since = clock; scene.out = undefined; scene.down = false; restless = clock;   // once more
+    if (e.pointerType !== "mouse") { mx = e.clientX; my = e.clientY; setTimeout(() => { mx = my = -999; }, 320); }
   });
   canvas.addEventListener("webglcontextlost", e => e.preventDefault());   // a phone may take it back in the background
   canvas.addEventListener("webglcontextrestored", () => { start(); fit(); wake(); });

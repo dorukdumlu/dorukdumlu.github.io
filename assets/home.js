@@ -120,7 +120,7 @@ all("[data-sign]").forEach(sign => {
   document.addEventListener("reading", e => { clearTimeout(demo); demoRan = true; show(e.detail); });
 
   /* Once, without a sound, the first time the sign is in view: what the patch does. */
-  if (!calm.matches) new IntersectionObserver((seen, watch) => {
+  new IntersectionObserver((seen, watch) => {
     if (!seen.some(s => s.isIntersecting)) return;
     watch.disconnect();
     if (demoRan || sound) return;

@@ -1,6 +1,6 @@
 /* The first page with the moving dots (field.js). Everything shared is in site.css. */
 
-.field { position: absolute; height: 100vh; max-width: none; pointer-events: none; z-index: 5 }   /* field.js says where */
+.field { position: absolute; left: 0; top: 0; height: 100vh; max-width: none; pointer-events: none; z-index: 5 }   /* field.js says where */
 @supports (height: 100lvh) { .field { height: 100lvh } }
 .sign canvas { opacity: 0 }
 .tip { z-index: 6 }
@@ -31,7 +31,8 @@
 .debt:not([data-on]) .say { display: block }
 .debt[data-on="0"] .x, .debt[data-on="1"] .say p:not(.x) { opacity: 0; transform: translateY(14px) }
 
-/* Things in a column, the dots beside them show the one you read */
+/* Things in a column, the dots beside them show the one you read. On a phone each has its own place, .slot */
+.slot { display: none }
 .flow { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: clamp(40px,6vw,100px); margin: 0 var(--m) }
 .flow li[data-show] { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start }
 .two2 li[data-show] { min-height: 50vh }
@@ -84,42 +85,46 @@ footer .side { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 12vh; 
   .hero .who p { order: 5; margin-top: 30px }
   .hero .do { order: 6 }
 
-  .stage { margin-top: 70px }
-  .stage:after { height: 55svh }
-  .stage .pin { min-height: 100svh; padding: 18px 0; justify-content: flex-start }
+  /* Nothing holds still and nothing slides under anything: a picture and its words move together, the dots fly on. */
+  body { position: relative }
+  .field { height: 170vh !important; z-index: -1 }   /* behind the words: they can be read while dots fly by */
+  .stage { margin-top: 90px }
+  .stage:after { display: none }
+  .stage .pin { position: static; min-height: 0; padding: 0 }
   .stage h2 { font-size: 28px }
   .rec { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 0 var(--m) }
-  .vo { grid-column: 1/3; grid-row: 1; height: 36svh; margin: 12px calc(10px - var(--m)) 0 }
-  .voice .pts { grid-column: 2; grid-row: 2; margin: 12px 0 0; text-align: right }
+  .under { display: contents }
+  .under .did2 { grid-column: 1/3; grid-row: 1; margin: 16px 0 0 }
+  .vo { grid-column: 1/3; grid-row: 2; height: 36svh; margin: 26px calc(10px - var(--m)) 0 }
+  .voice .pts { grid-column: 2; grid-row: 3; margin: 14px 0 0; text-align: right }
   .voice .pts span { display: none }
   .voice .pts .cur { display: block }
-  .under { display: contents }
-  .under .pl { grid-column: 1; grid-row: 2; justify-self: start; margin-top: 12px; font-size: 18px }
-  .under .lines { grid-column: 1/3; grid-row: 3; margin-top: 16px; align-self: start }
+  .under .pl { grid-column: 1; grid-row: 3; justify-self: start; margin-top: 14px; font-size: 18px }
+  .under .lines { grid-column: 1/3; grid-row: 4; margin-top: 16px; align-self: start }
   .under .lines .tr { font-size: 19px !important; line-height: 1.28 }
   .under .lines .en { font-size: 16px !important; line-height: 1.4; margin-top: 6px !important }
-  .under .did2 { grid-column: 1/3; grid-row: 4; margin: 34px 0 0 }
 
-  .owed .pin { justify-content: center; padding-bottom: 12svh }
-  .am { height: 27vw; margin: 9svh 10px 0 }
-  .debt .ax { margin-top: 7svh }
+  .owed { margin-top: 50px }
+  .owed .pin { position: relative; padding-bottom: 80px }
+  .am { height: 27vw; margin: 44px 10px 0 }
+  .debt .ax { margin-top: 40px }
   .debt .side { font-size: 18px }
   .say { margin-top: 16px }
   .say b { font-size: 33px; line-height: 1.1 }
 
-  .flow { display: flex; flex-direction: column-reverse; isolation: isolate }
-  .flow .fig { height: 45svh; background: var(--g); z-index: 2; margin: 0 calc(-1*var(--m)); padding: 14px 10px 0 }
-  .flow .fig:after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 26px; background: linear-gradient(var(--g),transparent) }
-  .flow .fig>div { height: 37svh }
-  .flow li[data-show] { min-height: 58svh; justify-content: flex-start; padding-top: 34px }
-  .two2 li[data-show] { min-height: 46svh }
-  .flow li[data-show]:not(.cur) { opacity: .3 }
+  .flow { display: block }
+  .flow .fig { display: none }
+  .flow .slot { display: block; width: calc(100% + 2*var(--m) - 20px); height: 34svh; margin: 0 calc(10px - var(--m)) 22px; cursor: pointer }
+  .flow li[data-show], .two2 li[data-show] { min-height: 0; display: block; padding-top: 66px }
+  .flow li[data-show]:not(.cur) { opacity: 1 }
+  .two2 .slot { height: 25svh }
   .flow h3 { font-size: 27px }
   .flow p { font-size: 18px; margin-top: 10px }
   .flow .k { margin: 0 0 6px }
   .flow .cap, .flow .pr { margin-top: 18px }
-  .flow .hd { padding: 60px 0 0 }
-  .flow .end { padding-bottom: 60px }
+  .flow .hd { padding: 96px 0 0 }
+  .flow .hd+li[data-show] { padding-top: 40px }
+  .flow .end { padding: 34px 0 0 }
   .chg { margin-top: 8px }
   .chg summary { padding: 11px 0 }
 

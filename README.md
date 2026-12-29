@@ -81,9 +81,10 @@ After a change to a file in `assets/`, raise the `?v=` in every page that loads 
 
 ### The moving dots on the home page
 
-`assets/field.js` draws one field of 9,000 dots over the page (WebGL; a plain canvas where there is none), and
-`assets/home.css` leaves the room for it. The dots of the big "3." (`assets/home.js`: one for each ordinal I tested) fly
-down the page and take the shape of the thing being read. With reduced motion on they are simply there.
+`assets/field.js` draws one field of dots over the page: 9,000 of them, 6,200 on a phone. It uses WebGL, or a plain
+canvas where there is none. `assets/home.css` leaves the room for it. The dots of the big "3." (`assets/home.js`: one
+for each ordinal I tested) fly down the page and take the shape of the thing being read. With reduced motion on they
+fade from one shape to the next.
 
 - `data-dots` marks the places where the dots may stand, `data-show` the things in a column beside such a place.
 - `data-show="two"` needs no code. `data-in` and `data-out` are the words before and after; `|` starts a new line.
@@ -92,8 +93,9 @@ down the page and take the shape of the thing being read. With reduced motion on
   the post's header.
 - The canvas sits inside the part of the page whose dots it draws, and moves to the next one with them. Do not fix it
   to the window: a phone scrolls the page before the script draws, and the dots shake (they did, on 29 December).
-- On a phone the picture stays at the top of the screen and the text runs under it. Look at 390 by 664, which is what
-  Safari leaves of an iPhone, not at 390 by 844.
+- On a phone nothing holds still: each thing has its picture above its words (`.slot`), both scroll together, and the
+  dots fly on behind the words. A scene starts when its place is well inside the window, or a quick thumb misses it.
+  Look at 390 by 664, which is what Safari leaves of an iPhone, not at 390 by 844.
 
 The fonts in `assets/fonts/` are subsets served from here, under the SIL Open Font License
 ([assets/fonts/OFL.txt](assets/fonts/OFL.txt)). `zero.woff2` holds one character: Atkinson's zero without its slash.
