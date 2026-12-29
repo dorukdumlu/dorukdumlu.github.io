@@ -62,8 +62,9 @@ and the CV share `assets/og.png`: `build_og.py home`, from `templates/og.html`.
 
 ## How the pages look
 
-One stylesheet, `assets/site.css`, and one script, `assets/site.js`, for every page. Two exceptions: the home page
-also has `assets/home.js` for the big "3.", and the voice demo (`work/voice-demo/`) keeps its own style.
+One stylesheet, `assets/site.css`, and one script, `assets/site.js`, for every page. Two pages add to them: the home
+page has `assets/home.js` for the big "3.", and the voice demo (`work/voice-demo/`) has the few rules a live call needs
+in the page itself.
 
 - One line runs down every page: names, times and buttons to its left, sound and words to its right.
 - Pink means wrong and nothing else.
@@ -75,13 +76,13 @@ also has `assets/home.js` for the big "3.", and the voice demo (`work/voice-demo
 - A sound is an element with `data-src`; `assets/site.js` says what the other `data-` attributes mean. Its picture
   is drawn by `python scripts/build_sound_picture.py` (needs numpy, Pillow and ffmpeg).
 - `scripts/typeset.py` curls the quotes and keeps a number on one line with its unit in posts and lists. It changes
-  no word. `index.html`, the case study, the CV and `404.html` are written by hand, quotes and all.
+  no word. `index.html`, the case study, the voice demo, the CV and `404.html` are written by hand, quotes and all.
 
 After a change to `site.css`, `site.js` or `home.js`, raise the `?v=` in every page that loads it.
 
 The fonts in `assets/fonts/` are subsets served from here, under the SIL Open Font License
 ([assets/fonts/OFL.txt](assets/fonts/OFL.txt)). `zero.woff2` holds one character: Atkinson's zero without its slash.
-Syne is used by the printed CV and the voice demo.
+Syne is used by the printed CV.
 
 ## The CV
 
