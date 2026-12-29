@@ -163,7 +163,7 @@ class Html(unittest.TestCase):
 class Build(unittest.TestCase):
     def test_every_post_uses_the_shared_stylesheet(self):
         tpl = (ROOT / "templates" / "post.html").read_text(encoding="utf-8")
-        link = re.compile(r'<link rel="stylesheet" href="/assets/post\.css(\?v=\d+)?">')
+        link = re.compile(r'<link rel="stylesheet" href="/assets/site\.css(\?v=\d+)?">')
         self.assertRegex(tpl, link)
         for page in (ROOT / "blog").glob("*/index.html"):
             text = page.read_text(encoding="utf-8")

@@ -1,10 +1,11 @@
-"""Write the blog index, the RSS feed and the sitemap from the built posts.
+"""Write the blog index, the list on the home page, the RSS feed and the sitemap from the built posts.
 
     python scripts/build_index.py
 
 Reads every blog/<slug>/index.html (title from og:title, summary from the meta description, date from
-article:published_time), newest first, and writes blog/index.html, feed.xml and sitemap.xml.
-Run it after build_post.py. Standard library only.
+article:published_time), and posts/<slug>.md for the part of the pipeline and for what went in and what came out.
+Writes blog/index.html, feed.xml and sitemap.xml, and the list between the two "writing" comments in index.html.
+Run it after build_post.py.
 """
 
 from __future__ import annotations
@@ -16,6 +17,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from postlib import read_post  # noqa: E402
+from typeset import typeset  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://dorukdumlu.com"
 # Cloudflare Web Analytics beacon; the token is public (it ships in every page).
@@ -24,13 +29,11 @@ ANALYTICS = (
     "data-cf-beacon='{\"token\": \"3a0946388c7f445d8ddcd58e72b1080e\"}'></script>"
 )
 PAGES = ["/", "/work/phone-survey-agent/", "/work/voice-demo/", "/cv/", "/blog/"]  # non-post pages for the sitemap
-# The posts a newcomer should open first, above the dated list. Same four as the Writing list on the home page.
-START = [
-    ("asr-nonspeech-streaming", "Turn-taking"),
-    ("esl-content-length-bytes", "Telephony"),
-    ("tts-numbers", "Text to speech"),
-    ("one-dot-three-bugs", "The whole pipeline"),
-]
+# The posts a newcomer should open first, above the others. The first three are also on the home page.
+START = ["asr-nonspeech-streaming", "esl-content-length-bytes", "tts-numbers", "one-dot-three-bugs"]
+ON_HOME = 3
+HOME_LIST = re.compile(r"(<!-- writing: [^>]*-->\n)[\s\S]*?(?=<!-- /writing -->)")
+WORDS = "no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()
 
 
 @dataclass
@@ -40,6 +43,9 @@ class Entry:
     summary: str  # HTML-escaped, as in the page
     date: str  # YYYY-MM-DD
     minutes: str = ""  # reading time, when the page shows one
+    part: str = ""  # where in the pipeline it goes wrong
+    went_in: str = ""  # what the machine was given: "text | gloss" with flags, see postlib.py
+    came_out: str = ""  # what came back
 
     @property
     def url(self) -> str:
@@ -57,7 +63,9 @@ def read_entries(root: Path = ROOT) -> list[Entry]:
     entries = []
     for page_path in sorted((root / "blog").glob("*/index.html")):
         page = page_path.read_text(encoding="utf-8")
-        minutes = re.search(r"(\d+) min read", page)
+        minutes = re.search(r"<span>(\d+)(?: |&nbsp;)min</span>", page)
+        source = root / "posts" / f"{page_path.parent.name}.md"
+        meta = read_post(source).meta if source.is_file() else {}
         entries.append(
             Entry(
                 slug=page_path.parent.name,
@@ -65,22 +73,67 @@ def read_entries(root: Path = ROOT) -> list[Entry]:
                 summary=_meta(page, "name", "description"),
                 date=_meta(page, "property", "article:published_time"),
                 minutes=minutes.group(1) if minutes else "",
+                part=meta.get("part", ""),
+                went_in=meta.get("went_in", ""),
+                came_out=meta.get("came_out", ""),
             )
         )
     return sorted(entries, key=lambda e: (e.date, e.slug), reverse=True)
 
 
-def blog_index(entries: list[Entry]) -> str:
+def word(n: int) -> str:
+    return WORDS[n] if n < len(WORDS) else str(n)
+
+
+def _said(line: str) -> str:
+    """One side of a pair, "[flag] text | gloss"."""
+    flags = re.match(r"(?:\[(?:person|wrong|en)\] *)*", line).group(0)
+    text, _, gloss = (x.strip() for x in line[len(flags) :].partition("|"))
+    look = " ".join(c for c, flag in (("x", "[wrong]"), ("hu", "[person]")) if flag in flags)
+    small = f"<small>{gloss}</small>" if gloss else ""
+    lang = "en" if "[en]" in flags else "tr"
+    shown = f' class="{look}"' if look else ""
+    return f'<span{shown}><b lang="{lang}">{text}</b>{small}</span>'
+
+
+def pair(e: Entry) -> str:
+    """What went in and what came out, side by side."""
+    return _said(e.went_in) + _said(e.came_out) if e.went_in else ""
+
+
+def _row(e: Entry) -> str:
+    day = datetime.strptime(e.date, "%Y-%m-%d")
+    when = f"{day.day} {day:%B}" + (f", {e.minutes} min" if e.minutes else "")
+    sides = f'<span class="io">{pair(e)}</span>' if e.went_in else ""
+    return (
+        f'<li><a class="ax" href="/blog/{e.slug}/"><span class="side"><span>{html.escape(e.part)}</span><span>{when}</span></span>\n'
+        f'<span class="p3"><span class="w"><b>{e.title}</b><small>{e.summary}</small></span>{sides}</span></a></li>'
+    )
+
+
+def listing(entries: list[Entry], name: str = "", columns: str = "") -> str:
+    head = f'<li class="ax hd"><b class="side">{name}</b><span class="p3"><span></span><span>{columns}</span></span></li>'
+    return "\n".join(['<ol class="tb">', head, *map(_row, entries), "</ol>"])
+
+
+def _start(entries: list[Entry]) -> list[Entry]:
     by_slug = {e.slug: e for e in entries}
-    start = "\n".join(
-        f'<li><a href="/blog/{slug}/"><span>{topic}</span>{by_slug[slug].title}</a></li>'
-        for slug, topic in START
-        if slug in by_slug
-    )
-    items = "\n".join(
-        f'<li><p class="when"><time datetime="{e.date}">{e.date}</time>{f" · {e.minutes} min read" if e.minutes else ""}</p><a href="/blog/{e.slug}/">{e.title}</a><p>{e.summary}</p></li>'
-        for e in entries
-    )
+    return [by_slug[s] for s in START if s in by_slug]
+
+
+def home(page: str, entries: list[Entry]) -> str:
+    """The home page with its list of posts written again."""
+    first = listing(_start(entries)[:ON_HOME], columns="What went in, what came out")
+    new = f'{first}\n<p class="more"><a href="/blog/">All {word(len(entries))} posts</a></p>\n'
+    return HOME_LIST.sub(lambda m: m.group(1) + typeset(new), page)
+
+
+def blog_index(entries: list[Entry]) -> str:
+    start = _start(entries)
+    others = [e for e in entries if e not in start]
+    lists = listing(start, "Start here", "What went in, what came out")
+    lists += "\n" + listing(others, f"The other {word(len(others))}")
+    body = typeset(f'<h1 class="ttl">What goes wrong when a phone agent speaks Turkish, measured</h1>\n{lists}')
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -100,30 +153,16 @@ def blog_index(entries: list[Entry]) -> str:
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
-<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=5">
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
 </head>
 <body>
-<header class="top">
-<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
-<a class="lbl" href="/feed.xml">RSS</a>
-</header>
-<div class="hero">
-<p class="kicker">{len(entries)} posts</p>
-<h1>What goes wrong when a phone agent speaks Turkish, measured</h1>
-</div>
-<main class="post">
-<h2 id="start">Start here</h2>
-<ul class="start" aria-labelledby="start">
-{start}
-</ul>
-<h2 id="all">All posts</h2>
-<ol class="posts">
-{items}
-</ol>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="page">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
+<main>
+{body}
 </main>
-<footer class="site"><a href="/">Doruk Dumlu</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
 {ANALYTICS}
 </body>
 </html>
@@ -184,9 +223,11 @@ def write(path: Path, text: str) -> None:
 def main() -> int:
     entries = read_entries()
     write(ROOT / "blog" / "index.html", blog_index(entries))
+    front = ROOT / "index.html"
+    write(front, home(front.read_text(encoding="utf-8"), entries))
     write(ROOT / "feed.xml", feed(entries))
     write(ROOT / "sitemap.xml", sitemap(entries))
-    print(f"wrote blog/index.html, feed.xml, sitemap.xml ({len(entries)} posts)")
+    print(f"wrote blog/index.html, index.html, feed.xml, sitemap.xml ({len(entries)} posts)")
     return 0
 
 

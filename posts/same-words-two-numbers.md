@@ -3,14 +3,12 @@ title: Every word was right and the number was still wrong
 date: 2026-12-27
 slug: same-words-two-numbers
 status: published
+part: Speech to text
+went_in: [person] yedi yüz yirmi dört yüz elli üç
+came_out: [en] 720 453 or 724 153 | both are possible
 summary: The same Turkish words can be 720 453 or 724 153, and a small language model usually picks one without asking. A short function returns both. The agent reads one back digit by digit, and the other one if the caller says no.
 description: The same Turkish words can be two different customer numbers, and French, Italian and Korean have it too. How often it happens on phone calls, a function that returns both numbers, and how to read them back.
 related_prs:
-stats:
-  - 20 of 161 | phone turns with a long number whose words fit two numbers
-  - 5 of 20 | of those turns where the greedy reading was wrong
-  - 42 of 48 | tries where a small language model saved one number without asking
-  - 3 of 161 | turns that need a second read-back for this, with Deepgram's words
 blocked:
 notes:
   - Rewritten on 2026-12-27 after a review. The function in the version before found nothing in 92 of 161 whole turns.

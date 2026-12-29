@@ -7,7 +7,8 @@ Exits 1 and prints one line per problem:
 - a link, image, script, font or sound that points at a file this repo does not have,
 - a #section link with no such id on the page,
 - a page of posts/<slug>.md that differs from what build_post.py would write now,
-- blog/index.html, feed.xml or sitemap.xml that differ from what build_index.py would write now,
+- blog/index.html, the list on the home page, feed.xml or sitemap.xml that differ from what build_index.py would
+  write now,
 - with --external, an outside link that does not open.
 """
 
@@ -27,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://dorukdumlu.com"
-SKIP = {"_preview", "templates", "drafts", ".git", "node_modules"}
+SKIP = {"_preview", "templates", "figures", "drafts", ".git", "node_modules"}
 # href, src, data-src and friends, plus the share image and canonical address in the head
 ATTR = re.compile(r'\s(?:href|src|poster|data-src|data-[a-z-]*(?:audio|src))="([^"]*)"')
 META = re.compile(r'<meta property="og:(?:image|url)" content="([^"]*)"')
@@ -110,12 +111,13 @@ def check_built(root: Path) -> list[str]:
     entries = build_index.read_entries(root)
     for name, text in [
         ("blog/index.html", build_index.blog_index(entries)),
+        ("index.html", build_index.home((root / "index.html").read_text(encoding="utf-8"), entries)),
         ("feed.xml", build_index.feed(entries)),
         ("sitemap.xml", build_index.sitemap(entries)),
     ]:
         if differs(root / name, text):
             problems.append(f"{name}: run build_index.py")
-    for slug, _ in build_index.START:
+    for slug in build_index.START:
         if not (root / "blog" / slug / "index.html").is_file():
             problems.append(f"build_index.py START: no post at blog/{slug}/")
     return problems

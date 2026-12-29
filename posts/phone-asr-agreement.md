@@ -3,6 +3,9 @@ title: Two Whisper models agreeing is not a label on phone audio
 date: 2026-12-08
 slug: phone-asr-agreement
 status: published
+part: Speech to text
+went_in: [person] [en] I could not tell | what the caller said
+came_out: evet | yes, the label it got
 summary: I labelled Turkish phone-call answers automatically, most of them because two Whisper models agreed. In a random check of 30 labels, 3 were clips where I could not tell what the caller said. The two models had agreed on 2 of the 3, and a wav2vec2 model agreed with neither.
 description: I labelled Turkish phone answers where two Whisper models agreed. In a random check of 26 such labels, I could not make out 2 of the clips myself.
 related_prs:

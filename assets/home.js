@@ -1,557 +1,152 @@
-// Home page: scroll progress, section label, menu, link wipe, and a particle field that changes shape
-// with the section in view. Plain WebGL 1, no libraries. Without WebGL the page is the same minus the field.
-(() => {
-  "use strict";
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const sections = Array.from(document.querySelectorAll("[data-shape]"));
-  const label = document.getElementById("section-label");
-  const progress = document.getElementById("progress");
-  const menuBtn = document.getElementById("menu-btn");
-  const menu = document.getElementById("menu");
+/* The sign on the first page: "3." drawn with one dot for each Turkish ordinal I tested, 6,131 of them.
+   Pink: espeak-ng reads it wrong. With the patch the change runs outward from the period; the two that start with 0
+   stay wrong. Point at a dot to see its phrase. Needs site.js (all, calm). */
 
-  // ---- menu ----
-  function setMenu(open) {
-    menu.classList.toggle("open", open);
-    document.body.classList.toggle("menu-open", open);
-    menuBtn.setAttribute("aria-expanded", String(open));
-  }
-  menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
-  menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+/* xy: x and y of every dot as 16-bit numbers, 0 to 1.2 times the height; ph: "phrase*count", in the order of the dots;
+   c: the middle of the period; w: width over height. */
+const SIGN = {
+  n: 6131, w: 1.1009, c: [0.9869, 0.8746],
+  ph: "0. satıra|0. şekil|1. anıtsal|1. baskı*2|1. binyılda|1. bitirerek|1. bölgede|1. bölüm|1. bölümünün|1. c|1. cilt*2|1. cümlede*2|1. cümledeki|1. d4|1. daire|1. dakikada|1. derecede|1. divisjon*2|1. dönem*19|1. döneminden*3|1. geldi|1. haftasında|1. kafa|1. kattan|1. kaç|1. kez*2|1. klibi|1. klip|1. kontu|1. lig*2|1. lig'e|1. liga*6|1. lige*6|1. maddedeki|1. maddesi*2|1. maddesinde|1. masada*2|1. maç*6|1. maçlar|1. maçta|1. mektubunun|1. nesil*3|1. olarak*4|1. oldu*4|1. olmasından|1. olur|1. oturumunda|1. parti|1. puan;2*5|1. raund|1. raundda|1. rauntun|1. sekreter|1. sekreteri|1. seri|1. seride*3|1. seviyeden|1. seviyeye|1. sezon*28|1. sezonunun|1. seçim*12|1. sınıf*4|1. sınıfa*2|1. sınıflar|1. sıra*2|1. sırada*7|1. sıradan|1. sıraya|1. sırayı|1. takımın|1. torbada*2|1. torbadaki|1. torbadan|1. torbayı|1. tur*2|1. turda*2|1. ve*23|1. yardımcısı*6|1. yarı*4|1. yarışmacının|1. yy*2|1. yüzyıl*18|1. yüzyıla*2|1. yüzyılda*22|1. yüzyıldan|1. yüzyılın*3|1. yılından|1. çeyrek|1. ön|1. ünitesi|2. albümü*2|2. albümüdür|2. antrenmanına|2. arrondissement|2. ayak|2. açıklamada|2. aşamasında|2. b|2. bas|2. baskı*4|2. bin|2. binyıl|2. binyılda*5|2. binyıldan|2. bitiren|2. bitirerek|2. bitirmesine|2. bitirmiştir*2|2. boyuttan|2. bölge*3|2. bölgesini|2. bölümde|2. bölümden|2. c|2. c4|2. cilt|2. cümeldeki|2. cümledeki*2|2. dakika|2. dakikada|2. dakikalarda|2. defa|2. derece|2. devrede|2. durumda|2. dönem*12|2. dünya|2. ed*2|2. eleme|2. en*2|2. erweiterte|2. faringeal|2. film*3|2. filmde|2. fıkrası|2. galibiyetine|2. gecesi|2. genel|2. golü|2. grupta|2. haftada*2|2. haftası|2. haftasında*4|2. hükümdarıdır|2. isabetten|2. kadroda|2. kalecisi|2. kanal|2. kanalı|2. kaptan|2. kat|2. kategori|2. kategoride|2. katta|2. kazadan|2. kez*7|2. kitabının|2. klibini|2. klip|2. kuvvettir|2. küçük|2. lig*2|2. ligde|2. lige|2. maddede*2|2. maddesinde*2|2. maddesine|2. maç*6|2. maçlar|2. maçı|2. mini|2. mühendis|2. nesil*2|2. neubearbeitete*5|2. olarak*3|2. oldu*5|2. olmak|2. pozisyona|2. raunddan|2. raundun*2|2. rauntta|2. seri|2. seride*2|2. seviye*2|2. seviyeye|2. sezon*23|2. sezonda*2|2. sezonu*2|2. sezonudur|2. sezonun*2|2. sezonunda|2. sezonunun|2. seçim*11|2. seçimdeki|2. sinema|2. sınıf*7|2. sınıfta|2. sınıftan|2. sıra|2. sırada*28|2. sıradadır|2. sıraya|2. sırayı*3|2. takımdır|2. takımın|2. tamamladı|2. tamamlamış|2. tamamlayarak|2. to|2. torbada|2. torbadaki|2. torbadan|2. tur*6|2. tura|2. turda*8|2. turun|2. uzun|2. uğruna|2. ve*16|2. versiyonda|2. yabancı|2. yarı*4|2. yarıda|2. yarısı|2. yarısında*7|2. yarısından|2. yarış|2. yarışmacının|2. yarışmada|2. yy|2. yüzyıl*4|2. yüzyıla|2. yüzyılda*9|2. yüzyıldaHan|2. yüzyıldan|2. yüzyılın*2|2. yılının|2. zaferini|2. çeyrekte|2. çeyreğinde|2. ön|2. önermesinde|2. ülkesidir|2. ünitesi|2. şarkısı|2. şıkkı|3. albümünü|3. aydan|3. azı|3. baskı*2|3. baskısı|3. basım|3. basımında|3. bin|3. binyıl*3|3. binyılda|3. binyıldan|3. bitirerek|3. boyut|3. boyuta|3. bölge|3. bölümde|3. bölüme|3. bölümünde|3. cümlede|3. dakikasında|3. defa|3. derece*2|3. derecesi|3. dönem*20|3. eleme*3|3. etabı|3. etabın|3. film|3. filmi*2|3. filmin|3. genel*5|3. golü*2|3. haftasında*2|3. ila|3. iniş|3. kadroda|3. karar|3. kategori|3. katman*2|3. kez*2|3. kilometresinde|3. kitabında|3. lig*2|3. ligde*2|3. lige|3. maddesi|3. maddesinde*2|3. olarak*7|3. oldu*4|3. olduğu|3. olmuştur*7|3. ordu|3. partisi|3. piyade|3. prensibi|3. prensibince|3. raundda|3. saniyesinde|3. sayısında|3. seride*4|3. serisi|3. seviye*2|3. seviyeden|3. sezon*18|3. sezonda*2|3. sezondaki|3. sezonu*2|3. sezonudur*2|3. sezonunda|3. seçim*7|3. sinema|3. stüdyo*3|3. sınıf*7|3. sınıfa|3. sınıfta*2|3. sıra*2|3. sırada*22|3. sıradan|3. sıraya*3|3. takımları|3. tamamlayabildi|3. tanıtım|3. tekli|3. torbada|3. torbadaki|3. tur*3|3. tura*5|3. turda*7|3. turdan|3. turun|3. turunda*2|3. tıp|3. ve*7|3. yarı|3. yarışmacının|3. yarışı|3. yenilgisini|3. yy|3. yüksek|3. yüzyıl*16|3. yüzyıla*5|3. yüzyılda*14|3. yüzyıldan*3|3. yüzyıllar|3. yüzyıllardan|3. yüzyılın*3|3. zaferi|3. çağında|3. çeyreğinde*3|3. çeyreğine|3. ön|3. ünitesi|3. üzüm|3. şarkı|3. şarkısıdır|4. albümünü|4. asıra|4. attıkları*5|4. başbakanı|4. başkanıdır|4. bestesini|4. bin|4. binyıl|4. binyıla|4. binyılından|4. bitirerek|4. bitirmiş|4. büyük|4. c|4. cümlede|4. dairesinde|4. dakikada|4. derece*3|4. dereceden|4. dönem*22|4. forvet|4. golf|4. hafta*3|4. haftada|4. haftanın|4. haftasında*2|4. haftasındaki|4. haftayı|4. harfi|4. imparatoruydu|4. kademe*2|4. kadın|4. kalecisi|4. kaptanıyla|4. kategori|4. kez*4|4. kromozom*2|4. ligi|4. liginde|4. madde|4. maçlar|4. maçı|4. maçına|4. maçında*2|4. nesil|4. olarak*2|4. oldu*6|4. olmuş|4. olmuştur*9|4. ordunun*2|4. ordusu|4. oyuncunun|4. pozisyona|4. satırdaki|4. senesinde|4. seride*4|4. seviye*4|4. sezon*9|4. sezondan|4. sezonudur|4. sezonun|4. sezonundan|4. sezonunun|4. seçim|4. sınıf*2|4. sınıfta|4. sınıftan|4. sınıfı|4. sıra*3|4. sırada*22|4. sıradaki|4. sıradan|4. sıraya*3|4. tamamladı|4. torbadaki|4. torbalara|4. tur|4. turda*3|4. ve*7|4. veya|4. yarı|4. yy|4. yy.da*2|4. yüzyıl*9|4. yüzyıla|4. yüzyılda*23|4. yüzyıldan*3|4. yüzyıllar*4|4. yüzyıllara|4. yüzyıllarda*2|4. yüzyıllardaki|4. yüzyılın*6|4. yüzyıl’da|4. yıldönümünde|4. yılında|4. çocuk|4. çocukla|4. ünitesi|4. şampiyonluğunu|4. şarkı*2|4. şehridir|5. albümleri|5. albümü|5. albümünü|5. arrondissement|5. ayında|5. baskı|5. başkan|5. başkanı|5. binyılda|5. bitirdi|5. bölümünde|5. bölümünün|5. cinayetini|5. cumhurbaşkanı|5. dakikada|5. devlet|5. dönem*25|5. döneminde|5. dönemlerinde|5. e3|5. eleman|5. en|5. gezegen|5. grup|5. haftada|5. haftasında*2|5. haftayı|5. hava|5. jenerasyon|5. katman|5. kez|5. kitap|5. kromozomun*4|5. kıtasında|5. madde|5. maddesi*3|5. maddesinin*2|5. maç|5. maça|5. maçlar|5. nesil|5. olarak*4|5. oldu*7|5. olup*3|5. periyot|5. prensibince|5. seride*2|5. seriilerde|5. seviye|5. sezon*3|5. sezonda*3|5. sezonu|5. sezonudur|5. sezonun*2|5. seçim*3|5. si|5. sinema|5. site|5. sonra|5. stüdyo*2|5. sürümün|5. sınıf|5. sınıfa|5. sınıfı|5. sırada*13|5. sıraya*3|5. sırayı|5. tarihinde|5. teklisidir|5. turda|5. ve*10|5. yarışı|5. yatay|5. yüzyıl*14|5. yüzyıla*4|5. yüzyılda*43|5. yüzyıldan*9|5. yüzyılın*6|5. yıldönemi|5. yılları|5. yıllık|5. yılına|5. şarkısı*2|5. şeklinde|6. ayları|6. ayının|6. baskı*2|6. baskısının|6. binyıla|6. bitiren|6. bitirerek|6. bölüm|6. bölümde|6. bölümünde|6. cildi|6. dakikada*3|6. dan|6. derece|6. duruşmayla*2|6. dönem*23|6. döneminden|6. en|6. etap'ı|6. görüşme|6. hafta|6. haftada|6. haftalar|6. haftasında*4|6. haftayı|6. hava|6. idamı|6. ila|6. katmanın|6. kenti|6. kez*3|6. kitapta|6. lig|6. ligi|6. maddesi|6. maddesinde|6. maddesine|6. maçında|6. nesil*2|6. olarak*2|6. oldu*6|6. olmasında|6. olmuştur*2|6. olup|6. ordu|6. oyunudur|6. seri*2|6. seride*3|6. seriden|6. seviye|6. seviyeden|6. seviyeye*2|6. sezon*4|6. sezonda*3|6. sezonu*2|6. sezonudur|6. sezonunu|6. sezonunun|6. seçim*4|6. single'ı|6. stüdyo|6. sı|6. sınıf|6. sınıflarda*2|6. sırada*15|6. sıradan|6. sıraya*3|6. takımlar|6. turda|6. turnuvası|6. ve*7|6. ve7|6. yüzyıl*15|6. yüzyıla*3|6. yüzyılda*29|6. yüzyıldaki*2|6. yüzyıldan*5|6. yüzyıllarda|6. yüzyılın*5|6. yıldönümünde|6. çadır|6. şarkısı|7. albümünü|7. arrondissement*2|7. ayet|7. başkanı|7. bitirdi|7. bölümleri|7. bölümü|7. bölümüyle|7. büyük|7. büyüklüktedir|7. cildinde|7. ciltler|7. cumhurbaşkanı*2|7. dakikada|7. dan*2|7. denemenin|7. dönem*21|7. en*2|7. etabını|7. eşleşmesi|7. final|7. haftada*4|7. haftadan|7. haftasında*2|7. haftayı|7. jenerasyon|7. kalecisi|7. katman|7. katta|7. km'de|7. maddesini|7. nesil|7. olan*3|7. olarak*4|7. oldu*14|7. olmuştur*3|7. olurdu|7. ordunun|7. seride*2|7. sezon*2|7. sezonu|7. sezonun|7. seçim*5|7. stüdyo|7. sınıfa|7. sırada*7|7. sıradaki|7. sıradan|7. sıraya*3|7. ve*10|7. veya*2|7. yapı|7. yüzyıl*17|7. yüzyıla*3|7. yüzyılda*16|7. yüzyıldaki|7. yüzyıldan*4|7. yüzyılın*7|7. âyetinde|8. albümleri|8. ayetin*2|8. ayetleri|8. ayetten|8. b3|8. bit|8. büyük|8. dakikada|8. diş|8. dönem*29|8. dönemi|8. dönemlerde|8. düzenlenen|8. en*2|8. gezegen|8. haftada|8. haftalarda|8. haftasında*2|8. haftayı|8. ila|8. kez|8. mezmur|8. muhafız|8. nesil|8. olarak*3|8. oldu*7|8. olmuştur*3|8. ordunun|8. parça|8. rauntta|8. sayfasında|8. seride*2|8. sezon|8. si|8. solo|8. sınıf*2|8. sınıfa|8. sınıflarda*4|8. sınıfta|8. sıra*5|8. sırada*10|8. sıradaki|8. sıradan*2|8. sıraya|8. sırayı*2|8. ve*4|8. veya|8. ya|8. yy.'ın|8. yüzyıl*6|8. yüzyıla*3|8. yüzyılda*19|8. yüzyıldan*5|8. yüzyıllarda*2|8. yüzyıllardan*2|8. yüzyılın*3|8. çocuk|8. çocuğu|8. çocuğun*3|9. arrondissement|9. babında|9. başkanı|9. bitirirken|9. bölüm|9. bölümünde|9. cxd5|9. dakikada|9. dönem*17|9. eşleşmesi|9. gününde|9. hafta|9. haftada*2|9. haftasında*5|9. maddesi*3|9. olabildi|9. olarak*2|9. oldu*2|9. olmuştur*2|9. sayısı|9. senesinde|9. seviyeden|9. sezon|9. sezondur|9. sezonu|9. surenin|9. sınıfa|9. sınıflarda|9. sırada*9|9. turda|9. turunda|9. ve*5|9. veya*2|9. yüzyıl*16|9. yüzyıla*5|9. yüzyılda*21|9. yüzyıldaki|9. yüzyıldan*6|9. yüzyıllarda|9. yüzyıllardaki*2|9. yüzyılın*7|9. zırhlı|9. şampiyonaya|9. şampiyonluğunu|9. şarkı|10. baskı|10. binyıldan|10. bölümde|10. bölümü|10. bölümünde|10. büyük|10. cilt|10. dakikada|10. dönem*17|10. etabı|10. gününden|10. haftada|10. haftasında*3|10. kadın|10. kez*2|10. kilometresinde|10. kralı|10. maddesinde|10. maddesini*2|10. olarak|10. oldu|10. olmuştur*2|10. oturumda|10. oturumunda|10. rauntta|10. satranç|10. sayısı|10. sezon*2|10. sezonudur*2|10. sezonuna|10. seçim|10. sırada*5|10. sıradaydı|10. turda|10. ve*2|10. ya|10. yüzyıl*29|10. yüzyıla*6|10. yüzyılda*35|10. yüzyıldan*2|10. yüzyılla|10. yüzyıllar*2|10. yüzyıllarda*2|10. yüzyılın*10|10. yıl|10. yıldönümü|10. yıldönümüne|10. yılı|11. baskı*2|11. bölüm|11. bölüme*2|11. cilde|11. cumhurbaşkanı|11. dakikada|11. duruşması|11. dxe5|11. dönem*13|11. gelerek|11. hafta|11. haftasında|11. harfi|11. harfidir|11. hükûmetidir|11. ila|11. kapatma|11. kart|11. kez*2|11. metro|11. olarak*2|11. oldu*4|11. olmuştur|11. olup|11. organizasyonudur|11. sınıfa|11. sırada*12|11. sıraya*2|11. ve*3|11. yarışıdır|11. yyüyılın|11. yüzyıl*16|11. yüzyıl'da|11. yüzyılda*34|11. yüzyıldan*5|11. yüzyıllar*2|11. yüzyıllarda*3|11. yüzyıllardan|11. yüzyılın*12|11. üyesi|11. şampiyonluk|11. şampiyonluğunu|11. şarkı*3|11. şarkısı|11. şarkısını|12. asırdan|12. bölümden|12. bölümüdür|12. dakikada|12. dönem*19|12. h3|12. haftada|12. haftaları|12. haftasında|12. kitabında|12. olabilmiştir|12. olan*3|12. olarak|12. oldu*4|12. olmuştur*4|12. oyunu|12. raund|12. sayısının|12. sezon|12. sınıfa|12. sıra|12. sırada*11|12. sıradan|12. turda*2|12. ve|12. veya|12. ya|12. yarışı|12. yy|12. yüzyıl*16|12. yüzyıl-15|12. yüzyıla*3|12. yüzyılda*35|12. yüzyıldan*2|12. yüzyıllarda|12. yüzyılın*4|12. ülke|12. şarkı*2|12. şarkılar*2|13. albümüdür|13. basamağında|13. birimde|13. bölüm*2|13. bölümde*2|13. bölümü*2|13. büyük|13. dönem*22|13. haftada|13. ila|13. kez|13. kitaplar|13. oldu*2|13. olmuştur*6|13. seviyede|13. sınıfa|13. sırada*6|13. sıradan|13. ve*9|13. video|13. yy’ın|13. yüzyıl*21|13. yüzyıla*3|13. yüzyılda*36|13. yüzyıldan*10|13. yüzyıllar|13. yüzyıllarda|13. yüzyılın*17|13. yılından|13. üye|13. şampiyonluğuna|13. şarkılar*5|14. alan|14. arrondissement|14. asıra|14. bölümde|14. bölüme|14. bölümlerinde|14. bölümüyle|14. dakikada*3|14. dakikasında|14. dönem*26|14. filmidir|14. hafta|14. haftada|14. hükûmetler|14. idol|14. karakteri|14. maddesi|14. olarak|14. olmuştur*3|14. seviye|14. seviyeye*4|14. sezon*2|14. sure|14. sınıfa|14. sırada*8|14. sıradan|14. sırasında|14. sıraya*3|14. ve*3|14. yy|14. yy.'a|14. yüzyıl*33|14. yüzyıla*10|14. yüzyılda*40|14. yüzyıldaki*2|14. yüzyıldan*8|14. yüzyıllar*2|14. yüzyıllarda*3|14. yüzyılları|14. yüzyılın*13|15. beytinde|15. bölümde|15. bölümü|15. dakikada*3|15. dakikasında|15. dönem*21|15. etapta|15. günü|15. gününde|15. hafta|15. haftasına|15. kitabı|15. kitabın|15. madde*2|15. maddesi|15. maddesinde*2|15. maddesinin|15. olarak|15. olmuştur*2|15. roundun|15. sezonun|15. stüdyo|15. sırada*10|15. sıraya|15. turunda|15. ve*9|15. ve16|15. yarışı|15. yüzyıl*30|15. yüzyıl'da|15. yüzyıla*6|15. yüzyılda*47|15. yüzyıldaki|15. yüzyıldan*11|15. yüzyıllar|15. yüzyıllara|15. yüzyıllarda*2|15. yüzyılın*17|15. yıl|15. şampiyonluğuna|15. şampiyonluğunu|15. şarkısı|16. arrondissement|16. asır*2|16. bitirince|16. cildine|16. doğum*2|16. dönem*21|16. hafta|16. haftada*2|16. ila|16. kez|16. kralıdır|16. mm|16. olarak|16. oldu*3|16. olmuştur*3|16. sezonudur|16. seçim|16. sıra*10|16. sırada*9|16. sıradadır|16. sıradan|16. sıraya*2|16. sırayı|16. teklisidir|16. ve*6|16. yarışıdır|16. yaş|16. yönetim|16. yüzyıl*25|16. yüzyıla*5|16. yüzyılda*59|16. yüzyıldaki|16. yüzyıldan*17|16. yüzyıllar*4|16. yüzyıllara|16. yüzyıllarda*3|16. yüzyıllardaki|16. yüzyılların|16. yüzyılın*25|16. şahı|16. şampiyonluğuna|17. albümü|17. albümüdür*2|17. arrondissement*2|17. büyük|17. cildine|17. dakikada|17. dönem*6|17. f4|17. hafta|17. haftada|17. haftasında|17. kantoda|17. kralıdır|17. olan|17. olarak|17. olmuştur|17. sırada*4|17. sıradan|17. sırasında|17. sıraya|17. tur|17. ve*9|17. veya|17. yüzyıl*36|17. yüzyıla*5|17. yüzyılda*54|17. yüzyıldaki|17. yüzyıldan*9|17. yüzyıllar*4|17. yüzyıllarda*6|17. yüzyıllardan|17. yüzyılları|17. yüzyılın*15|17. üyesi|17. şehri|18. arrondissement*3|18. arrondissementında|18. basamakta|18. defa|18. dönem*13|18. etaba|18. etapbın|18. hafta|18. hava|18. kez|18. madde|18. oldu*2|18. olmuştur*4|18. radyo|18. sayısı|18. sülale|18. sırada*3|18. sıraya|18. ve*6|18. yüzyıl*38|18. yüzyıl'da|18. yüzyıl'ın|18. yüzyıl-İğdecik|18. yüzyıla*7|18. yüzyılda*62|18. yüzyıldaki*2|18. yüzyıldan*8|18. yüzyıllar*4|18. yüzyıllarda|18. yüzyıllardaki|18. yüzyıllardan*2|18. yüzyılın*29|18. yüzyılının|19. arrondissement*2|19. asır|19. ayetinde|19. baskısında|19. bölümü|19. dakikada|19. dakikasında|19. dönem*7|19. madde|19. maddesinde|19. okulu|19. olan*4|19. olarak|19. sembolizm|19. sure|19. sırada|19. sıraya|19. ve*11|19. yy*4|19. yy'ın|19. yüzyıl*111|19. yüzyıl-Kümbet|19. yüzyıl-Sivralan|19. yüzyıla*13|19. yüzyılda*88|19. yüzyıldaki*4|19. yüzyıldan*12|19. yüzyıllar*3|19. yüzyıllarda*5|19. yüzyılın*80|19. yıllarda|19. yılı|20. asır|20. baskısının|20. başkanı|20. başlarına|20. bölgede|20. bölüm|20. bölümü|20. dakikada|20. dönem*5|20. geleneksel|20. gününde|20. haftadan|20. haftanın|20. hamlede|20. hükûmetidir|20. kez|20. kongresi|20. maddelerinde|20. maddesi|20. maddesinde|20. maddesine|20. olarak|20. oldu|20. olduğu|20. olmuştur*5|20. onaylama|20. piyade|20. seçim*2|20. teklisi|20. ve*2|20. yy|20. yüz|20. yüzyıl*439|20. yüzyıl'da*3|20. yüzyıl'ın|20. yüzyıl-Saraç|20. yüzyıla*9|20. yüzyılda*168|20. yüzyıldaki*5|20. yüzyıldan*3|20. yüzyıllar|20. yüzyıllarda*6|20. yüzyılların|20. yüzyılın*90|20. yıl|20. yıldönümü*2|20. şehri|21. asırda|21. ayetlerinde|21. başkanıdır|21. dakikasında|21. doğum|21. dönem*9|21. dönemde|21. ekonomisi|21. gününe|21. hafta|21. haftadan|21. haftasında|21. hamlede|21. konferansının|21. kongresi|21. mekanize|21. olarak|21. oldu|21. olmuştur*2|21. sezonu|21. sezonudur|21. sırada*2|21. ve|21. yaş|21. yüzyıl*306|21. yüzyıla*3|21. yüzyılda*224|21. yüzyıllarda|21. yüzyılın*11|22. albümüdür|22. bölüm|22. bölümü*2|22. dakikadaki|22. dönem*21|22. haftasına|22. hamlede|22. olan|22. sezon|22. sezonudur|22. sırada|22. ve|22. yüzyıldan|22. yüzyılın|22. yıldönümü|23. bölgesinde|23. bölümde|23. dakikada*3|23. dakikalarda|23. duruşmada|23. duruşmayla|23. dönem*67|23. hamlede|23. hükümeti|23. maddesi|23. olarak*2|23. oldu*3|23. organizasyonudur|23. sırada*3|23. sıraya|23. ve|23. yüzyılda|23. şampiyonluğunu|24. baskı|24. bölümüdür|24. dakikada|24. dönem*11|24. gününde|24. haftasında|24. kabine|24. sıradan|25. dakikada*3|25. defa|25. dönem*4|25. hafta|25. haftada|25. hükûmetidir|25. km.den|25. oldu|25. sezonunda|25. sıraya*2|25. ve|25. yıl*4|25. yıldönümü|25. yılı|26. baskı|26. dakikada*3|26. dönem*6|26. hafta|26. haftada*2|26. hükûmetidir|26. konumda|26. lideridir|26. maddesince|26. sezondaki|26. single|26. sırada*2|27. albümü|27. baskısının|27. bölümde|27. dakikada|27. dönem*7|27. franchise|27. hafta|27. kralıdır|27. maddesinde|27. oldu*2|27. sayısında|27. sure|27. surede|27. sırada|28. başbakanıydı|28. başkanı*2|28. dakikada|28. dönem*23|28. döneminde|28. e4|28. haftanın|28. hükûmetidir|28. oldu*2|28. sezonudur|28. sıra|28. sırada|28. sırayı|28. web|28. üyesi|29. bölümle|29. dakikada|29. doğum|29. haftasında*2|29. madde|29. maddesine|29. oldu|29. organizasyonudur|29. sırada|29. sırayı|29. ve*2|29. çizgi*3|30. ayeti*2|30. ayetinde*2|30. bölümlerde|30. dakikada|30. gün|30. hafta|30. haftadaki|30. maddesine|30. saniyede|30. seviyeden|30. yaşı|30. yüzyılda|30. yıla|31. ayetinin|31. ayette|31. bölümü|31. dakikada|31. hafta*2|31. haftasında|31. oturumunda|31. sırada|31. ve|31. yılı|32. dakikada*2|32. filmidir|32. haftada|32. haftadaki|32. haftasında|32. hükûmetidir|32. kadın|32. kralıdır|32. maddesine|32. oldu*2|32. oturumunda|32. sezonudur|32. sırada|32. sıraya|32. ve|33. dakikada*3|33. haftada|33. kralıdır|33. ve|33. yılında|34. dakikada|34. hafta|34. haftada|34. oturumunda|34. sıra|34. sıradan|34. turda|34. ve|35. bölümde|35. bölümü|35. dakika|35. dakikada|35. doğum|35. h4|35. hükûmetidir|35. km|35. kralıdır|35. oldu|35. suresidir|35. ve|35. yıldönümünü|36. dakikada|36. h5|36. haftada|36. kralıdır|36. maddede|36. oldu*2|37. bölüme|37. bölümüyle|37. dakikada|37. haftasında|37. oldu|37. saniyesinde|37. yıldönümü|38. bölümden|38. dakikada|38. filminden|38. haftalarda|38. oldu|38. oldular|38. ve|39. maddelerinde|39. oldu.Takım|39. oturumda|40. gün|40. oldu|40. turda|40. yıldönümü|40. yıldönümünü|40. yılı|40. yılını|41. maddesine|41. ve*2|42. dakikada|42. kilometresinde|42. oldu|42. sezonudur|43. en|43. oldu|43. sezonudur|43. sırada|43. sıraya|44. başkanı|44. dakikada*3|44. oldu|44. sayısı|44. sezonudur|44. sırada|44. yılını|45. dakikada|45. dakikasında|45. oldu|45. sezonu|45. sürümü|45. sırada*2|45. ve|45. yıldönümünde*2|46. bölümü|46. dakikada|46. en|46. oldu|46. sıradan|46. ve*2|47. ekonomisidir|47. kez|47. oldu|47. sezonudur*3|47. sıradan|47. valisi|48. kuruluş|48. paralelin*2|48. sırada|49. dakikada*2|49. sıraya|49. turda|49. yol|50. bölümü|50. dakikada|50. golü|50. maddesi|50. oldu*2|50. seviyede|50. yıldönümünde|50. yılı*2|50. yılında|50. yılını*2|51. maddesinde|51. sırada|51. sıradadır|51. yılı|51. yılıdır|52. dakikada|52. dakikalarda|52. kuruluş|52. sezonudur|52. sırada|53. animasyon|53. dakikada*2|53. maddesinde|53. sayısında*2|53. sayısının|53. sırada|54. dakikada|54. maddesinde|54. sırada|55. dakikada|55. sıradan*2|55. ve|56. dakikada*2|56. dakikalarda|56. kez|56. kilometrede|56. sıradadır|56. yaş|56. çizgi|57. dakikada|57. oymak|57. oymağın|57. sayısında|57. sırada|57. yol|58. birleşimi|58. dakikada*2|58. dakikalarda|58. sezonudur|59. ayetinde|59. oldu|60. dakikada*2|60. dakikasında|60. oturumunda|60. paralel|60. sanat|60. sıradır|60. yaş|60. yıldönümünü|61. dakikada*2|61. dizesinde|62. bölümü|62. dakikada*3|62. ordu|62. ve|63. dakikada*3|63. sezonudur|63. suresidir|63. yıllık|64. dakikada*2|64. yıllık|65. dakikalarda|65. kez|65. sırada*2|65. yaş|66. dakikada*2|66. dışişleri|66. sezonu|66. yıldönümüne|67. dakikada|67. maddesi|68. dakikada*2|68. nci|68. sırada|68. sırasında|68. ve|69. dakikada*4|69. dakikasında|69. maddesi|69. sırada|70. dakikada|70. dakikalarda|70. dogum|70. doğum|70. seviyeye|70. yüzyılda|70. yılı|71. dakikada|71. dakikasında*2|71. yılında|72. dakikada*2|72. dakikalarda|72. dakikasında|73. dakikada*2|73. dakikalarda|73. dakikasında|73. madde|74. dakikada*3|74. maddesine|74. surenin|74. suresi|75. dakikada|75. dakikalarda|75. dakikasında|75. sırada|75. yıldönümü|75. yıldönümünde|75. yılına|76. dakikada|77. dakikada*4|77. dakikasında|78. dakikada*2|78. dakikasında|78. sırada|79. ayetinin|79. dakikada|79. doğumgününü|79. yıl*3|80. dakikada*3|80. doğum*2|80. organizasyonudur|80. paralel*2|81. edisyonuydu|81. organizasyonudur|82. dakikada*2|82. dakikasında*2|82. organizasyonudur|82. sırada|82. yaş|82. ülkesidir|83. dakikada*2|83. dakikasında|83. doğum*2|83. organizasyonudur|83. puanla|84. dakikada*2|84. dakikasında|84. organizasyonudur|84. sırada|85. dakikada|85. doğumgününden|86. dakikada*2|86. ilaç|86. sırada|87. dakikada|87. dakikasında|87. maddesine|87. sırada|88. dakikada|88. doğum|89. dakikada|89. dakikasında*4|89. ve|90. dakika|90. dakikada*4|90. dakikasında|90. dakikaya|90. doğum|90. maddesinde|90. yıldönümünü|91. ayetinin|91. kuruluş|91. yıl|92. organizasyonudur|92. yapay|93. organizasyonudur|94. dakikada|94. maddesinde|94. yılıdır|95. adasıdır|95. sırada|95. yaş|96. surenin|96. sırada|97. dakikada|97. sıraya|98. sırada*2|99. en|100. yaş*3|100. yaşına|100. yıl*2|100. yıldönümü|100. yıldönümünü|100. yılı*4|100. yılına|100. yılında*2|101. ve|103. maddesinin|104. maddesini|104. sırada|104. ve|106. dakikada|106. sezonudur|109. belediye|110. olarak|110. sırada|110. yaş|114. asal|114. sırada|115. maddesinde*2|117. doğum|117. sırada|118. dakikada|118. doğum|119. bölüm|119. dakikada|119. yaşını|119. yılıdır|120. dakikada|120. yıl|120. yıldönümü|121. madde*2|121. maddenin|121. maddeye*2|124. kanuna|124. maddesinde|125. maddesinde|125. sayısının|125. yıldönümü|125. yıldönümünde|127. maddenin|127. turda*2|128. maddesinde|129. maddesinde|130. sıradan|135. bölüme|136. yıldönümü|139. bölümünde|139. cildinde|140. sırada|140. yılı|140. yılıydı|141. sırada|142. kez|144. maddesi|145. maddesi|146. maddesi|147. maddesi|148. maddesi|149. maddesi|150. doğum*2|150. sırada|150. yılı*3|154. sırada*2|156. maddesinin|157. maddesinin|158. sırada|159. maddesi|164. hava|165. bölümü|166. maddesine|168. sırada|175. yılı|187. sıradaydı|196. bölümünden|196. şirket|200. doğumgünü|200. yıldönümü|200. yıldönümünde|200. yılı|228. maddesi|230. bölümünde|238. ilaç|240. bölümü|241. sayısı|262. kişisi|283. ilaç|300. habere|300. vlogunu|301. maddeden|301. maddesi|301. maddeyi|315. sıralama|333. kata|350. yıldönümü|353. maddesinde|400. haberi|400. yıl|400. yılı|414. sırada|438. maddesinin|463. paragrafta|488. günde|500. yıldönümü|500. yıldönümünü|509. sıralama|543. yılında|567. yıl|573. sayısında|574. sayfasında|593. maddesinin|600. golü|653. sayfası|665. kişisi|700. yılında|750. yılını|800. yılı|801. yasa|812. sıralama|850. kuruluş|920. kişisi|1000. yıldönümü|1373. yılı|1470. sokağın|1523. sokağın|2000. bölümü|3000. yılına|6000. sayısına",
+  xy: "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aWGZVySMG1F1iUBSSVwwVAZ4l1lXbdxcXXXVWuB7Pljyc3NbM4hCUwVrWVzkdpNasnrxWHOAqFbshUhUGnCLXU59CVjZfo5XVWnwW7ViJ1l+edxZo4QRVTWLglIIcvxcWGQFWptuK14PZqpaIVwWVlOD6FW7Z39bwF16V8dfbljxa6ddfIeVVIVz+lw1gu1WQngoWxaKr1N7du5brFq+VB9hqlkldaBcYnFEXoF8v1luhstVJn5KWRVtxF4KgGRYHWqZXRx7flrPW9tXwHk6WyeJ3VT8b1RfqmS0W3heSllqbudfOIWgVhJoPl15gVBYN2aDXMdiHFsghHZXalqbVrx3oFz3cqxehXQMXheIKFY/ay1fj3aOXaR/xVnUXFRZJ3maXCqDcViacbZfjV/BWk5pyl7DejJcE2F9Ww1ZXlVafS5bqGxSYCp8ulv0hkpXmX7LWtNvAGH1WWVYxXW8Xn9j1FxVZkFeH1uoWU+CqFm8Z+Re4YVJWBGBOFq8ZL9dC26FYVh0rl/HXQdbaXgVXhFqPmC9WDdXiXEcYQ5zh2DIhC5ZAmIMXSB6qF0NgHBbTXcOXyprNmGvezpdQm+PYhBcJFvIgyRadWhiYHZX61W9flBcmGwNYl1ZHlrMdSlgRWAAXV19A13dcGhitl6lXLmCMVsrWBNZq3kMX49mIWAMY8Ve2mSFX4GBBVzdbXdjdXxWXnh0fWFrWnlbFnvoXtdyQWIUV6lX7Fy5XLd48F9WaeFhZXeYYCFhpF5MgA1dzGrQYi9skWP2b/pjIHaMYWBnlGHyfuFd1VVUVrNYm1u0cZdjG1v6XLJ9yV5HX5Zelm77ZHxjmGBOV/RaM2VgYS9821+EVmFZhXqMYJpdal6sYThgCXlqYWB0RGOJdy9i6GwMZSdoD2MVcyFk23XuYrJp4WNnVQFYPlkbXTtmpGIwa8lk6F9KYNNbdF5pcTBlBnDbZS1UqlZcV9Vch26vZslVB1tBYsdhvmOEYsdUnVkvXldg7VmrXuxmHWT8bKhmkGjbZKJcFGD5ZLBjn1W3XKNg9WGnUyxY7WnPZcByQWZra4xmGFidXrtvvGdAcSpnzFoNYE5UT1s9VlJeXVInV/ReCmJgZ7BlxGFfY6ptQmgkU7RZzGVNZRhjO2QMbzFprGjPZnxURV44dNtmzVuPYcdTxFzQWFdg7GtEaEldP2IjarNnmXIWaD1kXWXCUiRbAWC9Y9BRzFjMVvVf13AqaRtao2HEZvdmnVCKV5ttEGoTVQRgcl7uYyph/WRnb8FqM2X2ZvNr7mlHdKFoh2L7ZWpqZmlIV2phMlGLWqRnIWhgU8Nfx3VgZ6lSEl7sUWJclnLDaXBbQWPmaNlo21wHZJxYWmKxYw9nE1AbWVxfqGUpcQJr3mVvaOdZcmOKVdFhK271a+t1XWn6YK5mfGx5a8tODVhudF1q4VOIYZVRbl/eULJdd12lZTFnqmnpaHRq5G9sbCRQHVwNVx9jR3f8Zw1SA2GHai5rZk+IWmhiAWgSZM5ojVs6ZfRyemtcWEtkdl9uZ4Rl8Gm9bsVt7FkoZW9rlWyYccNs6k3QWRZtS23aYGtoiVWbY5l3zWnYXUFnk1KcYhlNSlhYZylr8k8TX/ZoC2x4dkBrS07GW/RTiWPddPdr8k58XdtQT2LsW+xmGFDHYExiyWn/eF9ocHAebllzFG3JVgxlAWSnagtqTW2dZYxrtmsxbsVe8mhEWClmhXhjawBa72aKbS1vZG+FbyRMy1kTZ6dsZWDLaQdVSWUHUhZkUHkAaiVyeG6JTDlbylyRaHNOVl9bS4FYW2iHbV92QG35dLpt5UzKXFhQymNVTT9ekWJxa01TT2XEd8NsAE9dYgtbm2g6Ts9gtnPJbhtqAm9DVsRm0Guqb7J6Mmk0cdVvo2U9bQhkk2xUbtxw6GBYa4hdHWrhV9BnBF/LalFZoGiJeeVsiWgDb+Rmbm6WekVr1k5MZKZRsmWGSmxaH3BFcQxUy2a6ScJYCktMXH5s/3DcWzxqeky9XytQg2VaYgttJXNQcDJ1h2/7TJ9hfUsFXmN4Sm6FTUpjgWqzcNl2Em+bZFRuWF9QbCZ88GkFVQRog1bPaL9gE20Yb61yeW1QcvFxZnEBWlVqQVIsZzt7Hm0+Xb1r42ilcMBlem8YWOlpUWc6cBRje25dTTdlwE4vZjV6s25ifJ5rXknUWzdrL3ILSM9Yi0hfWrx0LXFAS/tgL3HTclRb0mt1SlpfyEvHYnxQV2d5ePxvPlOMaCxeNW1GYZpugUmfXZ527XAwTGZkSnNmclVsYXNoaUtyOWQVcLRUqGkDcA902G0qdNp9jmoQZiRxK03fZux8KW1CVpdqZXyvbmBZ+2uCX3Juq2cdct1OzmdqXF5tUGL+b2dR5mi8V5Rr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qXRGklB6549MlO+BVHMGk8d48pBmj8yHYIwLiVl2Z5LOkyyFC38Dj6GG6YuxiBmLqopRimORhYe1hAyNLpP4hvGUqYOtfQyQ1YILjsJ7+JALgfOOOniUkkR605GAjoCJSHUElIlzzpSDkP+I/Yybir2UvYbyiRqMLIjYjGqGqI2YkoiIq4uJizR355OhlUyFB329kfZ/fJDHeVuTkoTcjvuCzI+slFSIvH6vkb17AZMWkJeKk3OSljJ11ZWNjnCL4pEWitN2bJVKlg2HwHi/lLaB/ZCfk7CJNYZPj2SLH42oieaN+Iewjh6Nm4ywfTiT2XqOlHiAS5JGleeJHIW3kKWWpojidI6XfYOEka6RqosSkGOMmXyjlFpzZZg1eHmWYX+Wk5eTQIuTi5iOnI5mjbB2NpcTevuVPYeQkCmKc48sguaSzIgwkAyXQoowjYqOLH7ZlIuVcIvhex6W+nWtmBuFf5IFgTGUdZFzjfiSx4x2eWuXvIYEkpB0kpm4g2ST1oswkBSQWI44c2uaNXhamI6Uw4ygf26VzH1hlreOVI9Vl+OLSYorkf16p5eriAmSTXeJmWONgZCdgguVj3y1l/ySWI4hliWN2IUJlPZ1lppqh3uTBHoDmSKBHJaRkUGPUoTblOSL3ZGLdHubn5RsjpR/G5cFc1ecP5A/kFiK3ZLoeDiaOX4AmOaOOJHGl42NsXtgmfiI75OUdzGbQJPvj0SW1I6AjVSSb4Igl/uDi5aihdyVSH1QmYF0JZ1sh0GVD3ZznOaAFJiPerCa9JEAkRSMg5NefxmZ9XI5npmQAJLjlD6QsIqOlOyXL4+xd7OcKI/ykkGJl5VWeSWccXwEm72NEZRllomQt5OikSx+f5r6dISezIb8lleC/5j7ei6c3YNWmGGF2pexdiSeY4w5lfWA5JlbkreSRYgCl31y858smL6Q7JCzk6R/55oHi0CWsHj3nT50859qj6iUQJVVkvp9F5zhiUKXSnzTnMCD/ZnUlv+Rg3rVnfmN05UNdt+f94bAmE+FrJn1k4uThYLrmoOM+ZbwiH6YMYGum913h5+WknuUp39vnBORbJXxcZ2hs3OSoWmYZpKQfaedlI9ilrV5bp8pizGYxpahkyt8jZ4uiNuZeXWAoVCEfZs3joWXZpV5lHGGypoef8mdPXc3oQ2BVJ03cyajQXvdnxyUhZXXgqicDoqzmd14DqHqjJKYoZI7lmKY/5MYkSaXJH4Zn1hxM6NthWecEXUko5mLwJkaiF6bx48tmEOA2Z4LfSyg35aClW96YaHtdtaikI41mUpyjaTEiU6bQIJunoSVgJYWhNydEY0tmpSS35cIh6ucGZRdl3OYiJXneMyiPnSwpC9/RKAqfIyhh4tfmymR8JiXcNOkYXZupM6FE57aiOOc9nLspTuBIKCijrqa/nr+oiSQIpoKfqqh85Z8lyaDxZ+Ykn2ZhZVTmBl4a6RBjaqbapgJl4qK2JwGlBuZXnFJpseHO54BgJ+hw3XFpeF8J6OGdJ+m+YTHn0yM9ZwEel6kL3Ntp86R2prAb3ymu4Zrn++BoqGDiXyeEY8YnIWQuJvifi6jf3c2pmiYuJi4ccynDI4jnamDVqHPllqZTotNniqVJZrje6Wkc5MImzJ5yqUSdm6nwYAUo9ty+6hEcAOoc4gMoIp0YaihhgKh5n2mpNyRi5wejX6eLZBcnRGF3qHhei6ma4rVn8tuB6ixlgObDIMTowSVzZtWmFmaH3lWpylxX6mAdyeo246KnvJ8Gabcf9KkKYy/n/F1NKnNgT6kKXT5qYiTzpxPcnSqIIjuocmJYaF7htOiim+fqTuSBZ6uhL2jAnxyp8qQz56OejWowo1DoL1+VaY4mOebqIspoX6Wnpz/bYOp73gOqRiVjp2ec3yrXo8AoE2DIqV5gdGlUXcWqoh13aqQcPiq0ZOdnuxx9quZfeyniIkxo2aGeaROgPqm9Ifdo3WSr58AmFWdxpBmoC2LoaIzjeahyG43q/1ssqojfDip7Hi1qkqFjaXgdGOse3oHqqSWXJ5DcymtA4+uoRl/ZqjqdtGrZoI8p3SVP58acIOsH4S7phmSPKGCcYatkoyDoy2UTqAWmNGesZADot6AmqhAiRylvX3mqX6HzaXoilykZW0yrIN4JazOe++q3nVTrSqOZqOyctGu32sBrI1uN61GegGsCYY5p3WXEaB4k6ahqI9Ho3Z0da5/fxOq6ZW1oIOCA6mCd36tLoRKqMJvTq5hjCalAHEYryl9nKt0kuGiTInZpu2KH6ZNdsau1pQcoi55p63Eh3ynxmzPre6NIqU1kbWj+GowrRaBZKqqfqWr8Hu4rIlzOLCGl5OhmY/tpDNuA6+1cXKwwoUYqTmWO6IlhOypOXUcsMZ6060GlIajpoKvqiB4Ja9thwKpxIzOpqFvSLBOgPWrv31ErfWKvKfydjGw1XLOsUaRMaVGa8Wu7JKopEGJsaitaUyurnlYr8iOm6aLbKyvn5XLo4B8b66mdLGx6oEurDmXZ6Nzf1itx3DNsUeFFauyg82reZCdpt6Gq6q+bcuwUHuLr212nrHlilOpVHgNsXSMqagVkn+m/ZRApQWOKKiHiHGql2hhr6iTGqbTcTWz03M+s09qKbD1bhKyRX7krjWBy60JevOwyZYYpb+PK6gJg3Stu2tFsRmKk6rYf++uonUtszp9D7DThPuscIZ2rNNynLQMcIyzJW2Cstp7+bBYd/myCYyLqkORRqgdiCusyWd6sPSSxaeTjRWq+3iassOUMKcYj5qpX5a5polppbFJf4aw2XS7tCKByK8Scfy0uIkzrKaCIa+vemuyb24LtF2Erq7cfYqxMIZArnlmHrEja/SyWYv/q4Z2yLTvcwK2aXxZslKSg6k+cli2P3hftJ2QMKrdh+etFZTmqJ1sK7SCb5617I5Vq/95CrQmjRCszWdwsteVdaioidWtyICdsWppnrPRe9CzVoIQsSJlz7Hpg3mwTH9isqqF7a+Fi6GtmHWatrt9TbOecAq31W3WtXN3Kba4c6K3iJOfqt2RXat6h7CvuGrctD95uLVJlSOqgJBCrPdxQrgtbNa1FWZiszGJfq/FjhutH3tetdVnbLRKjeCt9mPHsv987rRXgKCz3W6Wt/SBCLMlha+xeoNhssh+Z7T8ilKvKXWSuFdzcLndhl+x33b7twWTZawYbYq3SWkAtqR4dreslOmrwoxnrymQA64Pa/m2KHD/uHl6+7auiDSxXWSZtGN8mLYIZkG1mHExuvKRsq15Yk2zs4RrszF+GbaEivmwzo46r3lnULYFgH21S4YYs6OB37RYg2O0N251ubl0g7r7cla7KnhNufKTva1rduW5+YfVsk+MA7Hpebi4EGzJuIxiBrUAaj+4u3s5uBSRcK/BiZ2y0m/puiWO57BwfyK3oX3Ut2xoAbhbZeK26mAPtECBt7b9klSvcoXptM6CM7bIY3q2iIubsrlm8rcIh5i0SnE5vGp0YLwakNOwyGyMuk6E/bWmdzO7Dnbju2d5l7rBau259HJRvbuIVLQ1ewu6XW68u+B8cLkbYq22pWC0tWGNlrL9fre4h4omtLiAQ7g1kgWx8WgDulGPgrKpguW3VmX4uC9fqbTHb0e9Nme5ue+Fu7Y4a4q7v2NkuJGHELZpjCu0NXXvvVOEubdLfiS65Xh1vGFxW77Ies+7KXdVvbRsgrxcYGK3h4m/tTuRiLIIYj24WHMSv818TbsjgAi6WI4xtHdpwrvWXkW214FXuTBu171Zi7W1vmXQupyIPbdGkDS0qGe+u6pe4LcYhxC4e4XUuPFjXbrQalO9m4OHuSyNwrVcYBm5JmLTub9+r7s8ep+9YF1jtSB1xb/dcU/A2W+Jvz586bxebE++/IHVupR4jb5mikC33nZcv3CAoLvgcw3BPY+7tQJpfL3rbbS/C10Et6pebbkkjFC3/GVxvBV+ML1BiZ+47ISgup97h76LcjjCgGKHu4ZgyboGiI25oYYVuiVkT7xtg467RI4gt/Vct7iKcKHBS2fPvRZ6qr/PgZO8IHZgwZNb+rXzfzi9Xmotv/hrAcD6ity4ZXiiwL5ubsFpfa6+t17hulWNZrj9XG+6mWhMv4JlCr61iUC6DmFVvLR00MJNW8O3X4a5uxF8FsDWhIa8zmx1wXt/4L41cXTDW4yfuUBzAcTWYxS+RYhUu2yBO749g2y9TWJuvbd3ZMJfW3e5UF9OvOtZdba+Zqi/eWoZwb16YMFXb1LDIX4wwD+L1rqOXRq8hls/u295ZMJ0dqbDmGgMwX9tKcMgYLi9y2Siv8txHcWBh9S8D4oDvMt8k8EuhrC9kllsuHtru8JMgdq/M4Mfv86Ee771dPLE91lHurJiVL8jYcy+z3/YwARwGsVHXNW8/YgvvVtzEcbjZlvBU17RvU5Y2LaCabjCiXhXxOx76MJBWmK8bX7wwSplQcFBbgrFeXrLw7+Hf75GbH7EVWPSwOB2lcVGccvG34KtwGJfVr+7Z+XC61x/vp9XfLgrW+e9P2F4wMlYXrt6akTEYoaUv0eBusHrctjHI1jtufyEZMAbdePGaG/YxpRWG7fUfaHDv3/nwuFl4cJYfLPE6mwgxi9ZEL4fhKTB32N+woJoe8RgWM28uV0LwJF6i8XzeFTGb18BwSRiIsKtgpXC/XCcyPFb1L92d1jHLWsgxmFaKb+7ZoLE1G1yx1h07cioadfFN4Guw89Vr7iiYDHCDXZgyE5WNLqlZPLD71a5u3xyw8mIf6fE21RmtzNvxMgNfrTF7l2xwbdXI7+qYtTD+FamvXB8msbsa7XHFFkIwCloVcZNXKDB33p5x1ZlXsWKWuLAM1/qwlJ5YcjTaaTHsXdTyTd02cp7cIfKU1SRuUFtHcmhZlHG0WD6w/R1M8qVY1DFg3KIy3RV8LxiU+K32FRju6tX0cBwXUrD9FUav+FabMKkboDKPmsjydthcMUGWfTB7WcjyK1kzcbeXn7E9FXVwAxxQswPZr7H3Fu6w4BpWsnZUeq3nWycyh5TPLtRVDC+elKtuQhj7cYYYLzFCVdXwuxt1cvNWZbDLVP4vH5vnMweXQjF7GrYyjJU0L88YQvHRmRtyFlmNsn1Zw3Kcl4xxh1YoMOvWuPEMVWPwh9UW8E0UPm3RmxPzNJQ1rlcaT/LaWJvyFpRxLvNbWrNb1Lqvr5b+cVXX4nHMVb5w+JkAMqQZujKDF3qxrNqp8zjWD3FoWCQyFhRkb00Y+nJdFK3wONn8csNU6bCBVp8xh9sAM5rTuq3LFQLxDtXWcUBT4K5h09Hu4lh78mWXUvIOGkmzTlllst+W7DH3F45yUtVd8VyT+28tmN9y2BmrMy/UCXA+l8hyitY/Mb6T6O+I1IzxIpqes5SUSPCsGeszSVic8ufWffH4k3yuqpM5LeAU7bFTFbaxjNcPckBTXK5iWCBy/Jo586ZZB7Nk11Gyn9aKckLZjPOxV5WyxxOS77sYu7McU2avIxPrMFHUJrDlFQ/x7lOCcDoUSLG4FZbyE5Y6chPZ2HPfVBtxe5K6bdYYfDMFkwYuwVc/MooS4+5mWTOzqtao8pNY13Owl/nzGlV0sgIWUjK6FKzxwhdDsx+TkDDuGXcz8ZhZM47Xu3MNkwzvpVNisHSTNq/K1HAx95OK8VXS6e88FY3yplPGMcnSc+3HWBgzsFTPMl+SaO57ln5yyNKObvGYrzPCmRc0G9bu8wHWJ3LIVWgymdec84MYb3Px1zmzZxMIsPxUZ3JPU3lxOZN68YYSAy5QEo3vqlLe8EQUCHJ20rdv9pYFM1BSbC8L0eyt1Bfy89iTsjIU1YSzAVi7tBeUwvLOFoIzipIB7uPW9XOcl3Hz0BgINFxS7LESUyHxl5XkM3JRqa5qEoaw3JQ7sqhVIXMiUWBt6FMgsi0SZDBY0hbvstRzcv0SPa/zU6xyoteQNG/WOrOc0e8vNJbVNAETUvKuFUFzktGN7sAUyDNElos0FFFObmJSljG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b7ezvKa3lb61tx61FLhSwCW4drOJuOzBvrjZsc244bnZuKW7wrgNuAK5H7YmuXS9Vrlnw1i5Y7BzuTq/mbmatOG5N8X5ufCu+bnrsgm6KMEwug63SbrAuGK6erqIuj68rbpEsbu6kq0IuwHECruvv9+6s8b4ugO+G7u/tVm7nq9Tuw+0Qbtowpi7JqzTuzvIt7uPt8e7abL7uxW767tYuRy8D64hvNbADLxgxUa85bx5vNOwsbzfvsu8/LTZvMOqzLzWw++8fbbqvMzJ6LzAxuS8fqwovVevCL1es0W9Q7g3vTfCkr1EyJ69mbupvfOxwL3OraS99rnlvWm9xb1wwBq+UsUGvjWpRL4VrFK+UrQ2viXLVr6BsHW+r6qfvt2+mL6fw5e+PLeYvr61m76Lyde+467pvurBv74sx/6+2rL8vse4JL8DvEm/IK12v2q6aL9bzH2/7qewv4uxh786wJK/janavxLGzb92veC/mcjpv16rE8CfxPO/ErQBwAGwHsB1yj/AkLU5wCW3VsBIrmzA9cKMwNm+nMDVuJHAYMHcwK6szMDdu83Ans0AwbKm/MDoqeXAX8fxwOnLO8FpuhLBu7ITwVSoX8ElsZjBNsmAwXWvk8FMtJLBNcCkwSq9q8FOq8XBELbGwe3Fw8EaxPDBtbfvwc6tNsKtvhrCG8IhwszKWcJluU7C2cxJwrDOkcIFqpLC0cehwmm7pMKQqLzCd6yxwvqmssJ/pdXCD7LXwnqwFMMitQXD4a4Dw4+zEMOPwEHDScNdw+LESsMcvY7DtcmJw7jLc8OZtqPDesaowyqrs8Pjvr3Dys2rwyy448Ocz+jD6bn5w7OtCMT5wTTEg6kvxC3IUcSVuzPE36dbxL2vQsSjpF/EPLF+xN+yhcRqppfEw7S0xG/Aw8RcrNLEUL3/xOjKGMWytvHElMMRxWDFAsWmzE7FqKpGxZ64UcWCzjbF775xxSfHasW4rmzFgNClxYqol8UzyabFwMGexVq608VopeLFvrHsxSW8A8Z0rQPGyaP/xXOzIcY1sDjGBLV5xtOmasb6v3zGFs13xtSra8YOvpPG9cKXxnXEm8YRy9jGGsa+xtq30MZbtsPG/KnDxkTPDMfgxz7HEbs9x0CoJcdduRbHLtFrx8y8Ssd1wVXHG7JJx+iuUMd7yYrHVq17x+6krMfBs8fHF6P8x+nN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",
+};
 
-  // ---- wipe into a post ----
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="/blog/"]');
-    if (!a || reduce || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    const d = document.createElement("div");
-    d.className = "wipe";
-    d.style.left = e.clientX + "px";
-    d.style.top = e.clientY + "px";
-    document.body.appendChild(d);
-    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("go")));
-    setTimeout(() => { location.href = a.href; }, 480);
-  });
-  addEventListener("pageshow", () => document.querySelectorAll(".wipe").forEach((w) => w.remove()));
-
-  // ---- scroll state shared by the chrome and the field ----
-  // Headings come up word by word: wrap each word of a .split heading in a clipping span.
-  document.querySelectorAll(".split").forEach((h) => {
-    let i = 0;
-    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    while (walk.nextNode()) texts.push(walk.currentNode);
-    texts.forEach((node) => {
-      const frag = document.createDocumentFragment();
-      node.textContent.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-        const outer = document.createElement("span"), inner = document.createElement("span");
-        outer.className = "w";
-        inner.textContent = part;
-        inner.style.setProperty("--i", i++);
-        outer.appendChild(inner);
-        frag.appendChild(outer);
-      });
-      node.replaceWith(frag);
-    });
-  });
-
-  // Stage mode (wide screens): panels are fixed and stacked, and a track of empty blocks gives the page
-  // its scroll length. Flow mode (phones): panels are ordinary sections.
-  const root = document.documentElement;
-  const wide = matchMedia("(min-width: 1100px) and (min-height: 560px) and (orientation: landscape)");
-  const track = document.createElement("div");
-  sections.forEach(() => { const d = document.createElement("div"); d.className = "snap"; track.appendChild(d); });
-  let stage = false;
-  function setMode() {
-    const frac = stage ? scrollY / innerHeight : 0;
-    stage = wide.matches;
-    root.classList.toggle("stage", stage);
-    if (stage && !track.parentNode) document.body.insertBefore(track, document.querySelector("main"));
-    if (!stage && track.parentNode) track.remove();
-    if (stage && frac) scrollTo(0, frac * innerHeight);
-  }
-  setMode();
-  wide.addEventListener("change", () => { setMode(); measure(); chrome(); });
-
-  function goTo(k) {
-    root.classList.add("moved"); // from now on the hero animates like the other panels
-    if (stage) scrollTo(0, k * innerHeight);
-    else sections[k].scrollIntoView();
-  }
-  const here = () => Math.round(scrollY / innerHeight);
-  function step(d) {
-    const k = here() + d;
-    if (k >= 0 && k < sections.length) goTo(k);
-  }
-
-  // On stage one wheel gesture or key press moves one panel. Touch and the scrollbar stay native.
-  let lock = 0, acc = 0, lastWheel = 0;
-  addEventListener("wheel", (e) => {
-    if (!stage || e.ctrlKey || menu.classList.contains("open")) return;
-    e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel > 200) acc = 0;
-    lastWheel = now;
-    // A trackpad keeps sending a tail of small deltas for up to a second after the swipe. While the
-    // stream continues, the lock stays on, so one swipe moves one panel however long its tail is.
-    if (now < lock) { lock = Math.max(lock, now + 160); return; }
-    acc += e.deltaY;
-    if (Math.abs(acc) < 40) return;
-    lock = now + 850;
-    step(acc > 0 ? 1 : -1);
-    acc = 0;
-  }, { passive: false });
-  addEventListener("keydown", (e) => {
-    if (!stage || e.altKey || e.ctrlKey || e.metaKey || menu.classList.contains("open")) return;
-    if (e.target.closest && e.target.closest("a, button, input, textarea") && e.key === " ") return;
-    const d = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (d) { e.preventDefault(); step(d); }
-    else if (e.key === "Home") { e.preventDefault(); goTo(0); }
-    else if (e.key === "End") { e.preventDefault(); goTo(sections.length - 1); }
-  });
-  // Tabbing into a link on another panel brings that panel up.
-  document.addEventListener("focusin", (e) => {
-    const k = sections.indexOf(e.target.closest ? e.target.closest(".panel") : null);
-    if (stage && k >= 0 && k !== here()) goTo(k);
-  });
-  const count = document.getElementById("count");
-  const two = (n) => String(n).padStart(2, "0");
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    if (a.id === "hint") { e.preventDefault(); step(1); return; }
-    const k = sections.findIndex((s) => "#" + s.id === a.getAttribute("href"));
-    if (k < 0) return;
-    e.preventDefault();
-    goTo(k);
-  });
-
-  let anchors = []; // scrollY at which each section is centred
-  function measure() {
-    anchors = stage
-      ? sections.map((s, k) => k * innerHeight)
-      : sections.map((s) => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2);
-  }
-  function position() {
-    // Returns {i, t}: between section i and i+1, t in [0,1] after easing.
-    const y = scrollY;
-    if (y <= anchors[0]) return { i: 0, t: 0 };
-    const last = anchors.length - 1;
-    if (y >= anchors[last]) return { i: last, t: 0 };
-    let i = 0;
-    while (i < last && y >= anchors[i + 1]) i++;
-    const f = (y - anchors[i]) / (anchors[i + 1] - anchors[i]);
-    const e = Math.min(1, Math.max(0, (f - 0.3) / 0.4));
-    return { i, t: e * e * (3 - 2 * e) };
-  }
-  function chrome() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    const { i, t } = position();
-    const k = t > 0.5 ? i + 1 : i, cur = sections[k];
-    if (label.textContent !== cur.dataset.label) label.textContent = cur.dataset.label;
-    sections.forEach((s, n) => s.classList.toggle("on", n === k));
-    if (count) count.textContent = two(k + 1) + " / " + two(sections.length);
-    document.body.classList.toggle("at-end", stage ? k === sections.length - 1 : scrollY > 40);
-    // header colour follows the panel on stage, or the band under the header in flow mode
-    const under = stage ? cur : sections.find((s) => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
-    document.body.classList.toggle("on-dark", !!under && under.classList.contains("night"));
-  }
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  function jumpToHash() {
-    const k = sections.findIndex((s) => "#" + s.id === location.hash);
-    if (k < 0 || !stage) return;
-    root.style.scrollBehavior = "auto";
-    scrollTo(0, k * innerHeight);
-    root.style.scrollBehavior = "";
-  }
-  // The browser's own jump to a fixed panel lands at the top, so repeat ours after it.
-  jumpToHash();
-  addEventListener("load", () => requestAnimationFrame(jumpToHash));
-  addEventListener("hashchange", jumpToHash);
-  measure();
-  chrome();
-  addEventListener("scroll", chrome, { passive: true });
-  addEventListener("scroll", () => { if (scrollY > 0) root.classList.add("moved"); }, { passive: true });
-  addEventListener("resize", () => { measure(); chrome(); });
-  if (document.fonts) document.fonts.ready.then(() => { measure(); chrome(); });
-
-  // ---- upstream fixes: the list picks which diff is shown ----
-  const osList = document.getElementById("os-list");
-  if (osList) {
-    root.classList.add("os-js");
-    const pick = (b) => {
-      osList.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      document.querySelectorAll("#open-source .diff").forEach((f) => f.classList.toggle("on", f.id === "d-" + b.dataset.d));
-    };
-    const from = (e) => e.target.closest && e.target.closest("button");
-    osList.addEventListener("click", (e) => { if (from(e)) pick(from(e)); });
-    osList.addEventListener("focusin", (e) => { if (from(e)) pick(from(e)); });
-    osList.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && from(e)) pick(from(e)); });
-  }
-
-  // ---- one dot, three readers: before and with the fixes ----
-  const dot = document.getElementById("dot");
-  if (dot) {
-    dot.classList.add("js");
-    dot.dataset.v = "before";
-    const sw = dot.querySelector(".sw");
-    sw.hidden = false;
-    sw.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      dot.dataset.v = b.dataset.v;
-      sw.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    });
-  }
-
-  // ---- Turkish letters in examples and diffs show their code point and UTF-8 bytes ----
-  {
-    const enc = new TextEncoder(), tr = /[çğıöşüÇĞİÖŞÜ]/;
-    const hex = (n) => n.toString(16).toUpperCase().padStart(2, "0");
-    document.querySelectorAll(".ex, .diff pre").forEach((box) => {
-      const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = [];
-      while (walk.nextNode()) if (tr.test(walk.currentNode.textContent)) nodes.push(walk.currentNode);
-      nodes.forEach((node) => {
-        const frag = document.createDocumentFragment();
-        node.textContent.split(/([çğıöşüÇĞİÖŞÜ])/).forEach((part) => {
-          if (!tr.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-          const bytes = Array.from(enc.encode(part)), s = document.createElement("span");
-          s.className = "by";
-          s.textContent = part;
-          s.dataset.b = part + "  U+" + part.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") +
-            "  " + bytes.map(hex).join(" ") + "  " + bytes.length + " bytes in UTF-8";
-          frag.appendChild(s);
-        });
-        node.replaceWith(frag);
-      });
-    });
-    const tip = document.createElement("div");
-    tip.id = "bytes";
-    tip.hidden = true;
-    document.body.appendChild(tip);
-    const showTip = (e) => {
-      const s = e.target.closest && e.target.closest(".by");
-      if (!s) { tip.hidden = true; return; }
-      const r = s.getBoundingClientRect();
-      tip.textContent = s.dataset.b;
-      tip.hidden = false;
-      const half = tip.offsetWidth / 2 + 8;
-      tip.style.left = Math.min(Math.max(r.left + r.width / 2, half), innerWidth - half) + "px";
-      tip.style.top = r.top - 6 + "px";
-    };
-    document.addEventListener("pointerover", showTip);
-    document.addEventListener("click", showTip);
-    addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
-  }
-
-  // ---- the agent's voice ----
-  // The hero button plays six lines of the Turkish TV survey. While they play, the particle
-  // field takes its shape from the sound: eight frequency bands, low at the bottom of the sphere.
-  // The bands come from a table built ahead of time (scripts/build_voice_bands.py), read at
-  // audio.currentTime. A live Web Audio analyser gave nothing on some phones, and routing the clip
-  // through Web Audio put it under the iPhone's silent switch.
-  const voice = new Float32Array(8);
-  let sampleVoice = () => {};
-  const playBtn = document.getElementById("ece-play");
-  if (playBtn) {
-    const audio = new Audio();
-    audio.preload = "none";
-    audio.src = "/assets/audio/ece-tv.mp3";
-    const txt = playBtn.querySelector(".t"), idle = txt.textContent;
-    const parts = [[0, "Opening"], [9.55, "Consent"], [17.94, "Screening"], [27.21, "List question"], [46.0, "1 to 10 scale"], [60.0, "Closing"]];
-    const FPS = 30; // frames per second in the table, eight bytes a frame
-    let table = null;
-    function wire() {
-      if (table) return;
-      table = new Uint8Array(0);
-      fetch("/assets/audio/ece-tv.bands").then((r) => r.ok ? r.arrayBuffer() : null)
-        .then((b) => { if (b) table = new Uint8Array(b); }, () => {});
-    }
-    function show() {
-      const on = !audio.paused && !audio.ended;
-      playBtn.classList.toggle("playing", on);
-      playBtn.setAttribute("aria-pressed", String(on));
-      if (!on) { txt.textContent = idle; return; }
-      let name = parts[0][1];
-      for (const [t, n] of parts) if (audio.currentTime >= t) name = n;
-      txt.textContent = name;
-    }
-    playBtn.addEventListener("click", () => {
-      wire();
-      if (audio.paused) audio.play().catch(() => {}); else audio.pause();
-    });
-    for (const ev of ["play", "pause", "ended", "timeupdate"]) audio.addEventListener(ev, show);
-    sampleVoice = () => {
-      const frames = table ? table.length / 8 : 0;
-      const on = frames > 1 && !audio.paused;
-      const f = on ? Math.min(audio.currentTime * FPS, frames - 1.001) : 0, f0 = Math.floor(f), w = f - f0;
-      for (let b = 0; b < 8; b++) {
-        const v = on ? (table[f0 * 8 + b] * (1 - w) + table[(f0 + 1) * 8 + b] * w) / 255 : 0;
-        voice[b] += (v - voice[b]) * (v > voice[b] ? 0.5 : 0.12);
-      }
-    };
-  }
-
-  // ---- particle field ----
-  const canvas = document.getElementById("field");
-  const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
-  if (!gl) { canvas.remove(); return; }
-
-  const small = () => innerWidth <= 760;
-  const N = small() ? 12000 : 46000;
-
-  function rng(seed) {
-    let s = seed >>> 0;
-    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  }
-
-  function sphere(seed) {
-    const r = rng(seed), out = new Float32Array(N * 3), g = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < N; i++) {
-      const y = 1 - (2 * (i + 0.5)) / N, rad = Math.sqrt(1 - y * y), th = g * i, k = 1 + (r() - 0.5) * 0.05;
-      out[i * 3] = Math.cos(th) * rad * k;
-      out[i * 3 + 1] = y * k;
-      out[i * 3 + 2] = Math.sin(th) * rad * k;
-    }
-    return out;
-  }
-
-  // Draw something black on a small 2D canvas, then scatter the particles over its filled pixels.
-  function fromDrawing(seed, draw, depth = 0.12) {
-    const S = 256, c = document.createElement("canvas");
-    c.width = c.height = S;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.fillStyle = x.strokeStyle = "#000";
-    draw(x, S);
-    const d = x.getImageData(0, 0, S, S).data, px = [];
-    let x0 = S, x1 = 0, y0 = S, y1 = 0;
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-      if (d[(j * S + i) * 4 + 3] > 128) {
-        px.push(i, j);
-        if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j;
-      }
-    }
-    if (!px.length) return sphere(seed);
-    const r = rng(seed), out = new Float32Array(N * 3);
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sc = 2 / Math.max(x1 - x0, y1 - y0, 1);
-    const n = px.length / 2;
-    for (let k = 0; k < N; k++) {
-      const p = Math.floor(r() * n) * 2;
-      out[k * 3] = (px[p] - cx + r() - 0.5) * sc;
-      out[k * 3 + 1] = -(px[p + 1] - cy + r() - 0.5) * sc;
-      out[k * 3 + 2] = (r() - 0.5) * 2 * depth;
-    }
-    return out;
-  }
-
-  function text(str, weight = 600) {
-    return (x, S) => {
-      let size = S * 0.7;
-      x.font = `${weight} ${size}px Syne, sans-serif`;
-      const w = x.measureText(str).width;
-      if (w > S * 0.92) { size *= (S * 0.92) / w; x.font = `${weight} ${size}px Syne, sans-serif`; }
-      x.textAlign = "center";
-      x.textBaseline = "middle";
-      x.fillText(str, S / 2, S / 2);
-    };
-  }
-
-  const drawings = {
-    // The characters that trip a Turkish TTS: an ordinal dot, the lira sign, the soft g, a slash.
-    ordinal: text("3."),
-    lira: text("₺"),
-    soft: text("ğ"),
-    hours: text("7/24"),
-    alo: text("Alo"), // how Turks answer the phone
-    branch: (x, S) => {
-      x.lineWidth = S * 0.05; x.lineCap = "round";
-      const a = S * 0.36, b = S * 0.66;
-      x.beginPath(); x.moveTo(a, S * 0.08); x.lineTo(a, S * 0.92); x.stroke();
-      x.beginPath(); x.moveTo(a, S * 0.74); x.bezierCurveTo(a, S * 0.62, b, S * 0.66, b, S * 0.52);
-      x.lineTo(b, S * 0.42); x.bezierCurveTo(b, S * 0.3, a, S * 0.32, a, S * 0.22); x.stroke();
-      for (const [cx, cy] of [[a, S * 0.86], [a, S * 0.5], [b, S * 0.47], [a, S * 0.14]]) {
-        x.beginPath(); x.arc(cx, cy, S * 0.065, 0, Math.PI * 2); x.fill();
-      }
-    },
-    wave: (x, S) => {
-      const bars = 44, w = (S * 0.9) / bars;
-      for (let i = 0; i < bars; i++) {
-        const env = Math.abs(Math.sin(i * 0.33) * Math.sin(i * 0.11 + 1.1)) * 0.8 + 0.08;
-        const h = env * S * 0.8;
-        x.fillRect(S * 0.05 + i * w, S / 2 - h / 2, w * 0.55, h);
-      }
-    },
-  };
-
-  let shapes = [];
-  function buildShapes() {
-    shapes = sections.map((s, k) => {
-      const name = s.dataset.shape;
-      if (name === "sphere" || !drawings[name]) return sphere(k + 1);
-      return fromDrawing(k + 1, drawings[name], name === "wave" ? 0.25 : 0.1);
-    });
-  }
-
-  // ---- GL setup ----
-  const vs = `
-    attribute vec3 aPos; attribute float aSeed;
-    uniform float uTime, uRot, uScale, uAspect, uSize, uGain; uniform vec2 uOffset; uniform float uVoice[8];
-    varying float vA; varying float vY;
-    void main() {
-      vec3 p = aPos;
-      vY = clamp(p.y * 0.5 + 0.5, 0.0, 1.0);
-      float s = aSeed * 6.2831;
-      float band = vY * 7.0, v = 0.0;
-      for (int n = 0; n < 8; n++) v += uVoice[n] * max(0.0, 1.0 - abs(band - float(n)));
-      p *= 1.0 + v * uGain * (0.75 + 0.5 * aSeed);
-      p += 0.012 * vec3(sin(uTime * 1.1 + s), cos(uTime * 0.9 + s * 1.3), sin(uTime * 0.7 + s * 0.7));
-      float c = cos(uRot), n = sin(uRot);
-      p = vec3(c * p.x + n * p.z, p.y, -n * p.x + c * p.z);
-      float k = 1.0 / (1.0 + p.z * 0.35);
-      vec2 xy = p.xy * k * uScale;
-      xy.x /= uAspect;
-      gl_Position = vec4(xy + uOffset, 0.0, 1.0);
-      gl_PointSize = uSize * k;
-      vA = clamp(0.2 + 0.7 * k, 0.0, 1.0);
-    }`;
-  const fs = `
-    precision mediump float;
-    uniform vec3 uColor, uColor2; uniform float uAlpha; varying float vA; varying float vY;
-    void main() {
-      vec2 d = gl_PointCoord - 0.5;
-      if (dot(d, d) > 0.25) discard;
-      gl_FragColor = vec4(mix(uColor, uColor2, vY), vA * uAlpha);
-    }`;
-  function compile(type, src) {
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
-    return sh;
-  }
-  let prog;
-  try {
-    prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  } catch (err) {
-    canvas.remove();
-    return;
-  }
-  gl.useProgram(prog);
-  const U = {};
-  for (const n of ["uTime", "uRot", "uScale", "uAspect", "uSize", "uGain", "uVoice", "uOffset", "uColor", "uColor2", "uAlpha"]) U[n] = gl.getUniformLocation(prog, n);
-
-  const pos = new Float32Array(N * 3);
-  const posBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
-  const aPos = gl.getAttribLocation(prog, "aPos");
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-
-  const seeds = new Float32Array(N), r = rng(99);
-  for (let i = 0; i < N; i++) seeds[i] = r();
-  const seedBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
-  const aSeed = gl.getAttribLocation(prog, "aSeed");
-  gl.enableVertexAttribArray(aSeed);
-  gl.vertexAttribPointer(aSeed, 1, gl.FLOAT, false, 0, 0);
-
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  gl.clearColor(0, 0, 0, 0);
-
-  function hex(v) {
-    const m = /#?([0-9a-f]{6})/i.exec(v.trim());
-    const n = m ? parseInt(m[1], 16) : 0x4318ff;
-    return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-  }
-  let colLight, colDark, colWarm;
-  function readColors() {
-    colWarm = hex(getComputedStyle(document.documentElement).getPropertyValue("--dot-warm"));
-    const cs = getComputedStyle(document.documentElement);
-    colLight = hex(cs.getPropertyValue("--dot-light"));
-    colDark = hex(cs.getPropertyValue("--dot-dark"));
-  }
-  readColors();
-
-  let dpr = 1, aspect = 1, dirty = true;
-  function resize() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(innerWidth * dpr);
-    canvas.height = Math.round(innerHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    aspect = innerWidth / innerHeight;
-    dirty = true;
-  }
-  resize();
-  addEventListener("resize", resize);
-  addEventListener("scroll", () => { dirty = true; }, { passive: true });
-
-  // Where each section wants its shape: on the side away from the text.
-  function placement(s) {
-    if (stage) return [0, 0]; // centred, the text sits on both sides of it
-    return s.classList.contains("night") ? [0, 0.42] : [0, 0.5];
-  }
-  const mix = (a, b, t) => a + (b - a) * t;
-
-  function frame(now) {
-    const time = reduce ? 0 : now / 1000;
-    const { i, t } = position();
-    const j = Math.min(i + 1, shapes.length - 1);
-    const A = shapes[i], B = shapes[j];
-    for (let k = 0; k < pos.length; k++) pos[k] = A[k] + (B[k] - A[k]) * t;
-    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
-
-    const pa = placement(sections[i]), pb = placement(sections[j]);
-    const rotOf = (s) => reduce ? 0 : (s.dataset.shape === "sphere" ? time * 0.18 : Math.sin(time * 0.45) * 0.35);
-    const darkA = sections[i].classList.contains("night") ? 1 : 0, darkB = sections[j].classList.contains("night") ? 1 : 0;
-    const dk = mix(darkA, darkB, t);
-    // Keep wide shapes ("Aa", "@") inside a narrow phone screen, with room for the sway.
-    const sz = (s) => (s.dataset.shape === "sphere" ? (innerWidth < 1440 || innerHeight < 780 ? 0.46 : 0.62) : innerWidth < 1440 ? 0.38 : 0.5); // flat shapes stay clear of the side columns
-    const scale = stage ? Math.min(mix(sz(sections[i]), sz(sections[j]), t), 0.4 * aspect) : Math.min(0.42, 0.68 * aspect);
-
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(U.uTime, time);
-    gl.uniform1f(U.uRot, mix(rotOf(sections[i]), rotOf(sections[j]), t));
-    gl.uniform1f(U.uScale, scale);
-    gl.uniform1f(U.uAspect, aspect);
-    sampleVoice();
-    gl.uniform1fv(U.uVoice, voice);
-    // The sphere opens up with the voice; glyph shapes only breathe, so they stay readable.
-    // On a phone the sphere is half the size, so it opens further to show the same movement.
-    const gain = (s) => (s.dataset.shape === "sphere" ? (stage ? 0.3 : 0.45) : 0.06);
-    gl.uniform1f(U.uGain, reduce ? 0 : mix(gain(sections[i]), gain(sections[j]), t));
-    gl.uniform1f(U.uSize, Math.max(1.5, dpr));
-    gl.uniform2f(U.uOffset, mix(pa[0], pb[0], t), mix(pa[1], pb[1], t));
-    const c = [0, 1, 2].map((n) => mix(colLight[n], colDark[n], dk));
-    gl.uniform3f(U.uColor, c[0], c[1], c[2]);
-    // On the dark panel the cloud runs from violet at the bottom to a warm pink at the top.
-    gl.uniform3f(U.uColor2, mix(c[0], colWarm[0], dk), mix(c[1], colWarm[1], dk), mix(c[2], colWarm[2], dk));
-    // The site is dark only, so the dots always run at full strength.
-    gl.uniform1f(U.uAlpha, 1);
-    gl.drawArrays(gl.POINTS, 0, N);
-    dirty = false;
-  }
-
-  let lastY = -1;
-  function loop(now) {
-    // A scroll event can arrive late (or not at all for some programmatic jumps); catch up here.
-    if (scrollY !== lastY) { lastY = scrollY; chrome(); dirty = true; }
-    if (!reduce || dirty) frame(now);
-    requestAnimationFrame(loop);
-  }
-
-  const start = () => { buildShapes(); requestAnimationFrame(loop); };
-  // Glyph shapes need the web font; do not wait more than a second for it.
-  if (document.fonts) Promise.race([document.fonts.load("600 100px Syne"), new Promise((ok) => setTimeout(ok, 1000))]).then(start, start);
-  else start();
+const places = (() => {
+  const raw = atob(SIGN.xy), bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+  return Float32Array.from(new Uint16Array(bytes.buffer), v => v / 65535 * 1.2);
 })();
+const phrases = SIGN.ph.split("|").flatMap(s => {
+  const [text, times] = s.split("*");
+  return Array(+times || 1).fill(text);
+});
+const STILL_WRONG = 2;   // the first two dots, "0." with the patch
+
+all("[data-sign]").forEach(sign => {
+  const canvas = sign.querySelector("canvas"), g = canvas.getContext("2d"), tip = sign.querySelector(".tip");
+  const hero = sign.closest(".hero"), sentence = hero.querySelector(".dot"), who = hero.querySelector(".who"), tie = hero.querySelector(".tie");
+  const css = getComputedStyle(document.documentElement), PINK = css.getPropertyValue("--v").trim(), INK = css.getPropertyValue("--ink").trim();
+  const n = SIGN.n, [cx, cy] = SIGN.c, x = i => places[2 * i], y = i => places[2 * i + 1];
+  const far = Float32Array.from({ length: n }, (_, i) => Math.hypot(x(i) - cx, y(i) - cy)), farthest = far.reduce((a, b) => Math.max(a, b), 0);
+  const right = new Float32Array(n);   // 0: read wrong, 1: read right, between: changing
+  let patched = 0, W = 0, H = 0, k = 0, running = 0, picked = -1, demo = 0, demoRan = false;
+
+  function draw() {
+    const r = k * .00285, white = new Path2D(), pink = new Path2D();
+    const add = (path, i, s) => { path.moveTo(x(i) * k + s, y(i) * k); path.arc(x(i) * k, y(i) * k, s, 0, 7); };
+    g.clearRect(0, 0, W, H);
+    for (let i = 0; i < n; i++) {
+      const v = right[i];
+      if (v <= 0) add(pink, i, i < STILL_WRONG && patched ? Math.max(r * 2.3, 2.6) : r);
+      else if (v >= 1) add(white, i, r);
+      else add(v > .5 ? white : pink, i, r * (1 + 1.1 * Math.sin(v * Math.PI)));
+    }
+    g.fillStyle = PINK;
+    g.fill(pink);
+    g.fillStyle = INK;
+    g.fill(white);
+    if (picked >= 0) {
+      g.beginPath();
+      g.arc(x(picked) * k, y(picked) * k, Math.max(r * 3, 6), 0, 7);
+      g.lineWidth = 2;
+      g.strokeStyle = INK;
+      g.stroke();
+    }
+  }
+
+  function resize() {
+    const d = devicePixelRatio || 1;
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    if (!W) return;
+    canvas.width = W * d;
+    canvas.height = H * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    k = Math.min(W / SIGN.w, H);
+    level();
+    draw();
+  }
+
+  /* The sentence stands level with the period, and a line runs from one to the other. */
+  let periodRight = 0;
+  for (let i = 0; i < n; i++) if (far[i] < .18) periodRight = Math.max(periodRight, x(i));
+  function level() {
+    sentence.style.top = "0px";
+    if (innerWidth <= 1100) { tie.hidden = true; return; }
+    const box = e => e.getBoundingClientRect(), a = box(canvas), h = box(hero), s = box(sentence), first = box(sentence.firstElementChild);
+    const period = a.top + cy * k, middle = first.top + first.height / 2;
+    const move = Math.min(h.bottom - s.bottom, Math.max(box(who).bottom + 22 - s.top, period - middle));
+    const radius = (periodRight - cx) * k, off = middle + move - period;
+    const from = a.left + cx * k + Math.sqrt(Math.max(0, radius * radius - off * off)) + 12 - h.left, to = first.left - 12 - h.left;
+    sentence.style.top = move + "px";
+    tie.hidden = Math.abs(off) > radius * .8 || to - from < 12;
+    tie.style.cssText = `left:${from}px;top:${middle + move - h.top}px;width:${to - from}px`;
+  }
+
+  function leave() {
+    if (picked < 0) return;
+    picked = -1;
+    tip.hidden = true;
+    draw();
+  }
+
+  function show(state) {
+    sentence.dataset.on = state;
+    leave();
+    if (state === patched) return;
+    patched = state;
+    canvas.setAttribute("aria-label", "“3.” drawn with 6,131 dots, one for each Turkish ordinal I tested. " + (patched
+      ? "Two are pink: with my patch espeak-ng still reads those wrong."
+      : "All are pink: espeak-ng reads every one of them wrong."));
+    cancelAnimationFrame(running);
+    const began = performance.now(), before = right.slice();
+    (function step(now) {
+      const t = calm.matches ? 9 : (now - began) / 1000;
+      let more = false;
+      for (let i = 0; i < n; i++) {
+        if (i < STILL_WRONG && patched) { right[i] = 0; continue; }
+        const v = Math.min(1, Math.max(0, (t - far[i] / farthest * 1.5) / .3));
+        right[i] = before[i] + (patched - before[i]) * v;
+        if (v < 1) more = true;
+      }
+      draw();
+      if (more) running = requestAnimationFrame(step);
+    })(began);
+  }
+
+  function seek(e) {
+    const mouse = e.pointerType === "mouse", b = canvas.getBoundingClientRect(), px = (e.clientX - b.left) / k, py = (e.clientY - b.top) / k;
+    let nearest = -1, reach = mouse ? .018 : .05;
+    for (let i = 0; i < n; i++) {
+      const d = Math.hypot(x(i) - px, y(i) - py);
+      if (d < reach) { reach = d; nearest = i; }
+    }
+    if (nearest < 0) return leave();
+    if (nearest === picked) return;
+    picked = nearest;
+    draw();
+    tip.hidden = false;
+    tip.textContent = phrases[nearest] + (patched && nearest >= STILL_WRONG ? ", read right" : ", read wrong");
+    const at = x(nearest) * k, w = tip.offsetWidth, left = at + 14 + w > W ? at - 14 - w : at + 14;
+    tip.style.transform = `translate(${Math.max(0, Math.min(W - w, left))}px,${Math.max(0, y(nearest) * k - (mouse ? 15 : 46))}px)`;
+  }
+
+  canvas.addEventListener("pointermove", e => { if (e.pointerType === "mouse") seek(e); });
+  canvas.addEventListener("click", seek);
+  canvas.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") leave(); });
+  addEventListener("scroll", leave, { passive: true });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("[data-sign] canvas")) leave(); });
+  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(level).observe(who);
+  document.fonts.ready.then(level);
+  resize();
+
+  /* The two readings beside the sign change it too. */
+  document.addEventListener("reading", e => { clearTimeout(demo); demoRan = true; show(e.detail); });
+
+  /* Once, without a sound, the first time the sign is in view: what the patch does. */
+  if (!calm.matches) new IntersectionObserver((seen, watch) => {
+    if (!seen.some(s => s.isIntersecting)) return;
+    watch.disconnect();
+    if (demoRan || sound) return;
+    demo = setTimeout(() => { show(1); demo = setTimeout(() => show(0), 3600); }, 1100);
+  }, { threshold: .7 }).observe(canvas);
+});

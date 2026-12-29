@@ -19,24 +19,24 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
-<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=5">
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="top">
-<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
-<a class="lbl" href="/blog/">All posts</a>
-</header>
-<div class="hero">
-<p class="kicker"><time datetime="2026-12-15">2026-12-15</time> · 8 min read</p>
-<h1>Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</h1>
-<p class="sub">FreeSWITCH&#x27;s event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call&#x27;s next event, on every call sharing the connection. It never showed up, because nothing in the engine&#x27;s own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.</p>
-
-</div>
-<div class="layout">
-<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
+<main>
+<h1 class="ttl">Ğ is two bytes: how one caller’s name could drop another call’s hangup</h1>
+<div class="ax open1"><p class="side"><span>Telephony</span><time datetime="2026-12-15">15&nbsp;December 2026</time><span>8&nbsp;min</span></p><p>FreeSWITCH’s event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call’s next event, on every call sharing the connection. It never showed up, because nothing in the engine’s own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.</p></div>
+<figure class="gr by">
+<div class="rw ax "><em class="side">the caller’s name, then the next message</em><div class="cl"><span>A</span><span>y</span><span class="b2" style="grid-column:span 2">ş</span><span>e</span><span>&nbsp;</span><span class="b2" style="grid-column:span 2">Ö</span><span>z</span><span>t</span><span class="b2" style="grid-column:span 2">ü</span><span>r</span><span>k</span><span class="x">C</span><span class="x">o</span><span class="x">n</span><span class="q wide">t</span><span class="q wide">e</span><span class="q wide">n</span><span class="q wide">t</span></div></div>
+<div class="rw ax bl"><em class="side">14&nbsp;bytes, sent by FreeSWITCH</em><div class="cl"><span style="grid-column:span 14"></span></div></div>
+<div class="rw ax bl"><em class="side">14&nbsp;characters, taken by the client</em><div class="cl"><span style="grid-column:span 14"></span><span class="x" style="grid-column:span 3"></span></div></div>
+<p class="note">A letter is drawn as wide as its bytes: ş, Ö and ü take two. A client that counts 14&nbsp;characters takes the first three letters of the next message too.</p>
+</figure>
+<div class="body ax">
+<nav class="toc side" aria-label="In this post"><div><p>In this post</p><ol>
 <li><a href="#bytes-not-characters">Bytes, not characters</a></li>
 <li><a href="#where-a-turkish-letter-could-come-from">Where a Turkish letter could come from</a></li>
 <li><a href="#what-the-old-parser-did">What the old parser did</a></li>
@@ -49,8 +49,9 @@
 <li><a href="#what-to-check">What to check</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
-</ol></nav>
-<details class="toc-m"><summary>In this post</summary><ol>
+</ol></div></nav>
+<div class="col">
+<details class="tocm"><summary>In this post</summary><ol>
 <li><a href="#bytes-not-characters">Bytes, not characters</a></li>
 <li><a href="#where-a-turkish-letter-could-come-from">Where a Turkish letter could come from</a></li>
 <li><a href="#what-the-old-parser-did">What the old parser did</a></li>
@@ -64,24 +65,24 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></details>
-<main class="post">
+<article>
 <p>In November I reviewed the call engine I built for a Turkish phone-survey agent. One finding was in
-the code that reads FreeSWITCH's event socket: it counted characters where the protocol counts bytes.</p>
+the code that reads FreeSWITCH’s event socket: it counted characters where the protocol counts bytes.</p>
 <p>I have no failed call to show for it. Every value the engine put on a call was ASCII, and I found no
 sign in the logs I still have that it ever fired. I am writing it up anyway because of how it
-fails. One Turkish letter in one caller's display name would not only break that caller's event. It
+fails. One Turkish letter in one caller’s display name would not only break that caller’s event. It
 would drop the events after it, from any call on the switch, until the next command reply, and that
-reply as well. That call's next event would do it again.</p>
+reply as well. That call’s next event would do it again.</p>
 <h2 id="bytes-not-characters">Bytes, not characters</h2>
 <p>FreeSWITCH talks to the rest of a voice agent over its event socket (ESL). Each message is a block of
-headers, a blank line, and a body of exactly <code>Content-Length</code> bytes. FreeSWITCH <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1447-L1452">computes that number
-with <code>strlen</code></a>. In ASCII bytes and characters are the same number, so a client can count the wrong one
+headers, a blank line, and a body of exactly <code class="k">Content-Length</code> bytes. FreeSWITCH <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1447-L1452">computes that number
+with <code class="k">strlen</code></a>. In ASCII bytes and characters are the same number, so a client can count the wrong one
 for months and never see it.</p>
-<p>Turkish breaks that. "<span lang="tr">Ayşe Öztürk</span>" is 11 characters and 14 bytes in UTF-8: ş, Ö and ü each take two.</p>
+<p>Turkish breaks that. “<span lang="tr">Ayşe Öztürk</span>” is 11&nbsp;characters and 14&nbsp;bytes in UTF-&#8288;8: ş, Ö and ü each take two.</p>
 <h2 id="where-a-turkish-letter-could-come-from">Where a Turkish letter could come from</h2>
 <p>The engine subscribed to events in JSON. In plain-text events FreeSWITCH <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/switch_event.c#L1546-L1655">URL-encodes header
-values, but not an event's own body</a>: <code>DETECTED_SPEECH</code> results and <code>BACKGROUND_JOB</code> output arrive as raw
-UTF-8, and so do <code>api</code> responses. In JSON events the values arrive as they are, in UTF-8.</p>
+values, but not an event’s own body</a>: <code class="k">DETECTED_SPEECH</code> results and <code class="k">BACKGROUND_JOB</code> output arrive as raw
+UTF-&#8288;8, and so do <code class="k">api</code> responses. In JSON events the values arrive as they are, in UTF-&#8288;8.</p>
 <p>So the question is what goes into an event. Channel events carry the caller profile, including the
 caller and callee names. Some event types
 <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/switch_channel.c#L2759-L2799">also carry every variable on the channel</a>: answer, hangup,
@@ -90,87 +91,40 @@ playback and a few dozen others, but not DTMF or background jobs.</p>
 The one value it did not control was a display name from the carrier. I do not know how often the
 carrier sent one with Turkish letters in it, and I found none in the logs I still have.</p>
 <h2 id="what-the-old-parser-did">What the old parser did</h2>
-<p>Both ESL connections set the socket to UTF-8 (<code>socket.setEncoding('utf8')</code>), appended each chunk to a
-string and cut the body with <code>substring(start, start + contentLength)</code>. With 14 bytes and 11 characters
+<p>Both ESL connections set the socket to UTF-&#8288;8 (<code>socket.setEncoding('utf8')</code>), appended each chunk to a
+string and cut the body with <code>substring(start, start + contentLength)</code>. With 14&nbsp;bytes and 11&nbsp;characters
 in the name, the parser reads three characters past the end of the body. They belong to the next
 message.</p>
-<p>Which characters, depends on FreeSWITCH's header order. <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L2750">Command replies</a> start with
-<code>Content-Type</code>. <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1452">Events</a> start with <code>Content-Length</code>. So after a Turkish event, the parser eats the start of the next
-event's length line:</p>
+<p>Which characters, depends on FreeSWITCH’s header order. <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L2750">Command replies</a> start with
+<code class="k">Content-Type</code>. <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1452">Events</a> start with <code class="k">Content-Length</code>. So after a Turkish event, the parser eats the start of the next
+event’s length line:</p>
 <ul>
-<li>The Turkish event's body now ends in "Con", so <code>JSON.parse</code> fails and the event is dropped.</li>
-<li>The next event has lost its <code>Content-Length</code>, so the parser reads its body as empty. That event is
+<li>The Turkish event’s body now ends in “Con”, so <code class="k">JSON.parse</code> fails and the event is dropped.</li>
+<li>The next event has lost its <code class="k">Content-Length</code>, so the parser reads its body as empty. That event is
   dropped too, and its JSON stays in the buffer.</li>
 <li>That leftover JSON runs into the first line of the message after it. If that message is another
   event, its length line is swallowed the same way.</li>
 </ul>
-<p>The chain stops at the next message that starts with <code>Content-Type</code>: a command reply or an <code>api</code>
+<p>The chain stops at the next message that starts with <code class="k">Content-Type</code>: a command reply or an <code class="k">api</code>
 answer. The leftover JSON runs into its type line, and it is dropped as well.</p>
 <p>The inbound connection had no event filter, so it carried every call on the switch. In the script
 under Reproduce, call A is answered by Ayşe Öztürk. Calls B and C hang up a moment later. This is what it prints,
 shortened:</p>
-<div class="table"><table>
-<thead>
-<tr>
-<th>Sent</th>
-<th>Read as text</th>
-<th>Read as bytes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A: CHANNEL_ANSWER</td>
-<td>lost</td>
-<td>arrives</td>
-</tr>
-<tr>
-<td>B: CHANNEL_HANGUP</td>
-<td>lost</td>
-<td>arrives</td>
-</tr>
-<tr>
-<td>B: CHANNEL_HANGUP_COMPLETE</td>
-<td>lost</td>
-<td>arrives</td>
-</tr>
-<tr>
-<td>reply to a command</td>
-<td>lost</td>
-<td>arrives</td>
-</tr>
-<tr>
-<td>A: PLAYBACK_START</td>
-<td>lost</td>
-<td>arrives</td>
-</tr>
-<tr>
-<td>C: CHANNEL_HANGUP</td>
-<td>lost</td>
-<td>arrives</td>
-</tr>
-<tr>
-<td>reply to a command</td>
-<td>lost</td>
-<td>arrives</td>
-</tr>
-<tr>
-<td>C: CHANNEL_HANGUP_COMPLETE</td>
-<td>arrives</td>
-<td>arrives</td>
-</tr>
-</tbody>
-</table></div>
-<p>Calls B and C did nothing wrong, and their hangups are gone. The reply ends the first chain. Then call A's next event
+<figure class="tape"><p>What was sent, 838&nbsp;bytes</p><div><span style="--b:138">A answers</span><span style="--b:130">B hangs up</span><span style="--b:106">B, complete</span><span style="--b:45">reply</span><span style="--b:138">A, playback</span><span style="--b:130">C hangs up</span><span style="--b:45">reply</span><span style="--b:106">C, complete</span></div><div><span class="gone" style="--b:141">lost</span><span class="gone" style="--b:47">lost</span><span class="gone" style="--b:130">lost</span><span class="gone" style="--b:101">lost</span><span class="gone" style="--b:141">lost</span><span class="gone" style="--b:47">lost</span><span class="gone" style="--b:125">lost</span><span class="kept" style="--b:106">arrives</span></div><p class="u">Where a client that counts characters cuts it</p>
+<figcaption>To scale, one name with three two-byte letters in A. Read as bytes, all eight arrive.</figcaption>
+</figure>
+
+<p>Calls B and C did nothing wrong, and their hangups are gone. The reply ends the first chain. Then call A’s next event
 carries the same name and starts a second one.</p>
 <p>On a busy switch the engine sends commands all the
 time, so the chain would usually be short. On a quiet one it runs until the next command.</p>
 <h2 id="what-it-would-have-cost">What it would have cost</h2>
-<p>The engine's own code already records what a missing hangup does. A comment from an earlier, unrelated
-failure says it in so many words: the dialer "never heard a hangup", and each such call held its seat
+<p>The engine’s own code already records what a missing hangup does. A comment from an earlier, unrelated
+failure says it in so many words: the dialer “never heard a hangup”, and each such call held its seat
 for an hour.</p>
-<p>Each call also had its own outbound socket, subscribed with <code>myevents json</code>. There the event that
+<p>Each call also had its own outbound socket, subscribed with <code class="k">myevents json</code>. There the event that
 carries the name is the answer itself, so the answer is the event that would be lost. The engine
-started streaming audio on the answer. Without it, a watchdog hangs up 90 seconds after the call was
+started streaming audio on the answer. Without it, a watchdog hangs up 90&nbsp;seconds after the call was
 set up. The person who picked up would hear silence until then, then a dropped call.</p>
 <h2 id="the-lost-reply-shifts-the-queue">The lost reply shifts the queue</h2>
 <p>The inbound client matched replies to commands in order: each reply went to the oldest command still
@@ -178,32 +132,32 @@ waiting. The reply at the end of the chain never reached its command. The client
 that caller waited for ever. Every later reply went to the command before its own, until the
 connection dropped.</p>
 <h2 id="one-more-way-it-could-fail">One more way it could fail</h2>
-<p>The old parser URL-decoded every header value with <code>decodeURIComponent</code>, with no <code>try</code>. Once leftover
-JSON runs into a header line, that line's value is a piece of JSON. If it holds a <code>%</code> not followed by
-two hex digits, <code>decodeURIComponent</code> throws inside the socket's <code>data</code> handler. The engine treated an
+<p>The old parser URL-decoded every header value with <code class="k">decodeURIComponent</code>, with no <code class="k">try</code>. Once leftover
+JSON runs into a header line, that line’s value is a piece of JSON. If it holds a <code class="k">%</code> not followed by
+two hex digits, <code class="k">decodeURIComponent</code> throws inside the socket’s <code class="k">data</code> handler. The engine treated an
 uncaught exception as fatal and shut itself down. This follows from the code; I have not seen it.</p>
 <h2 id="why-the-tests-could-not-see-it">Why the tests could not see it</h2>
 <p>The unit tests ran the client against a mock ESL server. That mock could not have caught this, for
 three reasons:</p>
 <ul>
 <li>No test had a body with a non-ASCII letter in it.</li>
-<li>The mock built <code>Content-Length</code> with <code>body.length</code>, which counts characters. With a Turkish body,
+<li>The mock built <code class="k">Content-Length</code> with <code class="k">body.length</code>, which counts characters. With a Turkish body,
   client and mock would have made the same mistake.</li>
-<li>The mock wrote events with <code>Content-Type</code> first. FreeSWITCH writes <code>Content-Length</code> first, and that
+<li>The mock wrote events with <code class="k">Content-Type</code> first. FreeSWITCH writes <code class="k">Content-Length</code> first, and that
   order is what makes one bad event take the next ones with it.</li>
 </ul>
-<p>The fix added a reply with Turkish letters to the mock, with <code>Content-Length</code> from
+<p>The fix added a reply with Turkish letters to the mock, with <code class="k">Content-Length</code> from
 <code>Buffer.byteLength(body)</code>, followed by a second reply. That test fails on the old client.</p>
 <h2 id="the-fix">The fix</h2>
-<p><strong>Read bytes, decode late.</strong> The new reader keeps a <code>Buffer</code> and sets no encoding on the socket. It
-finds the blank line, reads <code>Content-Length</code> from the headers and waits until that many bytes are in.
-Only then does it decode the body as UTF-8.</p>
+<p><strong>Read bytes, decode late.</strong> The new reader keeps a <code class="k">Buffer</code> and sets no encoding on the socket. It
+finds the blank line, reads <code class="k">Content-Length</code> from the headers and waits until that many bytes are in.
+Only then does it decode the body as UTF-&#8288;8.</p>
 <p><strong>One reader for both connections.</strong> The inbound and outbound clients had two copies of the same
-parser. Both now use one <code>EslFrameReader</code>, so a fix cannot land in one and miss the other.</p>
-<p><strong>A timeout on every command.</strong> A command that gets no reply in 15 seconds is rejected, so its caller
+parser. Both now use one <code class="k">EslFrameReader</code>, so a fix cannot land in one and miss the other.</p>
+<p><strong>A timeout on every command.</strong> A command that gets no reply in 15&nbsp;seconds is rejected, so its caller
 is not left waiting. The entry stays in the queue, so a reply that turns up late is matched to it and
 dropped. The test covers the rejection, not the late reply.</p>
-<p><strong>Header values that do not decode stay as they are.</strong> A bare <code>%</code> no longer throws.</p>
+<p><strong>Header values that do not decode stay as they are.</strong> A bare <code class="k">%</code> no longer throws.</p>
 <p>The reader has five unit tests. They cover a Turkish body before a second message, a letter cut
 between two chunks and a body that arrives in pieces after a CRLF header block. The last two cover a
 reset and header decoding. The full suite of 5,755 tests passed with the change.</p>
@@ -211,31 +165,31 @@ reset and header decoding. The full suite of 5,755 tests passed with the change.
 <p>A reply that is truly lost, not late, still shifts the queue. The timeout only stops the caller from
 waiting. While replies are matched by order, one lost reply moves every later reply to the wrong
 command.</p>
-<p>The engine already sent its originates with <code>bgapi</code> and its own <code>Job-UUID</code>, and matched the
-<code>BACKGROUND_JOB</code> result by that ID. The immediate reply to <code>bgapi</code> still went through the ordered
-queue, though it carries a <code>Job-UUID</code> header too. Matching on that header would take those replies
+<p>The engine already sent its originates with <code class="k">bgapi</code> and its own <code class="k">Job-UUID</code>, and matched the
+<code class="k">BACKGROUND_JOB</code> result by that ID. The immediate reply to <code class="k">bgapi</code> still went through the ordered
+queue, though it carries a <code class="k">Job-UUID</code> header too. Matching on that header would take those replies
 out of the queue entirely.</p>
 <h2 id="what-to-check">What to check</h2>
 <ul>
-<li>Grep your ESL client for <code>setEncoding</code> and for <code>substring</code> or <code>slice</code> on the receive buffer.</li>
-<li>Look at how your mock server computes <code>Content-Length</code>, and in what order it writes the headers. A
-  mock that uses <code>.length</code> and puts <code>Content-Type</code> first will pass a client with this bug.</li>
+<li>Grep your ESL client for <code class="k">setEncoding</code> and for <code class="k">substring</code> or <code class="k">slice</code> on the receive buffer.</li>
+<li>Look at how your mock server computes <code class="k">Content-Length</code>, and in what order it writes the headers. A
+  mock that uses <code class="k">.length</code> and puts <code class="k">Content-Type</code> first will pass a client with this bug.</li>
 <li>If you subscribe to JSON events, treat every channel event as carrying names you do not control.</li>
 <li>Search your logs for failures to parse JSON events. In this client every lost event logged a warning
   on the inbound connection. The outbound socket logged only the first, at debug level, so it was
   invisible there. The lost reply logged nothing.</li>
-<li>Splitting a letter across two TCP chunks is a separate trap. <code>setEncoding('utf8')</code> handles it.
-  Calling <code>toString()</code> on each chunk does not.</li>
+<li>Splitting a letter across two TCP chunks is a separate trap. <code class="k">setEncoding('utf8')</code> handles it.
+  Calling <code class="k">toString()</code> on each chunk does not.</li>
 </ul>
 <h2 id="limits">Limits</h2>
 <p>I found this in a code review, not from a failed call. The review rated it possible and did not
 measure how often it fired; I have not measured it either. I do not know how often the carrier sent a
-display name with Turkish letters. The header order and the encoding rules come from FreeSWITCH's
+display name with Turkish letters. The header order and the encoding rules come from FreeSWITCH’s
 source. The chain of lost events comes from a parser written like the old one, not from a live switch.
 The names in the examples are made up.</p>
 <h2 id="reproduce">Reproduce</h2>
-<p>Save this as <code>esl-repro.js</code> and run <code>node esl-repro.js</code> (Node 18 or later). It needs no FreeSWITCH.</p>
-<pre><code class="language-js">// One inbound ESL connection carries events for every call on the switch.
+<p>Save this as <code class="k">esl-repro.js</code> and run <code class="k">node esl-repro.js</code> (Node 18 or later). It needs no FreeSWITCH.</p>
+<pre class="l"><code class="language-js">// One inbound ESL connection carries events for every call on the switch.
 // Call A is answered by someone whose display name has Turkish letters; calls B and C hang up a moment later.
 // FreeSWITCH frames events with Content-Length first and command replies with Content-Type first,
 // and Content-Length counts bytes.
@@ -288,20 +242,22 @@ console.log('sent    :', sent.map(([name]) =&gt; name));
 console.log('as text :', parse(wire, true));
 console.log('as bytes:', parse(wire, false));
 </code></pre>
-<p>What stays with me is how ordinary the bug is. There is no race in it and no load. The word <code>length</code>
+<p>What stays with me is how ordinary the bug is. There is no race in it and no load. The word <code class="k">length</code>
 meant bytes on one side of a socket and characters on the other, and the test double agreed with the
 client. The engine got away with it because its own data happened to be ASCII. If your agent hears
 names with ç, ñ, ü or ø, the check takes five minutes. Send your client an event with one of those
-letters in a name, then another call's hangup, and see whether the hangup arrives.</p>
-<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
-<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+letters in a name, then another call’s hangup, and see whether the hangup arrives.</p>
+</article>
+</div>
+</div>
+<div class="tx end"><p>I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>.</p></div>
+<nav class="ax next"><b class="side">Read next</b><ul>
 <li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment</a></li>
-<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a></li>
-<li><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a></li>
+<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says “3.”</a></li>
+<li><a href="/blog/count-the-digits/">Count the digits before you answer: 11&nbsp;of&nbsp;165&nbsp;numbers cut in half, then 1</a></li>
 </ul></nav>
 </main>
-</div>
-<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>

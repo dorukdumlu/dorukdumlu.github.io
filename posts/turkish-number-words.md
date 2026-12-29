@@ -3,6 +3,9 @@ title: "Onu" is not 10: Turkish number words that are not numbers
 date: 2026-12-14
 slug: turkish-number-words
 status: published
+part: Speech to text
+went_in: [person] onu | that one
+came_out: [wrong] 10 | ten
 summary: In Common Voice's Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are "onu", "onun", "ona" and "yüzünden". Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it leaves clock times such as "saat onda", at ten o'clock, in words.
 description: In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are "onu", "ona" and "yüzünden".
 related_prs:

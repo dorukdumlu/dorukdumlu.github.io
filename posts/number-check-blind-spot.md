@@ -3,14 +3,12 @@ title: My number check caught a small LLM's mistakes and missed most of its own 
 date: 2026-12-27
 slug: number-check-blind-spot
 status: published
+part: Text to speech
+went_in: 7719
+came_out: yedi <i class="gp7" role="img" aria-label="missing word"></i> bir dokuz | one seven is missing
 summary: I wrote a check that reads the numbers back out of a text meant for TTS and compares them with the source. It stopped almost every wrong reading by a small LLM. When it refuses a line, fixed rules read it instead, and it missed nearly every mistake those rules made.
 description: A number check in front of TTS stopped 111 of 114 wrong readings by a small LLM and 4 of 57 by the rules it falls back to. Here is why.
 related_prs:
-stats:
-  - 111 | of 114 wrong readings by Qwen 2.5 7B that the check stopped
-  - 79 | of 82, counting only wrong readings with no digit left in them
-  - 4 | of 57 wrong readings by the rule-based fallback that it stopped, on lines half of which were picked for ordinals
-  - 17 | of 295 right readings by Claude Haiku 5.5 that it refused
 blocked:
 notes:
   - Every count is printed by score.py in the gist, from readings.tsv. Plan and label rules were written before any output was seen; Haiku was added after the first two results.
@@ -29,6 +27,8 @@ related:
 
 I asked Claude Haiku 5.5 to write a line about policy 0001-4482-7719 in words, for a Turkish voice to read. It wrote
 "Sıfır sıfır sıfır bir dört dört sekiz iki yedi bir dokuz". One seven is missing, and nothing in the sentence shows it.
+
+<!-- figure: number-check-blind-spot-digits -->
 
 I wrote a check for this kind of mistake. It reads the numbers back out of the words and compares them with the digits
 in the source. It needs no reference reading and no second model. When it refuses a line, a rule-based reading can be

@@ -3,14 +3,12 @@ title: ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one sett
 date: 2026-12-21
 slug: tts-numbers
 status: published
+part: Text to speech
+went_in: 0718 | a verification code, read aloud
+came_out: [wrong] sinks | all a recognizer heard
 summary: I sent the lines a Turkish bank's voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got most of them wrong by default, and one setting fixes nearly all of those. Google has another problem: it reads a number before a full stop as an ordinal.
 description: ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads "1250." as "1250th".
 related_prs:
-stats:
-  - 23 | of 67 lines with the numbers right, ElevenLabs Flash v2.5 with default settings
-  - 64 | of 67 with apply_text_normalization set to "on"
-  - 77 | of 80 readings ending in a number and a full stop heard as an ordinal, four Google voices
-  - 65–67 | of 67 for Google and Piper with any of three normalizers in front
 blocked:
 notes:
   - 67-line table: tr-tts-norm-bench asr/score_tts.py results/tts_input/asr (pivot table at the end of its output), run 2026-12-21. Brackets are its lenient column.
@@ -90,11 +88,7 @@ A recogniser can be wrong, so I listened to 15 of the 44 misses, picked at rando
 the right number (0 of 15, 0–20%). Three said a wrong number. One was a plain control sentence: "1.250 kişi" came out as "bir birki yüz elli
 kişi". The other 12 were too garbled to make out a number at all, two more controls among them.
 
-<!-- lint: allow long-sentence -- markup for a figure, not prose -->
-<div class="listen fig" data-listen>
-<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-default.wav" aria-pressed="false">▶ Default</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd class="yes">Doğrulama kodunuz sinks.</dd></dl></div>
-<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/el-0718-on.wav" aria-pressed="false">▶ Normalization on</button><dl><dt>sent</dt><dd>Doğrulama kodunuz 0718.</dd><dt>heard</dt><dd>Doğrulama kodunuz sıfır yedi bir sekiz.</dd></dl></div>
-</div>
+<!-- figure: tts-numbers-code -->
 
 The setting is `apply_text_normalization`, and it takes `auto`, `on` or `off`. ElevenLabs' own docs disagree
 about the default. The
@@ -119,11 +113,7 @@ it out for v3. I only tried `"on"` with Flash, so I cannot say what it does for 
 In written Turkish, a dot after a number makes it an ordinal. "3. taksit" is "üçüncü taksit", the third
 instalment. Google applies the same rule when the dot is the end of the sentence.
 
-<!-- lint: allow long-sentence -- markup for a figure, not prose -->
-<div class="listen fig" data-listen>
-<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/google-1250-dot.wav" aria-pressed="false">▶ With the full stop</button><dl><dt>sent</dt><dd>Kalan borcunuz 1250.</dd><dt>heard</dt><dd class="yes">Kalan borcunuz bin iki yüz ellinci.</dd></dl></div>
-<div class="row"><button type="button" data-src="/assets/audio/tts-numbers/google-1250-nodot.wav" aria-pressed="false">▶ Without it</button><dl><dt>sent</dt><dd>Kalan borcunuz 1250</dd><dt>heard</dt><dd>Kalan borcunuz bin iki yüz elli.</dd></dl></div>
-</div>
+<!-- figure: tts-numbers-full-stop -->
 
 So *"Your remaining debt is 1250."* is read as *"Your remaining debt is the 1250th."* To see how often this
 happens, I wrote 20 sentences that end in an amount, a count or a code. Each went to four Google voices twice,
@@ -247,14 +237,3 @@ python asr/latency_elevenlabs.py --api http --out results/latency/elevenlabs-htt
 Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), commit [`93eaa31`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/93eaa31c2cbdef676aa778167fe297d8f6f258da). ElevenLabs
 and Cartesia keys come from the environment or a dotenv file (`--keys`). Google uses Application Default
 Credentials.
-
-<!-- lint: allow long-sentence -- markup for a figure, not prose -->
-<script>
-(() => { const a = new Audio(); a.preload = "none"; let on = null;
-  const stop = () => { if (on) { on.setAttribute("aria-pressed", "false"); on.textContent = on.textContent.replace("■", "▶"); on = null; } };
-  a.addEventListener("ended", stop);
-  document.querySelectorAll("[data-listen] button").forEach(b => b.addEventListener("click", () => {
-    const same = on === b; a.pause(); stop(); if (same) return;
-    a.src = b.dataset.src; a.currentTime = 0; a.play(); on = b; b.setAttribute("aria-pressed", "true");
-    b.textContent = b.textContent.replace("▶", "■"); })); })();
-</script>

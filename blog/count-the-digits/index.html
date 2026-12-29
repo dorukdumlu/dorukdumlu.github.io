@@ -19,34 +19,43 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
-<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=5">
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="top">
-<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
-<a class="lbl" href="/blog/">All posts</a>
-</header>
-<div class="hero">
-<p class="kicker"><time datetime="2026-12-27">2026-12-27</time> · 6 min read</p>
-<h1>Count the digits before you answer: 11 of 165 numbers cut in half, then 1</h1>
-<p class="sub">Callers pause in the middle of long numbers, and a voice agent that waits half a second talks over them. An agent that knows how many digits to expect waits for the rest, without making the caller sit through a full second after every number.</p>
-<dl class="stats"><div><dt>long numbers cut in half with 0.5 s of silence</dt><dd>11 of 165</dd></div><div><dt>cut when the agent counts digits, in two rounds</dt><dd>0 and 1 of 165</dd></div><div><dt>average wait after a number when it counts, 0.89 s with a fixed rule</dt><dd>0.58 s</dd></div></dl>
-</div>
-<div class="layout">
-<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
-<li><a href="#165-turns-with-a-long-number">165 turns with a long number</a></li>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
+<main>
+<h1 class="ttl">Count the digits before you answer: 11&nbsp;of&nbsp;165&nbsp;numbers cut in half, then 1</h1>
+<div class="ax open1"><p class="side"><span>Turn-taking</span><time datetime="2026-12-27">27&nbsp;December 2026</time><span>6&nbsp;min</span></p><p>Callers pause in the middle of long numbers, and a voice agent that waits half a second talks over them. An agent that knows how many digits to expect waits for the rest, without making the caller sit through a full second after every number.</p></div>
+<figure class="tg ax" style="--z:1" data-at="0.0">
+<div class="sc"><div class="ar" style="--w:1">
+<div class="tk" data-take="0" data-t0="0.0" data-d="3.6" style="--d:3.6">
+<div class="pc"><img src="/assets/sound/santral-733-962-018.webp" alt="Spectrogram of a caller who says 733, pauses and goes on with 962 018. Everything from the point where nova-3 ended the turn is marked."><q style="--a:0.4222"></q><u style="--a:0.2472"></u><u style="--a:0.4861"></u><span class="ph"></span></div>
+<div class="ti hm"><em>the caller</em>
+<div class="wd"><span class="f " style="--a:0.0139;--b:0.2472"><b lang="tr">733</b><small>yedi yüz otuz üç</small></span><span style="--a:0.2472;--b:0.4861"><b lang="tr"><i>a pause</i></b></span><span style="--a:0.4861;--b:0.9861"><b lang="tr">962&nbsp;018</b><small>dokuz yüz altmış iki, sıfır on sekiz</small></span></div></div>
+<div class="ti one"><em>an agent that waits half a second</em>
+<div class="wd"><span class="bad" style="--a:0.4222;--b:1.0000"><b lang="tr">looks for 733</b></span></div></div>
+<div class="ti one"><em>an agent that expects nine digits</em>
+<div class="wd"><span style="--a:0.4222;--b:1.0000"><b lang="tr">has three, and waits</b></span></div></div></div></div></div>
+<div class="ctl side"></div>
+<p class="note">nova-3, set to 0.5&nbsp;s of silence, ended the turn at the pink line, 0.23&nbsp;s before the caller went on.</p>
+<p class="note src">Recording: <a href="https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral">ThinkVoice-Santral</a>, CC BY 4.0.</p>
+</figure>
+<div class="body ax">
+<nav class="toc side" aria-label="In this post"><div><p>In this post</p><ol>
+<li><a href="#165-turns-with-a-long-number">165&nbsp;turns with a long number</a></li>
 <li><a href="#waiting-a-second-after-a-number">Waiting a second after a number</a></li>
 <li><a href="#smart-turn-does-not-know-what-an-order-number-is">Smart Turn does not know what an order number is</a></li>
 <li><a href="#letting-the-agent-count">Letting the agent count</a></li>
 <li><a href="#if-you-want-to-try-this">If you want to try this</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
-</ol></nav>
-<details class="toc-m"><summary>In this post</summary><ol>
-<li><a href="#165-turns-with-a-long-number">165 turns with a long number</a></li>
+</ol></div></nav>
+<div class="col">
+<details class="tocm"><summary>In this post</summary><ol>
+<li><a href="#165-turns-with-a-long-number">165&nbsp;turns with a long number</a></li>
 <li><a href="#waiting-a-second-after-a-number">Waiting a second after a number</a></li>
 <li><a href="#smart-turn-does-not-know-what-an-order-number-is">Smart Turn does not know what an order number is</a></li>
 <li><a href="#letting-the-agent-count">Letting the agent count</a></li>
@@ -54,35 +63,29 @@
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></details>
-<main class="post">
-<p>A caller reads out an order number: "Yedi yüz otuz üç" (<em>seven hundred thirty-three</em>). Then they stop for a
-moment. An agent that waits half a second starts talking now. The rest was going to be "<span lang="tr">dokuz yüz altmış iki, sıfır on
-sekiz</span>", so the order is 733962018 and the agent is off looking for 733.</p>
-<figure class="fig">
-<svg class="wide" viewBox="0 0 640 230" role="img" aria-labelledby="figp"><title id="figp">Waveform of the order number: three digits, a pause of one second, then six more digits. The recognizer ends the turn 0.23 seconds before the caller goes on.</title><rect x="129.8" y="68" width="181.3" height="112" fill="var(--paper)"/><rect x="0.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="5.3" y="121.7" width="3.7" height="4.6" rx="1.6" fill="var(--violet)"/><rect x="10.7" y="107.2" width="3.7" height="33.6" rx="1.6" fill="var(--violet)"/><rect x="16.0" y="86.4" width="3.7" height="75.2" rx="1.6" fill="var(--violet)"/><rect x="21.3" y="79.7" width="3.7" height="88.7" rx="1.6" fill="var(--violet)"/><rect x="26.7" y="78.0" width="3.7" height="92.0" rx="1.6" fill="var(--violet)"/><rect x="32.0" y="94.2" width="3.7" height="59.7" rx="1.6" fill="var(--violet)"/><rect x="37.3" y="117.3" width="3.7" height="13.5" rx="1.6" fill="var(--violet)"/><rect x="42.7" y="112.8" width="3.7" height="22.5" rx="1.6" fill="var(--violet)"/><rect x="48.0" y="100.2" width="3.7" height="47.6" rx="1.6" fill="var(--violet)"/><rect x="53.3" y="93.2" width="3.7" height="61.5" rx="1.6" fill="var(--violet)"/><rect x="58.7" y="102.5" width="3.7" height="43.1" rx="1.6" fill="var(--violet)"/><rect x="64.0" y="115.9" width="3.7" height="16.3" rx="1.6" fill="var(--violet)"/><rect x="69.3" y="98.6" width="3.7" height="50.8" rx="1.6" fill="var(--violet)"/><rect x="74.7" y="92.9" width="3.7" height="62.3" rx="1.6" fill="var(--violet)"/><rect x="80.0" y="103.8" width="3.7" height="40.4" rx="1.6" fill="var(--violet)"/><rect x="85.3" y="121.7" width="3.7" height="4.7" rx="1.6" fill="var(--violet)"/><rect x="90.7" y="120.3" width="3.7" height="7.4" rx="1.6" fill="var(--violet)"/><rect x="96.0" y="114.5" width="3.7" height="18.9" rx="1.6" fill="var(--violet)"/><rect x="101.3" y="106.1" width="3.7" height="35.7" rx="1.6" fill="var(--violet)"/><rect x="106.7" y="107.3" width="3.7" height="33.3" rx="1.6" fill="var(--violet)"/><rect x="112.0" y="107.7" width="3.7" height="32.5" rx="1.6" fill="var(--violet)"/><rect x="117.3" y="108.3" width="3.7" height="31.5" rx="1.6" fill="var(--violet)"/><rect x="122.7" y="108.1" width="3.7" height="31.9" rx="1.6" fill="var(--violet)"/><rect x="128.0" y="119.4" width="3.7" height="9.3" rx="1.6" fill="var(--violet)"/><rect x="133.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="138.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="144.0" y="120.8" width="3.7" height="6.5" rx="1.6" fill="#7a746b"/><rect x="149.3" y="120.0" width="3.7" height="8.0" rx="1.6" fill="#7a746b"/><rect x="154.7" y="122.1" width="3.7" height="3.9" rx="1.6" fill="#7a746b"/><rect x="160.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="165.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="170.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="176.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="181.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="186.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="192.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="197.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="202.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="208.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="213.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="218.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="224.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="229.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="234.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="240.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="245.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="250.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="256.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="261.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="266.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="272.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="277.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="282.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="288.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="293.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="298.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="304.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="#7a746b"/><rect x="309.3" y="115.0" width="3.7" height="18.1" rx="1.6" fill="var(--violet)"/><rect x="314.7" y="82.5" width="3.7" height="82.9" rx="1.6" fill="var(--violet)"/><rect x="320.0" y="82.5" width="3.7" height="83.0" rx="1.6" fill="var(--violet)"/><rect x="325.3" y="98.8" width="3.7" height="50.4" rx="1.6" fill="var(--violet)"/><rect x="330.7" y="118.9" width="3.7" height="10.2" rx="1.6" fill="var(--violet)"/><rect x="336.0" y="114.7" width="3.7" height="18.7" rx="1.6" fill="var(--violet)"/><rect x="341.3" y="115.3" width="3.7" height="17.5" rx="1.6" fill="var(--violet)"/><rect x="346.7" y="101.4" width="3.7" height="45.2" rx="1.6" fill="var(--violet)"/><rect x="352.0" y="102.5" width="3.7" height="43.1" rx="1.6" fill="var(--violet)"/><rect x="357.3" y="109.6" width="3.7" height="28.8" rx="1.6" fill="var(--violet)"/><rect x="362.7" y="112.9" width="3.7" height="22.1" rx="1.6" fill="var(--violet)"/><rect x="368.0" y="92.1" width="3.7" height="63.9" rx="1.6" fill="var(--violet)"/><rect x="373.3" y="83.4" width="3.7" height="81.3" rx="1.6" fill="var(--violet)"/><rect x="378.7" y="100.4" width="3.7" height="47.3" rx="1.6" fill="var(--violet)"/><rect x="384.0" y="120.5" width="3.7" height="7.0" rx="1.6" fill="var(--violet)"/><rect x="389.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="394.7" y="112.0" width="3.7" height="24.0" rx="1.6" fill="var(--violet)"/><rect x="400.0" y="110.4" width="3.7" height="27.1" rx="1.6" fill="var(--violet)"/><rect x="405.3" y="109.0" width="3.7" height="30.0" rx="1.6" fill="var(--violet)"/><rect x="410.7" y="114.5" width="3.7" height="19.0" rx="1.6" fill="var(--violet)"/><rect x="416.0" y="119.7" width="3.7" height="8.5" rx="1.6" fill="var(--violet)"/><rect x="421.3" y="116.9" width="3.7" height="14.2" rx="1.6" fill="var(--violet)"/><rect x="426.7" y="122.7" width="3.7" height="2.7" rx="1.6" fill="var(--violet)"/><rect x="432.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="437.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="442.7" y="119.3" width="3.7" height="9.4" rx="1.6" fill="var(--violet)"/><rect x="448.0" y="116.0" width="3.7" height="16.1" rx="1.6" fill="var(--violet)"/><rect x="453.3" y="99.8" width="3.7" height="48.5" rx="1.6" fill="var(--violet)"/><rect x="458.7" y="93.5" width="3.7" height="61.0" rx="1.6" fill="var(--violet)"/><rect x="464.0" y="89.2" width="3.7" height="69.6" rx="1.6" fill="var(--violet)"/><rect x="469.3" y="103.4" width="3.7" height="41.1" rx="1.6" fill="var(--violet)"/><rect x="474.7" y="119.5" width="3.7" height="8.9" rx="1.6" fill="var(--violet)"/><rect x="480.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="485.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="490.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="496.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="501.3" y="122.5" width="3.7" height="3.0" rx="1.6" fill="var(--violet)"/><rect x="506.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="512.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="517.3" y="109.7" width="3.7" height="28.6" rx="1.6" fill="var(--violet)"/><rect x="522.7" y="100.2" width="3.7" height="47.7" rx="1.6" fill="var(--violet)"/><rect x="528.0" y="112.4" width="3.7" height="23.3" rx="1.6" fill="var(--violet)"/><rect x="533.3" y="120.9" width="3.7" height="6.2" rx="1.6" fill="var(--violet)"/><rect x="538.7" y="118.3" width="3.7" height="11.4" rx="1.6" fill="var(--violet)"/><rect x="544.0" y="106.7" width="3.7" height="34.7" rx="1.6" fill="var(--violet)"/><rect x="549.3" y="104.5" width="3.7" height="39.0" rx="1.6" fill="var(--violet)"/><rect x="554.7" y="101.1" width="3.7" height="45.8" rx="1.6" fill="var(--violet)"/><rect x="560.0" y="104.9" width="3.7" height="38.2" rx="1.6" fill="var(--violet)"/><rect x="565.3" y="108.4" width="3.7" height="31.2" rx="1.6" fill="var(--violet)"/><rect x="570.7" y="113.9" width="3.7" height="20.2" rx="1.6" fill="var(--violet)"/><rect x="576.0" y="119.9" width="3.7" height="8.2" rx="1.6" fill="var(--violet)"/><rect x="581.3" y="122.2" width="3.7" height="3.5" rx="1.6" fill="var(--violet)"/><rect x="586.7" y="118.9" width="3.7" height="10.1" rx="1.6" fill="var(--violet)"/><rect x="592.0" y="112.4" width="3.7" height="23.2" rx="1.6" fill="var(--violet)"/><rect x="597.3" y="116.2" width="3.7" height="15.6" rx="1.6" fill="var(--violet)"/><rect x="602.7" y="121.2" width="3.7" height="5.7" rx="1.6" fill="var(--violet)"/><rect x="608.0" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="613.3" y="117.9" width="3.7" height="12.2" rx="1.6" fill="var(--violet)"/><rect x="618.7" y="115.5" width="3.7" height="17.0" rx="1.6" fill="var(--violet)"/><rect x="624.0" y="120.4" width="3.7" height="7.1" rx="1.6" fill="var(--violet)"/><rect x="629.3" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="634.7" y="122.8" width="3.7" height="2.4" rx="1.6" fill="var(--violet)"/><g font-size="17" fill="var(--ink)" lang="tr"><text x="0" y="60">yedi yüz otuz üç</text><text x="311.1" y="60">dokuz yüz altmış iki, sıfır on sekiz</text></g><g font-size="16" fill="var(--muted)"><text x="220.5" y="200" text-anchor="middle">1.0 s of silence</text><text x="0.0" y="224" text-anchor="start">0 s</text><text x="177.8" y="224" text-anchor="middle">1 s</text><text x="355.6" y="224" text-anchor="middle">2 s</text><text x="533.3" y="224" text-anchor="middle">3 s</text></g><line x1="270.2" x2="270.2" y1="23" y2="180" stroke="#ff9ac8" stroke-width="2"/><text x="270.2" y="17" font-size="17" font-weight="600" fill="#ff9ac8" text-anchor="middle">the agent starts talking</text></svg>
-<svg class="tall" viewBox="0 0 300 237" role="img" aria-labelledby="figp2"><title id="figp2">Waveform of the order number: three digits, a pause of one second, then six more digits. The recognizer ends the turn 0.23 seconds before the caller goes on.</title><rect x="60.8" y="81" width="85.0" height="112" fill="var(--paper)"/><rect x="0.0" y="135.1" width="3.4" height="3.8" rx="1.6" fill="var(--violet)"/><rect x="5.0" y="105.3" width="3.4" height="63.4" rx="1.6" fill="var(--violet)"/><rect x="10.0" y="91.0" width="3.4" height="92.0" rx="1.6" fill="var(--violet)"/><rect x="15.0" y="112.3" width="3.4" height="49.4" rx="1.6" fill="var(--violet)"/><rect x="20.0" y="116.9" width="3.4" height="40.3" rx="1.6" fill="var(--violet)"/><rect x="25.0" y="109.5" width="3.4" height="55.1" rx="1.6" fill="var(--violet)"/><rect x="30.0" y="115.9" width="3.4" height="42.3" rx="1.6" fill="var(--violet)"/><rect x="35.0" y="109.6" width="3.4" height="54.9" rx="1.6" fill="var(--violet)"/><rect x="40.0" y="133.7" width="3.4" height="6.5" rx="1.6" fill="var(--violet)"/><rect x="45.0" y="121.7" width="3.4" height="30.6" rx="1.6" fill="var(--violet)"/><rect x="50.0" y="120.2" width="3.4" height="33.5" rx="1.6" fill="var(--violet)"/><rect x="55.0" y="120.9" width="3.4" height="32.2" rx="1.6" fill="var(--violet)"/><rect x="60.0" y="133.2" width="3.4" height="7.7" rx="1.6" fill="var(--violet)"/><rect x="65.0" y="134.3" width="3.4" height="5.4" rx="1.6" fill="#7a746b"/><rect x="70.0" y="133.6" width="3.4" height="6.8" rx="1.6" fill="#7a746b"/><rect x="75.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="80.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="85.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="90.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="95.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="100.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="105.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="110.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="115.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="120.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="125.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="130.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="135.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="140.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="#7a746b"/><rect x="145.0" y="102.6" width="3.4" height="68.7" rx="1.6" fill="var(--violet)"/><rect x="150.0" y="100.9" width="3.4" height="72.3" rx="1.6" fill="var(--violet)"/><rect x="155.0" y="129.0" width="3.4" height="16.0" rx="1.6" fill="var(--violet)"/><rect x="160.0" y="118.1" width="3.4" height="37.9" rx="1.6" fill="var(--violet)"/><rect x="165.0" y="117.9" width="3.4" height="38.2" rx="1.6" fill="var(--violet)"/><rect x="170.0" y="110.4" width="3.4" height="53.3" rx="1.6" fill="var(--violet)"/><rect x="175.0" y="101.8" width="3.4" height="70.3" rx="1.6" fill="var(--violet)"/><rect x="180.0" y="134.1" width="3.4" height="5.8" rx="1.6" fill="var(--violet)"/><rect x="185.0" y="123.9" width="3.4" height="26.1" rx="1.6" fill="var(--violet)"/><rect x="190.0" y="123.9" width="3.4" height="26.3" rx="1.6" fill="var(--violet)"/><rect x="195.0" y="130.8" width="3.4" height="12.3" rx="1.6" fill="var(--violet)"/><rect x="200.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="205.0" y="133.1" width="3.4" height="7.8" rx="1.6" fill="var(--violet)"/><rect x="210.0" y="116.8" width="3.4" height="40.4" rx="1.6" fill="var(--violet)"/><rect x="215.0" y="103.6" width="3.4" height="66.8" rx="1.6" fill="var(--violet)"/><rect x="220.0" y="120.0" width="3.4" height="34.1" rx="1.6" fill="var(--violet)"/><rect x="225.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="230.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="var(--violet)"/><rect x="235.0" y="135.7" width="3.4" height="2.6" rx="1.6" fill="var(--violet)"/><rect x="240.0" y="125.2" width="3.4" height="23.6" rx="1.6" fill="var(--violet)"/><rect x="245.0" y="116.8" width="3.4" height="40.5" rx="1.6" fill="var(--violet)"/><rect x="250.0" y="132.1" width="3.4" height="9.8" rx="1.6" fill="var(--violet)"/><rect x="255.0" y="118.2" width="3.4" height="37.7" rx="1.6" fill="var(--violet)"/><rect x="260.0" y="115.4" width="3.4" height="43.2" rx="1.6" fill="var(--violet)"/><rect x="265.0" y="123.3" width="3.4" height="27.5" rx="1.6" fill="var(--violet)"/><rect x="270.0" y="133.6" width="3.4" height="6.9" rx="1.6" fill="var(--violet)"/><rect x="275.0" y="127.2" width="3.4" height="19.5" rx="1.6" fill="var(--violet)"/><rect x="280.0" y="130.5" width="3.4" height="13.0" rx="1.6" fill="var(--violet)"/><rect x="285.0" y="131.9" width="3.4" height="10.1" rx="1.6" fill="var(--violet)"/><rect x="290.0" y="129.8" width="3.4" height="14.3" rx="1.6" fill="var(--violet)"/><rect x="295.0" y="135.8" width="3.4" height="2.4" rx="1.6" fill="var(--violet)"/><g font-size="14" fill="var(--ink)" lang="tr"><text x="0" y="73">yedi yüz otuz üç</text><text x="145.8" y="54">dokuz yüz altmış iki,</text><text x="145.8" y="73">sıfır on sekiz</text></g><g font-size="13" fill="var(--muted)"><text x="103.3" y="210" text-anchor="middle">1.0 s of silence</text><text x="0.0" y="231" text-anchor="start">0 s</text><text x="83.3" y="231" text-anchor="middle">1 s</text><text x="166.7" y="231" text-anchor="middle">2 s</text><text x="250.0" y="231" text-anchor="middle">3 s</text></g><line x1="126.7" x2="126.7" y1="20" y2="193" stroke="#ff9ac8" stroke-width="2"/><text x="126.7" y="14" font-size="14" font-weight="600" fill="#ff9ac8" text-anchor="middle">the agent starts talking</text></svg>
-<figcaption>The order number as it was recorded. nova-3, set to 0.5 s of silence, ended the turn at the pink line, 0.23 s before the caller went on. An agent that expects nine digits has three of them there, and waits. Recording: <a href="https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral">ThinkVoice-Santral</a>, CC BY 4.0.</figcaption>
-</figure>
-
-<p>You can make the agent wait longer. Then it also waits longer after every "evet" (<em>yes</em>), and the whole call feels
+<article>
+<p>A caller reads out an order number: “Yedi yüz otuz üç” (<em>seven hundred thirty-three</em>). Then they stop for a
+moment. An agent that waits half a second starts talking now. The rest was going to be “<span lang="tr">dokuz yüz altmış iki, sıfır on
+sekiz</span>”, so the order is 733962018 and the agent is off looking for 733.</p>
+<p>You can make the agent wait longer. Then it also waits longer after every “evet” (<em>yes</em>), and the whole call feels
 slow. But an agent that asked for a nine-digit number and got three digits does not have to guess from the silence. The
 caller is not done.</p>
 <p>So I tried it: let the agent count.</p>
-<h2 id="165-turns-with-a-long-number">165 turns with a long number</h2>
+<h2 id="165-turns-with-a-long-number">165&nbsp;turns with a long number</h2>
 <p><a href="https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral">ThinkVoice-Santral</a> is a public set of Turkish
-calls to AI voice agents, recorded over a phone line at 8 kHz. I had used it in
+calls to AI voice agents, recorded over a phone line at 8&nbsp;kHz. I had used it in
 <a href="/blog/long-numbers-agreement/">an earlier post</a> to see which recognizers get long numbers right, but those systems got
 the whole recording as a file. On a live call somebody has to decide when the caller has finished.</p>
-<p>I took the 165 turns with a number of five or more digits and streamed them to Deepgram's nova-3 as if they were live
-calls. I did it twice, because streams differ from run to run. With a silence of 0.5 seconds, nova-3 ended the turn
-in the middle of the number in 11 of the 165, and in the same 11 the second time.</p>
+<p>I took the 165&nbsp;turns with a number of five or more digits and streamed them to Deepgram’s nova-3 as if they were live
+calls. I did it twice, because streams differ from run to run. With a silence of 0.5&nbsp;seconds, nova-3 ended the turn
+in the middle of the number in 11&nbsp;of the 165, and in the same 11 the second time.</p>
 <h2 id="waiting-a-second-after-a-number">Waiting a second after a number</h2>
-<p>The simplest fix does not need to know the question. Wait 0.5 seconds as before, but a full second when the last word was
+<p>The simplest fix does not need to know the question. Wait 0.5&nbsp;seconds as before, but a full second when the last word was
 a number word. That brought the 11 down to 2, in both rounds. A full second for everyone brought it to 0, but then
 everyone waits a full second.</p>
 <p>Most turns do not end on a number, so on average the rule adds only 75 milliseconds. I checked whether those 75
-milliseconds would do the same job if every turn got them. They do not: 10 of the 165 were still cut.</p>
-<p>Vapi has this rule as a setting, <code>onNumberSeconds</code>. Its default is 0.5 seconds, which is the wait that cut 11 numbers here.
+milliseconds would do the same job if every turn got them. They do not: 10&nbsp;of the 165 were still cut.</p>
+<p>Vapi has this rule as a setting, <code class="k">onNumberSeconds</code>. Its default is 0.5&nbsp;seconds, which is the wait that cut 11&nbsp;numbers here.
 I have not tested Vapi itself, and it may start counting at a different moment. I would still raise that number before
 trying anything else.</p>
 <h2 id="smart-turn-does-not-know-what-an-order-number-is">Smart Turn does not know what an order number is</h2>
@@ -92,137 +95,139 @@ the last eight seconds of audio to judge whether the caller is done. I ran versi
 <thead>
 <tr>
 <th>How the turn ends</th>
-<th>Numbers cut, of 165</th>
-<th>Average wait, all turns</th>
+<th class="n">Numbers cut, of 165</th>
+<th class="n">Average wait, all turns</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0.5 s of silence</td>
-<td>34</td>
-<td>0.50 s</td>
+<td>0.5&nbsp;s of silence</td>
+<td class="n">34</td>
+<td class="n">0.50&nbsp;s</td>
 </tr>
 <tr>
-<td>the same, but 1.0 s after a number word</td>
-<td>16</td>
-<td>0.58 s</td>
+<td>the same, but 1.0&nbsp;s after a number word</td>
+<td class="n">16</td>
+<td class="n">0.58&nbsp;s</td>
 </tr>
 <tr>
-<td>Smart Turn, Pipecat's default</td>
-<td>33</td>
-<td>0.44 s</td>
+<td>Smart Turn, Pipecat’s default</td>
+<td class="n">33</td>
+<td class="n">0.44&nbsp;s</td>
 </tr>
 <tr>
-<td>Smart Turn with a 1.2 s limit</td>
-<td>34</td>
-<td>0.30 s</td>
+<td>Smart Turn with a 1.2&nbsp;s limit</td>
+<td class="n">34</td>
+<td class="n">0.30&nbsp;s</td>
 </tr>
 <tr>
-<td>the same, but 1.0 s after a number word</td>
-<td>10</td>
-<td>0.41 s</td>
+<td>the same, but 1.0&nbsp;s after a number word</td>
+<td class="n">10</td>
+<td class="n">0.41&nbsp;s</td>
 </tr>
 </tbody>
 </table></div>
-<p>These counts are higher than the 11 and 2 above because the silence is measured by Pipecat's detector here, not by
-nova-3. It notices 0.2 seconds late that a caller has gone on, which explains part of the gap. I do not know what
+<p>These counts are higher than the 11 and 2 above because the silence is measured by Pipecat’s detector here, not by
+nova-3. It notices 0.2&nbsp;seconds late that a caller has gone on, which explains part of the gap. I do not know what
 explains the rest, so I would only compare the rows with each other.</p>
-<p>Smart Turn answers fast: in about nine of ten turns it needs only 0.2 seconds of silence. On numbers it is no better than plain
-silence. "Yedi yüz otuz üç" is a complete number and it can sound like one. The model has no way to know that six digits
+<p>Smart Turn answers fast: in about nine of ten turns it needs only 0.2&nbsp;seconds of silence. On numbers it is no better than plain
+silence. “Yedi yüz otuz üç” is a complete number and it can sound like one. The model has no way to know that six digits
 are missing.</p>
-<p>It does get along with the number rule. The last row lets Smart Turn decide, except after a number word, where "done"
+<p>It does get along with the number rule. The last row lets Smart Turn decide, except after a number word, where “done”
 has to wait for the full second. I added that row after seeing the others, so take it as a hint.</p>
 <h2 id="letting-the-agent-count">Letting the agent count</h2>
 <p>Waiting a second after every number is wasteful when the number is already complete. If the agent knows the length, it can look
-at the last word after 0.5 seconds of silence:</p>
+at the last word after 0.5&nbsp;seconds of silence:</p>
 <ul>
 <li>not a number word: answer;</li>
 <li>a number word, and the number has the longest length you expect: answer;</li>
-<li>a number word, and the number has another length you expect, or too many digits: wait until 1.0 s;</li>
-<li>a number word, and anything else: the number is not complete, so wait until 2.0 s.</li>
+<li>a number word, and the number has another length you expect, or too many digits: wait until 1.0&nbsp;s;</li>
+<li>a number word, and anything else: the number is not complete, so wait until 2.0&nbsp;s.</li>
 </ul>
-<p>New speech or new words in that time cancel the end of the turn. "Bir" counts as a number word only after another one,
-because it is also the article "a".</p>
+<p>New speech or new words in that time cancel the end of the turn. “Bir” counts as a number word only after another one,
+because it is also the article “a”.</p>
 <p>I fixed those values before running them on the stored nova-3 streams:</p>
 <div class="table"><table>
 <thead>
 <tr>
 <th>What the agent does</th>
 <th>Numbers cut, of 165, in two rounds</th>
-<th>Average wait after these turns</th>
+<th class="n">Average wait after these turns</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>waits 0.5 s</td>
+<td>waits 0.5&nbsp;s</td>
 <td>11 and 11</td>
-<td>0.50 s</td>
+<td class="n">0.50&nbsp;s</td>
 </tr>
 <tr>
-<td>waits 1.0 s after a number word</td>
+<td>waits 1.0&nbsp;s after a number word</td>
 <td>2 and 2</td>
-<td>0.89 s</td>
+<td class="n">0.89&nbsp;s</td>
 </tr>
 <tr>
 <td>counts, and knows the length</td>
 <td>0 and 1</td>
-<td>0.58 s</td>
+<td class="n">0.58&nbsp;s</td>
 </tr>
 <tr>
 <td>counts, and knows the possible lengths, such as six or nine</td>
 <td>0 and 1</td>
-<td>0.73 s</td>
+<td class="n">0.73&nbsp;s</td>
 </tr>
 <tr>
 <td>counts, but expects one digit too many</td>
 <td>0 and 1</td>
-<td>1.65 s</td>
+<td class="n">1.65&nbsp;s</td>
 </tr>
 </tbody>
 </table></div>
-<p>Counting is 0.31 seconds faster than the fixed second (95% interval 0.24 to 0.36). It may also cut fewer numbers, but 1
+<p>Counting is 0.31&nbsp;seconds faster than the fixed second (95% interval 0.24 to 0.36). It may also cut fewer numbers, but 1
 against 4 over two rounds is too few to tell.</p>
-<p>The last row is what happens when somebody types the wrong length into the config. No extra numbers are cut, but in 3 of
-4 turns the caller sits through the full 2 seconds. That is why the length belongs next to the question that asks for
+<p>The last row is what happens when somebody types the wrong length into the config. No extra numbers are cut, but in 3&nbsp;of
+4&nbsp;turns the caller sits through the full 2&nbsp;seconds. That is why the length belongs next to the question that asks for
 the number, and not in a global setting.</p>
-<p>Counting has a useful side effect. In about 8 of the 165 turns the 2 seconds ran out and digits were still missing.
+<p>Counting has a useful side effect. In about 8&nbsp;of the 165&nbsp;turns the 2&nbsp;seconds ran out and digits were still missing.
 In some of them the caller had said everything and nova-3 had dropped a digit. Without counting, the agent would have
 gone on with a wrong number. With it, the agent can ask for the last digits again.</p>
 <h2 id="if-you-want-to-try-this">If you want to try this</h2>
-<p>"Yedi yüz otuz üç" is four words and three digits, so convert the words before you count. Where you do not know the
+<p>“Yedi yüz otuz üç” is four words and three digits, so convert the words before you count. Where you do not know the
 length, use the one-second rule, with or without Smart Turn. And put a limit on the wait: on a noisy line the detector
 can take noise for speech, and the agent would sit there waiting for words that never come.</p>
 <p><strong>What to check:</strong> call your own agent, start on a nine-digit number, and stop for a second after the third digit.</p>
 <h2 id="limits">Limits</h2>
 <ul>
-<li>The 11 cut numbers come from 9 calls. The second round only shows that the result repeats.</li>
+<li>The 11 cut numbers come from 9&nbsp;calls. The second round only shows that the result repeats.</li>
 <li>All three experiments use the same recordings, and what I saw in the first two shaped the last one. The set has no unused
   part, so I have not shown this on new callers.</li>
 <li>The callers are ten people playing a role, reading numbers from a card. The agent they talked to also cut in at some
   point, so the longest pauses may be missing.</li>
 <li>I did not time a real agent. The average waits are worked out from the rule and the words.</li>
-<li>"Knows the length" means the length in the transcript. Real callers sometimes give a different number than the one you
+<li>“Knows the length” means the length in the transcript. Real callers sometimes give a different number than the one you
   asked for.</li>
 <li>I joined turns that were less than a second apart and filled the gaps with digital silence. A real line has noise.</li>
 <li>Some Turkish words <a href="/blog/long-numbers-agreement/#the-same-words-two-numbers">fit two numbers</a>, and then the digit
   count can be wrong.</li>
-<li>Smart Turn is unsteady when it is unsure. In 7 of 80 cases its answer changed when the audio started up to 32
+<li>Smart Turn is unsteady when it is unsure. In 7&nbsp;of&nbsp;80 cases its answer changed when the audio started up to 32
   milliseconds earlier or later. I repeated the comparison with three changes to the audio, and the order did not change.</li>
 </ul>
 <h2 id="reproduce">Reproduce</h2>
-<p>Everything is in the <code>streaming</code> folder of <a href="https://github.com/dorukdumlu/santral-numbers">santral-numbers</a>, commit
-<code>8ffea1d</code>: <code>WAIT.md</code>, <code>SMART.md</code> and <code>LENGTH.md</code>, with the rules I committed before each run. You need a Deepgram key for the nova-3
+<p>Everything is in the <code class="k">streaming</code> folder of <a href="https://github.com/dorukdumlu/santral-numbers">santral-numbers</a>, commit
+<code class="k">8ffea1d</code>: <code class="k">WAIT.md</code>, <code class="k">SMART.md</code> and <code class="k">LENGTH.md</code>, with the rules I committed before each run. You need a Deepgram key for the nova-3
 streams. Smart Turn runs on a CPU, but the comparison uses the words from those streams.</p>
 <p>If you run a phone agent, I would like to know how long yours waits after a number.</p>
-<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
-<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
-<li><a href="/blog/long-numbers-agreement/">When Soniox and Deepgram wrote the same long number, it was right 126 times out of 128</a></li>
+</article>
+</div>
+</div>
+<div class="tx end"><p>I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>.</p></div>
+<nav class="ax next"><b class="side">Read next</b><ul>
+<li><a href="/blog/long-numbers-agreement/">When Soniox and Deepgram wrote the same long number, it was right 126&nbsp;times out of 128</a></li>
 <li><a href="/blog/same-words-two-numbers/">Every word was right and the number was still wrong</a></li>
 <li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment</a></li>
 </ul></nav>
 </main>
-</div>
-<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>

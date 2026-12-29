@@ -13,11 +13,15 @@ Front matter is a small subset of YAML, parsed here so the scripts need no YAML 
       - seslen-tr/turkce-normalize#4
     blocked:
       - Doruk checks the client contract.
-    stats:                   # optional, up to 4 numbers shown under the summary
-      - 168 of 412 | coughs and footsteps read as a yes
+    part: Text to speech     # where in the pipeline it goes wrong, shown beside the summary and in the lists
+    went_in: [person] onu | that one        # what the machine was given, and a gloss; for the lists
+    came_out: [wrong] 10 | ten              # what came back
     related:                 # optional, slugs of the posts to read next
       - tts-numbers
     ---
+
+`went_in` and `came_out` may start with flags: [person] for words somebody said, [wrong] to print the whole of it
+in pink, [en] when it is not Turkish. They may hold HTML; <i class="x"> marks only the wrong part.
 
 Scalars are `key: value`. Lists are `key:` followed by `  - item` lines. A `#` starts a comment
 only at the start of a line or after whitespace.
@@ -29,7 +33,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-LIST_KEYS = {"related_prs", "blocked", "notes", "stats", "related"}
+LIST_KEYS = {"related_prs", "blocked", "notes", "related"}
 REQUIRED = ("title", "date", "slug", "status", "summary")
 STATUSES = ("draft", "published")
 

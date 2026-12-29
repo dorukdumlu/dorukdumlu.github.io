@@ -17,44 +17,46 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
-<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=5">
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
 </head>
 <body>
-<header class="top">
-<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
-<a class="lbl" href="/feed.xml">RSS</a>
-</header>
-<div class="hero">
-<p class="kicker">12 posts</p>
-<h1>What goes wrong when a phone agent speaks Turkish, measured</h1>
-</div>
-<main class="post">
-<h2 id="start">Start here</h2>
-<ul class="start" aria-labelledby="start">
-<li><a href="/blog/asr-nonspeech-streaming/"><span>Turn-taking</span>A cough should not confirm a payment</a></li>
-<li><a href="/blog/esl-content-length-bytes/"><span>Telephony</span>Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</a></li>
-<li><a href="/blog/tts-numbers/"><span>Text to speech</span>ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</a></li>
-<li><a href="/blog/one-dot-three-bugs/"><span>The whole pipeline</span>One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a></li>
-</ul>
-<h2 id="all">All posts</h2>
-<ol class="posts">
-<li><p class="when"><time datetime="2026-12-27">2026-12-27</time> · 9 min read</p><a href="/blog/same-words-two-numbers/">Every word was right and the number was still wrong</a><p>The same Turkish words can be two different customer numbers, and French, Italian and Korean have it too. How often it happens on phone calls, a function that returns both numbers, and how to read them back.</p></li>
-<li><p class="when"><time datetime="2026-12-27">2026-12-27</time> · 6 min read</p><a href="/blog/number-check-blind-spot/">My number check caught a small LLM&#x27;s mistakes and missed most of its own fallback&#x27;s</a><p>A number check in front of TTS stopped 111 of 114 wrong readings by a small LLM and 4 of 57 by the rules it falls back to. Here is why.</p></li>
-<li><p class="when"><time datetime="2026-12-27">2026-12-27</time> · 6 min read</p><a href="/blog/count-the-digits/">Count the digits before you answer: 11 of 165 numbers cut in half, then 1</a><p>A voice agent cut 11 of 165 long Turkish numbers in half. Counting the expected digits brought that to 0 or 1, with less waiting.</p></li>
-<li><p class="when"><time datetime="2026-12-23">2026-12-23</time> · 11 min read</p><a href="/blog/short-answers-stt/">I said twelve. The recognizer wrote 2.</a><p>120 hard Turkish survey answers, recorded, through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.</p></li>
-<li><p class="when"><time datetime="2026-12-23">2026-12-23</time> · 9 min read</p><a href="/blog/long-numbers-agreement/">When Soniox and Deepgram wrote the same long number, it was right 126 times out of 128</a><p>Eight recognizers on 167 long numbers from Turkish phone calls. When Soniox and Deepgram wrote the same number, it was right in 126 of 128 turns.</p></li>
-<li><p class="when"><time datetime="2026-12-21">2026-12-21</time> · 9 min read</p><a href="/blog/tts-numbers/">ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64</a><p>ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads &quot;1250.&quot; as &quot;1250th&quot;.</p></li>
-<li><p class="when"><time datetime="2026-12-21">2026-12-21</time> · 6 min read</p><a href="/blog/cartesia-turkish-prices/">Cartesia read a two-decimal Turkish price like a price once in 14 tries</a><p>Cartesia sonic-3 read two-decimal Turkish prices right in 1 of 14 tries, spelled-out prices in 4 of 4. Its word timestamps are close to two reference models.</p></li>
-<li><p class="when"><time datetime="2026-12-17">2026-12-17</time> · 9 min read</p><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment</a><p>Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as &quot;evet&quot;, at 1.3 s per real answer. Google&#x27;s own endpoint: 1 of 412, at 2.8 s.</p></li>
-<li><p class="when"><time datetime="2026-12-15">2026-12-15</time> · 8 min read</p><a href="/blog/esl-content-length-bytes/">Ğ is two bytes: how one caller&#x27;s name could drop another call&#x27;s hangup</a><p>FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.</p></li>
-<li><p class="when"><time datetime="2026-12-14">2026-12-14</time> · 7 min read</p><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a><p>In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are &quot;onu&quot;, &quot;ona&quot; and &quot;yüzünden&quot;.</p></li>
-<li><p class="when"><time datetime="2026-12-08">2026-12-08</time> · 6 min read</p><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a><p>I labelled Turkish phone answers where two Whisper models agreed. In a random check of 26 such labels, I could not make out 2 of the clips myself.</p></li>
-<li><p class="when"><time datetime="2026-12-04">2026-12-04</time> · 8 min read</p><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says &quot;3.&quot;</a><p>A Turkish ordinal is a number with a dot. A voice agent's sentence splitter, normalizer and phonemizer each misread it. What broke, what I measured and fixed.</p></li>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="page">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
+<main>
+<h1 class="ttl">What goes wrong when a phone agent speaks Turkish, measured</h1>
+<ol class="tb">
+<li class="ax hd"><b class="side">Start here</b><span class="p3"><span></span><span>What went in, what came out</span></span></li>
+<li><a class="ax" href="/blog/asr-nonspeech-streaming/"><span class="side"><span>Turn-taking</span><span>17&nbsp;December, 9&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>A cough should not confirm a payment</b><small>Silero in front of Chirp 3 let 2&nbsp;of&nbsp;412 coughs and laughs through as “evet”, at 1.3&nbsp;s per real answer. Google’s own endpoint: 1&nbsp;of&nbsp;412, at 2.8&nbsp;s.</small></span><span class="io"><span><b lang="en">a cough</b></span><span class="x"><b lang="tr">evet</b><small>yes</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/esl-content-length-bytes/"><span class="side"><span>Telephony</span><span>15&nbsp;December, 8&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>Ğ is two bytes: how one caller’s name could drop another call’s hangup</b><small>FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.</small></span><span class="io"><span><b lang="tr">Ğ</b><small>one letter</small></span><span><b lang="tr">C4&nbsp;9E</b><small>two bytes</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/tts-numbers/"><span class="side"><span>Text to speech</span><span>21&nbsp;December, 8&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>ElevenLabs Flash read 23&nbsp;of&nbsp;67 Turkish banking lines right. With one setting, 64</b><small>ElevenLabs Flash v2.5 read the numbers in 23&nbsp;of&nbsp;67 Turkish banking lines right by default, 64 with one setting. Google reads “1250.” as “1250th”.</small></span><span class="io"><span><b lang="tr">0718</b><small>a verification code, read aloud</small></span><span class="x"><b lang="tr">sinks</b><small>all a recognizer heard</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/one-dot-three-bugs/"><span class="side"><span>The whole pipeline</span><span>4&nbsp;December, 8&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>One dot, three bugs: how a Turkish voice agent says “3.”</b><small>A Turkish ordinal is a number with a dot. A voice agent’s sentence splitter, normalizer and phonemizer each misread it. What broke, what I measured and fixed.</small></span><span class="io"><span><b lang="tr">3.&nbsp;taksit</b><small>the third installment</small></span><span><b lang="tr"><i class="x">üç</i> taksit</b><small><i class="x">three</i> installments</small></span></span></span></a></li>
+</ol>
+<ol class="tb">
+<li class="ax hd"><b class="side">The other eight</b><span class="p3"><span></span><span></span></span></li>
+<li><a class="ax" href="/blog/same-words-two-numbers/"><span class="side"><span>Speech to text</span><span>27&nbsp;December, 9&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>Every word was right and the number was still wrong</b><small>The same Turkish words can be two different customer numbers, and French, Italian and Korean have it too. How often it happens on phone calls, a function that returns both numbers, and how to read them back.</small></span><span class="io"><span class="hu"><b lang="tr">yedi yüz yirmi dört yüz elli üç</b></span><span><b lang="en">720&nbsp;453 or 724&nbsp;153</b><small>both are possible</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/number-check-blind-spot/"><span class="side"><span>Text to speech</span><span>27&nbsp;December, 6&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>My number check caught a small LLM’s mistakes and missed most of its own fallback’s</b><small>A number check in front of TTS stopped 111&nbsp;of&nbsp;114 wrong readings by a small LLM and 4&nbsp;of&nbsp;57 by the rules it falls back to. Here is why.</small></span><span class="io"><span><b lang="tr">7719</b></span><span><b lang="tr">yedi <i class="gp7" role="img" aria-label="missing word"></i> bir dokuz</b><small>one seven is missing</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/count-the-digits/"><span class="side"><span>Turn-taking</span><span>27&nbsp;December, 6&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>Count the digits before you answer: 11&nbsp;of&nbsp;165&nbsp;numbers cut in half, then 1</b><small>A voice agent cut 11&nbsp;of&nbsp;165 long Turkish numbers in half. Counting the expected digits brought that to 0 or 1, with less waiting.</small></span><span class="io"><span class="hu"><b lang="tr">733&nbsp;962&nbsp;018</b><small>with a pause after 733</small></span><span class="x"><b lang="tr">733</b><small>cut off in the pause</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/short-answers-stt/"><span class="side"><span>Speech to text</span><span>23&nbsp;December, 11&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>I said twelve. The recognizer wrote 2.</b><small>120 hard Turkish survey answers, recorded, through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.</small></span><span class="io"><span class="hu"><b lang="tr">on iki</b><small>twelve</small></span><span class="x"><b lang="tr">2</b><small>two</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/long-numbers-agreement/"><span class="side"><span>Speech to text</span><span>23&nbsp;December, 9&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>When Soniox and Deepgram wrote the same long number, it was right 126&nbsp;times out of 128</b><small>Eight recognizers on 167 long numbers from Turkish phone calls. When Soniox and Deepgram wrote the same number, it was right in 126&nbsp;of&nbsp;128&nbsp;turns.</small></span><span class="io"><span class="hu"><b lang="tr">78&nbsp;34&nbsp;61&nbsp;02</b></span><span><b lang="tr">78&nbsp;34&nbsp;6<i class="x">5</i> 02</b><small>from six of eight</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/cartesia-turkish-prices/"><span class="side"><span>Text to speech</span><span>21&nbsp;December, 5&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>Cartesia read a two-decimal Turkish price like a price once in 14 tries</b><small>Cartesia sonic-3 read two-decimal Turkish prices right in 1&nbsp;of&nbsp;14 tries, spelled-out prices in 4&nbsp;of&nbsp;4. Its word timestamps are close to two reference models.</small></span><span class="io"><span><b lang="tr">249,90&nbsp;lira</b></span><span><b lang="tr">… <i class="x">virgül dokuz</i> lira</b><small>… <i class="x">point nine</i> lira</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/turkish-number-words/"><span class="side"><span>Speech to text</span><span>14&nbsp;December, 7&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>“Onu” is not 10: Turkish number words that are not numbers</b><small>In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are “onu”, “ona” and “yüzünden”.</small></span><span class="io"><span class="hu"><b lang="tr">onu</b><small>that one</small></span><span class="x"><b lang="tr">10</b><small>ten</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/phone-asr-agreement/"><span class="side"><span>Speech to text</span><span>8&nbsp;December, 6&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>Two Whisper models agreeing is not a label on phone audio</b><small>I labelled Turkish phone answers where two Whisper models agreed. In a random check of 26 such labels, I could not make out 2&nbsp;of the clips myself.</small></span><span class="io"><span class="hu"><b lang="en">I could not tell</b><small>what the caller said</small></span><span><b lang="tr">evet</b><small>yes, the label it got</small></span></span></span></a></li>
 </ol>
 </main>
-<footer class="site"><a href="/">Doruk Dumlu</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>

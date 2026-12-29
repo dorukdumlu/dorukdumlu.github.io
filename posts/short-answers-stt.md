@@ -3,14 +3,12 @@ title: I said twelve. The recognizer wrote 2.
 date: 2026-12-23
 slug: short-answers-stt
 status: published
+part: Speech to text
+went_in: [person] on iki | twelve
+came_out: [wrong] 2 | two
 summary: I recorded 120 short Turkish answers, picked to be hard, and ran them through Whisper, ElevenLabs Scribe and Google Chirp 3. Most mistakes cost one more question. The dangerous ones still look like an answer.
 description: 120 hard Turkish survey answers, recorded, through four recognizers. The reader gets 113 right from text, 97 through Google chirp_3, 78 through Scribe v2, 69 through Whisper.
 related_prs:
-stats:
-  - 113 | of 120 answers read right from the written text
-  - 97 | of the same 120 read right through Google chirp_3 with phrase hints
-  - 78 | through ElevenLabs Scribe v2, which has a lower word error rate than Scribe v1 and reads 1 more answer
-  - 327 | of 380 single words from 252 other speakers read right through the same recognizer
 blocked:
 notes:
   - "on" clips r1-078, r1-241, r1-317, r2-165, r2-236: right for chirp_3+hints 5, chirp_3 4, whisper-turbo 3, scribe v2 3, scribe v1 2, whisper-large-v3 2. Recounted 2026-12-23.
@@ -84,6 +82,8 @@ row in the survey.
 All runs are batch, in Turkish, with default settings. The word error rate is counted after digits are
 spelled out, so "10" for "on" is not an error there.
 
+<!-- figure: short-answers-stt-answers -->
+
 Google with hints read 97 of 120 right, which is 81%, with a 95% interval of 73 to 87%. Scribe v2 read 78
 of 120, which is 65%, with an interval of 56 to 73%. Scribe got no hints, so the fair pair is plain
 `chirp_3`. On the same clips it was right and Scribe v2 was not on 18 answers, and the reverse happened
@@ -133,13 +133,7 @@ yes. Whisper large-v3 wrote "Aynen." (*exactly*) for "hayır" (*no*), and that b
 The dangerous failure is a transcript that still parses. Google with hints gave 7 wrong values. Two of
 them are the reader's own mistakes, wrong on the written text too. The other 5 are these:
 
-| I said | `chirp_3` wrote | The reader took |
-|---|---|---|
-| on iki | 2 | 2 instead of 12 |
-| on on beş bardak | 15 bardak | 15 instead of "10 to 15" |
-| gece on birde | 11'den | 11:00 instead of 23:00 |
-| on birde | 1'den | 1:00 instead of 11:00 |
-| günde onu bulur | Günde 10'u bulur. | 10, with no "did you say ten" |
+<!-- figure: short-answers-stt-lost -->
 
 In four of the five the recognizer dropped a word, and three times that word was "on". No rule can repair
 "2" back into "on iki". 7 of 120 is 5.8%, with an interval of 2.9 to 11.6%, on clips chosen to be hard.

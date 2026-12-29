@@ -3,6 +3,9 @@ title: Ğ is two bytes: how one caller's name could drop another call's hangup
 date: 2026-12-15
 slug: esl-content-length-bytes
 status: published
+part: Telephony
+went_in: Ğ | one letter
+came_out: C4 9E | two bytes
 summary: FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call's next event, on every call sharing the connection. It never showed up, because nothing in the engine's own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.
 description: FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.
 related_prs:
@@ -70,16 +73,7 @@ The inbound connection had no event filter, so it carried every call on the swit
 under Reproduce, call A is answered by Ayşe Öztürk. Calls B and C hang up a moment later. This is what it prints,
 shortened:
 
-| Sent | Read as text | Read as bytes |
-|---|---|---|
-| A: CHANNEL_ANSWER | lost | arrives |
-| B: CHANNEL_HANGUP | lost | arrives |
-| B: CHANNEL_HANGUP_COMPLETE | lost | arrives |
-| reply to a command | lost | arrives |
-| A: PLAYBACK_START | lost | arrives |
-| C: CHANNEL_HANGUP | lost | arrives |
-| reply to a command | lost | arrives |
-| C: CHANNEL_HANGUP_COMPLETE | arrives | arrives |
+<!-- figure: esl-content-length-bytes-tape -->
 
 Calls B and C did nothing wrong, and their hangups are gone. The reply ends the first chain. Then call A's next event
 carries the same name and starts a second one.

@@ -198,7 +198,7 @@ class _HTMLBlocks(HTMLParser):
                 # Nested list item: close the parent's text so far as its own block.
                 self._flush_top()
             self.stack.append(Block("heading" if re.fullmatch(r"h\d", tag) else "para"))
-        elif tag in ("strong", "b") and self.stack:
+        elif tag == "strong" and self.stack:  # <b> holds a machine's words in the figures, not a claim
             self._raw("**", line)
         elif tag == "code":
             self.in_code = True
@@ -227,7 +227,7 @@ class _HTMLBlocks(HTMLParser):
             b = self.stack.pop()
             if b.text.strip():
                 self.blocks.append(b)
-        elif tag in ("strong", "b") and self.stack:
+        elif tag == "strong" and self.stack:
             self._raw("**", line)
         elif tag == "code":
             self.in_code = False
@@ -382,8 +382,10 @@ def lint_markdown(path: Path, banned) -> list:
     blocks = markdown_blocks(body, start)
     check_blocks(rel, blocks, banned, findings)
     headings = [b.text.strip().lower() for b in blocks if b.kind == "heading"]
-    if not any(h.startswith("limits") for h in headings):
-        findings.append(Finding(rel, start, "limits-section", "no '## Limits' section"))
+    if not any(h.startswith("limits") for h in headings) and not meta.get("no_limits"):
+        findings.append(
+            Finding(rel, start, "limits-section", "no '## Limits' section and no 'no_limits: <reason>' in front matter")
+        )
     if not any(h.startswith("reproduc") for h in headings) and not meta.get("no_repro"):
         findings.append(
             Finding(rel, start, "repro-section", "no '## Reproduce' section and no 'no_repro: <reason>' in front matter")

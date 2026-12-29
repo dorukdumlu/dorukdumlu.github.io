@@ -1,0 +1,21 @@
+<div class="duo">
+<figure class="tg ax" style="--z:1" data-at="0.0">
+<div class="sc"><div class="ar" style="--w:0.9507">
+<div class="tk" data-take="0" data-src="/blog/one-dot-three-bugs/audio/taksit-upstream.wav" data-t0="0.0" data-d="2.7" style="--d:2.7">
+<div class="ti"><em>what the agent is given</em>
+<div class="wd"><span class="f " style="--a:0.0000;--b:0.2741"><b lang="tr">Kartınızın</b></span><span style="--a:0.2741;--b:0.3648"><b lang="tr">3.</b><small>the third</small></span><span style="--a:0.3648;--b:0.5667"><b lang="tr">taksiti</b></span><span style="--a:0.5667;--b:0.6926"><b lang="tr">yarın</b></span><span style="--a:0.6926;--b:0.9630"><b lang="tr">ödenecek.</b></span></div><p class=g1>Your card’s <b>third</b> installment will be paid tomorrow.</p></div>
+<div class="pc"><img src="/assets/sound/taksit-upstream.webp" alt="Spectrogram of Piper’s Turkish voice reading “Kartınızın 3. taksiti yarın ödenecek.” with espeak-ng as it ships. The stretch where it says üç is marked."><i style="--a:0.2741;--b:0.3648"></i><u style="--a:0.2741"></u><u style="--a:0.3648"></u><u style="--a:0.5667"></u><u style="--a:0.6926"></u><span class="ph"></span></div>
+<div class="ti w0"><em>how espeak-ng reads it today</em>
+<div class="wd"><span class="f " style="--a:0.0000;--b:0.2741" data-a=0 data-b=0.74><b lang="tr">Kartınızın</b></span><span class="bad" style="--a:0.2741;--b:0.3648" data-a=0.74 data-b=0.985><b lang="tr">üç</b><small>three</small></span><span style="--a:0.3648;--b:0.5667" data-a=0.985 data-b=1.53><b lang="tr">taksiti</b></span><span style="--a:0.5667;--b:0.6926" data-a=1.53 data-b=1.87><b lang="tr">yarın</b></span><span style="--a:0.6926;--b:0.9630" data-a=1.87 data-b=2.6><b lang="tr">ödenecek</b></span></div><p class=g1>Your card’s <b class=x>three</b> installments will be paid tomorrow.</p></div></div></div></div>
+<div class="ctl side">
+<button type="button" class="pl sel" data-go="0" aria-pressed="false"><span>espeak-ng today<small>2.7 s</small></span></button></div>
+</figure>
+<figure class="tg ax" style="--z:1" data-at="0.0">
+<div class="sc"><div class="ar" style="--w:1">
+<div class="tk" data-take="0" data-src="/blog/one-dot-three-bugs/audio/taksit-new.wav" data-t0="0.0" data-d="2.84" style="--d:2.84">
+<div class="pc"><img src="/assets/sound/taksit-new.webp" alt="Spectrogram of the same sentence read with the patch: üçüncü."><u style="--a:0.2500"></u><u style="--a:0.3944"></u><u style="--a:0.6021"></u><u style="--a:0.7183"></u><span class="ph"></span></div>
+<div class="ti w0"><em>how it reads it with my patch</em>
+<div class="wd"><span class="f " style="--a:0.0000;--b:0.2500" data-a=0 data-b=0.71><b lang="tr">Kartınızın</b></span><span style="--a:0.2500;--b:0.3944" data-a=0.71 data-b=1.12><b lang="tr">üçüncü</b><small>the third</small></span><span style="--a:0.3944;--b:0.6021" data-a=1.12 data-b=1.71><b lang="tr">taksiti</b></span><span style="--a:0.6021;--b:0.7183" data-a=1.71 data-b=2.04><b lang="tr">yarın</b></span><span style="--a:0.7183;--b:0.9577" data-a=2.04 data-b=2.72><b lang="tr">ödenecek</b></span></div><p class=g1>Your card’s <b>third</b> installment will be paid tomorrow.</p></div></div></div></div>
+<div class="ctl side">
+<button type="button" class="pl sel" data-go="0" aria-pressed="false"><span>With my patch, in review<small>2.8 s</small></span></button></div>
+</figure></div>

@@ -170,7 +170,7 @@ It prints `path:line: rule: message` and exits 1 on any finding.
 | `long-sentence` | more than 30 words |
 | `long-paragraph` | more than 6 sentences |
 | `bare-percent` | a percentage with no "N of M" or "N/M" in the same or a neighbouring sentence (confidence levels such as "95% interval" are skipped) |
-| `limits-section` | a markdown post with no `## Limits` |
+| `limits-section` | a markdown post with no `## Limits` and no `no_limits:` |
 | `repro-section` | a markdown post with no `## Reproduce` and no `no_repro:` |
 | `front-matter` | missing or malformed `title`, `date`, `slug`, `status`, `summary` |
 

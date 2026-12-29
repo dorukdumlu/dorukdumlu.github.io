@@ -19,379 +19,365 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
-<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/syne.css">
-<link rel="stylesheet" href="/assets/post.css?v=5">
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<header class="top">
-<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Writing</span></a>
-<a class="lbl" href="/blog/">All posts</a>
-</header>
-<div class="hero">
-<p class="kicker"><time datetime="2026-12-23">2026-12-23</time> · 11 min read</p>
-<h1>I said twelve. The recognizer wrote 2.</h1>
-<p class="sub">I recorded 120 short Turkish answers, picked to be hard, and ran them through Whisper, ElevenLabs Scribe and Google Chirp 3. Most mistakes cost one more question. The dangerous ones still look like an answer.</p>
-<dl class="stats"><div><dt>of 120 answers read right from the written text</dt><dd>113</dd></div><div><dt>of the same 120 read right through Google chirp_3 with phrase hints</dt><dd>97</dd></div><div><dt>through ElevenLabs Scribe v2, which has a lower word error rate than Scribe v1 and reads 1 more answer</dt><dd>78</dd></div><div><dt>of 380 single words from 252 other speakers read right through the same recognizer</dt><dd>327</dd></div></dl>
-</div>
-<div class="layout">
-<nav class="toc" aria-label="Sections"><p>In this post</p><ol>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
+<main>
+<h1 class="ttl">I said twelve. The recognizer wrote 2.</h1>
+<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2026-12-23">23&nbsp;December 2026</time><span>11&nbsp;min</span></p><p>I recorded 120 short Turkish answers, picked to be hard, and ran them through Whisper, ElevenLabs Scribe and Google Chirp 3. Most mistakes cost one more question. The dangerous ones still look like an answer.</p></div>
+<figure class="gr m eff" style="--c:minmax(0,1fr) minmax(0,.62fr)" lang="tr">
+<div class="rw ax"><em class="side" lang="en">I said</em><div class="cl"><span class="hu">on iki<small lang=en>twelve</small></span><span class="ef"></span></div></div>
+<div class="rw ax"><em class="side" lang="en">Whisper large-v3-turbo</em><div class="cl"><span>Teşekkürler.<small lang=en>thanks</small></span><span class="ef">no number in it, the agent asks again</span></div></div>
+<div class="rw ax"><em class="side" lang="en">ElevenLabs Scribe v1</em><div class="cl"><span>İyi, güzel.<small lang=en>good, nice</small></span><span class="ef">no number in it, the agent asks again</span></div></div>
+<div class="rw ax"><em class="side" lang="en">ElevenLabs Scribe v2</em><div class="cl"><span>İyi.<small lang=en>good</small></span><span class="ef">no number in it, the agent asks again</span></div></div>
+<div class="rw ax"><em class="side" lang="en">Google chirp_3, with hints</em><div class="cl"><span class="x">2<small lang=en>two</small></span><span class="ef x">two goes into the data</span></div></div>
+</figure>
+<div class="body ax">
+<nav class="toc side" aria-label="In this post"><div><p>In this post</p><ol>
 <li><a href="#the-test-set">The test set</a></li>
-<li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120 clips</a></li>
+<li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120&nbsp;clips</a></li>
 <li><a href="#33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</a></li>
 <li><a href="#the-wrong-values-are-dropped-words">The wrong values are dropped words</a></li>
 <li><a href="#252-other-voices-one-word-each">252 other voices, one word each</a></li>
-<li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57 seconds after the audio</a></li>
+<li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57&nbsp;seconds after the audio</a></li>
 <li><a href="#what-i-would-ship">What I would ship</a></li>
 <li><a href="#the-demo-runs-on-this">The demo runs on this</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
-</ol></nav>
-<details class="toc-m"><summary>In this post</summary><ol>
+</ol></div></nav>
+<div class="col">
+<details class="tocm"><summary>In this post</summary><ol>
 <li><a href="#the-test-set">The test set</a></li>
-<li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120 clips</a></li>
+<li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120&nbsp;clips</a></li>
 <li><a href="#33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</a></li>
 <li><a href="#the-wrong-values-are-dropped-words">The wrong values are dropped words</a></li>
 <li><a href="#252-other-voices-one-word-each">252 other voices, one word each</a></li>
-<li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57 seconds after the audio</a></li>
+<li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57&nbsp;seconds after the audio</a></li>
 <li><a href="#what-i-would-ship">What I would ship</a></li>
 <li><a href="#the-demo-runs-on-this">The demo runs on this</a></li>
 <li><a href="#limits">Limits</a></li>
 <li><a href="#reproduce">Reproduce</a></li>
 </ol></details>
-<main class="post">
-<p>The best score a Turkish caller can give is "on" (<em>ten</em>), and it is one syllable long. I recorded it five
-times and sent the clips to four speech recognizers. On the worst clip, Whisper wrote "<span lang="tr">Altyazı M.K.</span>", a
-subtitle credit. ElevenLabs Scribe v1 wrote "Evet." (<em>yes</em>) and Scribe v2 wrote "[arka ses]" (<em>background
-sound</em>). Google's <code>chirp_3</code> wrote nothing at all.</p>
-<p>Given a list of phrase hints, <code>chirp_3</code> wrote "10" for that clip and got the other four too. Whisper turbo
+<article>
+<p>The best score a Turkish caller can give is “on” (<em>ten</em>), and it is one syllable long. I recorded it five
+times and sent the clips to four speech recognizers. On the worst clip, Whisper wrote “<span lang="tr">Altyazı M.K.</span>”, a
+subtitle credit. ElevenLabs Scribe v1 wrote “Evet.” (<em>yes</em>) and Scribe v2 wrote “[arka ses]” (<em>background
+sound</em>). Google’s <code class="k">chirp_3</code> wrote nothing at all.</p>
+<p>Given a list of phrase hints, <code class="k">chirp_3</code> wrote “10” for that clip and got the other four too. Whisper turbo
 and Scribe v2 each got three of the five.</p>
 <p>I am building a Turkish survey agent with no language model in it. A rule-based reader turns each answer
 into a number, a time or a yes. That is easy to test on text, and text flatters it, because nobody types
-to a voice agent. So I read 120 answers into a laptop microphone and counted how many still came out right.</p>
-<p>From the text, the reader got 113 of 120. From the transcripts it got between 68 and 97, and the 97 is
-Google <code>chirp_3</code> with the hints. The mistakes that worry me are the ones that look like good answers. I
-said "on iki" (<em>twelve</em>), the transcript said "2", and the reader had no reason to doubt it.</p>
+to a voice agent. So I read 120&nbsp;answers into a laptop microphone and counted how many still came out right.</p>
+<p>From the text, the reader got 113&nbsp;of&nbsp;120. From the transcripts it got between 68 and 97, and the 97 is
+Google <code class="k">chirp_3</code> with the hints. The mistakes that worry me are the ones that look like good answers. I
+said “on iki” (<em>twelve</em>), the transcript said “2”, and the reader had no reason to doubt it.</p>
 <h2 id="the-test-set">The test set</h2>
-<p>The agent asks six kinds of question. They are consent, a count ("how many glasses a day"), a choice from
+<p>The agent asks six kinds of question. They are consent, a count (“how many glasses a day”), a choice from
 a list, a score from 0 to 10, a clock time, and a drink. I have 720 written answers to those questions, each
 labelled with what it means. Two model agents wrote them in the style of a transcript, with fillers,
 self-corrections and off-topic replies.</p>
-<p>I recorded 120 of the 720 myself, on a laptop microphone. They are the hard ones on purpose: 113 contain
-"on", "onu", "ona", "<span lang="tr">hayır</span>" or a self-correction such as "yok yok", and 7 were drawn at random. 75 of the 120 are
+<p>I recorded 120&nbsp;of the 720 myself, on a laptop microphone. They are the hard ones on purpose: 113 contain
+“on”, “onu”, “ona”, “<span lang="tr">hayır</span>” or a self-correction such as “yok yok”, and 7 were drawn at random. 75&nbsp;of the 120 are
 three words or shorter.</p>
-<p>"On" is hard for a reason beyond its length. "Onu" is "ten" with a case ending, and it is also the word
-for "it". "Onu veririm" can be "I would give a ten" or "I would give it". The reader does not guess: it
-asks "On mu dediniz?" (<em>Did you say ten?</em>). That only works if the recognizer keeps the word. I wrote about
-the same word in transcripts in <a href="/blog/turkish-number-words/">"Onu" is not 10</a>.</p>
+<p>“On” is hard for a reason beyond its length. “Onu” is “ten” with a case ending, and it is also the word
+for “it”. “Onu veririm” can be “I would give a ten” or “I would give it”. The reader does not guess: it
+asks “On mu dediniz?” (<em>Did you say ten?</em>). That only works if the recognizer keeps the word. I wrote about
+the same word in transcripts in <a href="/blog/turkish-number-words/">“Onu” is not 10</a>.</p>
 <p>Each answer ends in one of three ways. The reader gets the labelled value (right), it asks again (re-ask),
 or it takes a value the speaker did not say (wrong value). A re-ask costs one turn. A wrong value is a bad
 row in the survey.</p>
-<h2 id="four-recognizers-on-the-same-120-clips">Four recognizers on the same 120 clips</h2>
-<div class="table"><table>
-<thead>
-<tr>
-<th>120 recorded answers</th>
-<th>Word error rate</th>
-<th>Right</th>
-<th>Re-ask</th>
-<th>Wrong value</th>
+<h2 id="four-recognizers-on-the-same-120-clips">Four recognizers on the same 120&nbsp;clips</h2>
+<div class="table st"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">120 recorded answers</th>
+<th role="columnheader" class="n">Word error rate</th>
+<th role="columnheader" class="n">Right</th>
+<th role="columnheader" class="n">Re-ask</th>
+<th role="columnheader" class="n">Wrong value</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>The text I read out, no recognizer</td>
-<td></td>
-<td>113</td>
-<td>5</td>
-<td>2</td>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-l="120 recorded answers">The text I read out, no recognizer</td>
+<td role="cell" data-l="Word error rate" class="n"></td>
+<td role="cell" data-l="Right" class="n">113</td>
+<td role="cell" data-l="Re-ask" class="n">5</td>
+<td role="cell" data-l="Wrong value" class="n">2</td>
 </tr>
-<tr>
-<td>Whisper large-v3-turbo, local</td>
-<td>47.3%</td>
-<td>69</td>
-<td>36</td>
-<td>15</td>
+<tr role="row">
+<td role="cell" data-l="120 recorded answers">Whisper large-v3-turbo, local</td>
+<td role="cell" data-l="Word error rate" class="n">47.3%</td>
+<td role="cell" data-l="Right" class="n">69</td>
+<td role="cell" data-l="Re-ask" class="n">36</td>
+<td role="cell" data-l="Wrong value" class="n">15</td>
 </tr>
-<tr>
-<td>Whisper large-v3, local</td>
-<td>50.4%</td>
-<td>68</td>
-<td>42</td>
-<td>10</td>
+<tr role="row">
+<td role="cell" data-l="120 recorded answers">Whisper large-v3, local</td>
+<td role="cell" data-l="Word error rate" class="n">50.4%</td>
+<td role="cell" data-l="Right" class="n">68</td>
+<td role="cell" data-l="Re-ask" class="n">42</td>
+<td role="cell" data-l="Wrong value" class="n">10</td>
 </tr>
-<tr>
-<td>ElevenLabs Scribe v1</td>
-<td>38.0%</td>
-<td>77</td>
-<td>36</td>
-<td>7</td>
+<tr role="row">
+<td role="cell" data-l="120 recorded answers">ElevenLabs Scribe v1</td>
+<td role="cell" data-l="Word error rate" class="n">38.0%</td>
+<td role="cell" data-l="Right" class="n">77</td>
+<td role="cell" data-l="Re-ask" class="n">36</td>
+<td role="cell" data-l="Wrong value" class="n">7</td>
 </tr>
-<tr>
-<td>ElevenLabs Scribe v2</td>
-<td>29.5%</td>
-<td>78</td>
-<td>33</td>
-<td>9</td>
+<tr role="row">
+<td role="cell" data-l="120 recorded answers">ElevenLabs Scribe v2</td>
+<td role="cell" data-l="Word error rate" class="n">29.5%</td>
+<td role="cell" data-l="Right" class="n">78</td>
+<td role="cell" data-l="Re-ask" class="n">33</td>
+<td role="cell" data-l="Wrong value" class="n">9</td>
 </tr>
-<tr>
-<td>Google <code>chirp_3</code></td>
-<td>25.6%</td>
-<td>92</td>
-<td>22</td>
-<td>6</td>
+<tr role="row">
+<td role="cell" data-l="120 recorded answers"><span>Google <code class="k">chirp_3</code></span></td>
+<td role="cell" data-l="Word error rate" class="n">25.6%</td>
+<td role="cell" data-l="Right" class="n">92</td>
+<td role="cell" data-l="Re-ask" class="n">22</td>
+<td role="cell" data-l="Wrong value" class="n">6</td>
 </tr>
-<tr>
-<td>Google <code>chirp_3</code> with 31 phrase hints</td>
-<td>23.3%</td>
-<td>97</td>
-<td>16</td>
-<td>7</td>
+<tr role="row">
+<td role="cell" data-l="120 recorded answers"><span>Google <code class="k">chirp_3</code> with 31 phrase hints</span></td>
+<td role="cell" data-l="Word error rate" class="n">23.3%</td>
+<td role="cell" data-l="Right" class="n">97</td>
+<td role="cell" data-l="Re-ask" class="n">16</td>
+<td role="cell" data-l="Wrong value" class="n">7</td>
 </tr>
 </tbody>
 </table></div>
 <p>All runs are batch, in Turkish, with default settings. The word error rate is counted after digits are
-spelled out, so "10" for "on" is not an error there.</p>
-<p>Google with hints read 97 of 120 right, which is 81%, with a 95% interval of 73 to 87%. Scribe v2 read 78
+spelled out, so “10” for “on” is not an error there.</p>
+<figure class="an">
+<div class="r h"><span></span><p class="lg"><em><i class="kr"></i>right</em><em><i class="ka"></i>asked again</em><em><i class="kw"></i>wrong</em></p><p class="ends"><em>easiest answer</em><em>hardest</em></p><em class="t"><i class="kr"></i>right</em><em class="t"><i class="ka"></i>asked again</em><em class="t"><i class="kw"></i>wrong</em></div>
+<div class="r"><span>the text itself</span><div class="mk" role="img" aria-label="113 right, 5 asked again, 2 wrong"><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i></div><em class="t"><small>right</small>113</em><em class="t"><small>asked again</small>5</em><em class="t x"><small>wrong</small>2</em></div>
+<div class="r"><span>Whisper turbo</span><div class="mk" role="img" aria-label="69 right, 36 asked again, 15 wrong"><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="kw"></i></div><em class="t"><small>right</small>69</em><em class="t"><small>asked again</small>36</em><em class="t x"><small>wrong</small>15</em></div>
+<div class="r"><span>Whisper large-v3</span><div class="mk" role="img" aria-label="68 right, 42 asked again, 10 wrong"><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i></div><em class="t"><small>right</small>68</em><em class="t"><small>asked again</small>42</em><em class="t x"><small>wrong</small>10</em></div>
+<div class="r"><span>Scribe v1</span><div class="mk" role="img" aria-label="77 right, 36 asked again, 7 wrong"><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kw"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kw"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="kw"></i></div><em class="t"><small>right</small>77</em><em class="t"><small>asked again</small>36</em><em class="t x"><small>wrong</small>7</em></div>
+<div class="r"><span>Scribe v2</span><div class="mk" role="img" aria-label="78 right, 33 asked again, 9 wrong"><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i><i class="kw"></i></div><em class="t"><small>right</small>78</em><em class="t"><small>asked again</small>33</em><em class="t x"><small>wrong</small>9</em></div>
+<div class="r"><span>Google chirp_3</span><div class="mk" role="img" aria-label="92 right, 22 asked again, 6 wrong"><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="kr"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i></div><em class="t"><small>right</small>92</em><em class="t"><small>asked again</small>22</em><em class="t x"><small>wrong</small>6</em></div>
+<div class="r"><span>chirp_3, 31 hints</span><div class="mk" role="img" aria-label="97 right, 16 asked again, 7 wrong"><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kw"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="kr"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kr"></i><i class="kw"></i><i class="kw"></i><i class="kw"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="ka"></i><i class="kw"></i><i class="ka"></i><i class="kw"></i><i class="kw"></i></div><em class="t"><small>right</small>97</em><em class="t"><small>asked again</small>16</em><em class="t x"><small>wrong</small>7</em></div>
+<figcaption>One mark for each answer, in the same place in every row, easiest first. Five answers hold 25&nbsp;of the 54 wrong values. Three of them:</figcaption>
+<ul class="ex">
+<li><span class="hu" lang="tr">gece on birde</span><small>at eleven at night, wrong in 5&nbsp;of the 6 runs</small></li>
+<li><span class="hu" lang="tr">on on beş bardak</span><small>ten to fifteen glasses, wrong in 5&nbsp;of the 6 runs</small></li>
+<li><span class="hu" lang="tr">aslında içmem ama misafir gelince bir bardak</span><small>I don’t really drink it, but a glass when guests come, wrong in all six runs, and from the text itself</small></li>
+</ul>
+</figure>
+
+<p>Google with hints read 97&nbsp;of&nbsp;120 right, which is 81%, with a 95% interval of 73 to 87%. Scribe v2 read 78
 of 120, which is 65%, with an interval of 56 to 73%. Scribe got no hints, so the fair pair is plain
-<code>chirp_3</code>. On the same clips it was right and Scribe v2 was not on 18 answers, and the reverse happened
+<code class="k">chirp_3</code>. On the same clips it was right and Scribe v2 was not on 18&nbsp;answers, and the reverse happened
 on 4.</p>
-<p>The hints are one list for every question: the number words, "onu", "ona", "buçuk", "çeyrek", "evet",
-"<span lang="tr">hayır</span>", and short phrases such as "on iki", "on puan" and "onu veririm". 19 of the 120 answers are on the
-list word for word. The hints made 8 answers right that plain <code>chirp_3</code> missed and lost 3 that it had. On
-120 clips that difference could be chance. The 252 other voices below are a bigger test.</p>
+<p>The hints are one list for every question: the number words, “onu”, “ona”, “buçuk”, “çeyrek”, “evet”,
+“<span lang="tr">hayır</span>”, and short phrases such as “on iki”, “on puan” and “onu veririm”. 19&nbsp;of the 120&nbsp;answers are on the
+list word for word. The hints made 8&nbsp;answers right that plain <code class="k">chirp_3</code> missed and lost 3 that it had. On
+120&nbsp;clips that difference could be chance. The 252 other voices below are a bigger test.</p>
 <h2 id="33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</h2>
-<p>Scribe v2 has a much lower word error rate than Scribe v1: 114 of 387 words wrong against 147 of 387. It
-read 78 answers where v1 read 77. It got 12 that v1 missed, and missed 11 that v1 got.</p>
+<p>Scribe v2 has a much lower word error rate than Scribe v1: 114&nbsp;of&nbsp;387&nbsp;words wrong against 147&nbsp;of&nbsp;387. It
+read 78&nbsp;answers where v1 read 77. It got 12 that v1 missed, and missed 11 that v1 got.</p>
 <p>The six rows come out in the same order by word error rate and by answers read, so the rate picked the
 right winner here. It did not say how much a survey gains. By wrong values the order changes: Scribe v1
 has 7, the same as Google with hints, and v2 has 9. Those counts are too small to rank anything.</p>
-<p>More than half of Google's lead over Scribe comes from the short answers. 40 of the 120 clips are one or
-two words long. Plain <code>chirp_3</code> read 30 of them right, Whisper turbo 22, Scribe v2 22 and Scribe v1 20. When Scribe could not hear a short clip, it
+<p>More than half of Google’s lead over Scribe comes from the short answers. 40&nbsp;of the 120&nbsp;clips are one or
+two words long. Plain <code class="k">chirp_3</code> read 30&nbsp;of them right, Whisper turbo 22, Scribe v2&nbsp;22 and Scribe v1&nbsp;20. When Scribe could not hear a short clip, it
 wrote a fluent Turkish word that was not said:</p>
-<div class="table"><table>
-<thead>
-<tr>
-<th>I said</th>
-<th>Whisper turbo</th>
-<th>Scribe v1</th>
-<th>Scribe v2</th>
-<th><code>chirp_3</code> with hints</th>
+<div class="table st"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">I said</th>
+<th role="columnheader">Whisper turbo</th>
+<th role="columnheader">Scribe v1</th>
+<th role="columnheader">Scribe v2</th>
+<th role="columnheader"><code class="k">chirp_3</code> with hints</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>on puan</td>
-<td>İzlediğiniz için teşekkür ederim.</td>
-<td>Var.</td>
-<td>Var</td>
-<td>10 puan</td>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-l="I said">on puan</td>
+<td role="cell" data-l="Whisper turbo">İzlediğiniz için teşekkür ederim.</td>
+<td role="cell" data-l="Scribe v1">Var.</td>
+<td role="cell" data-l="Scribe v2">Var</td>
+<td role="cell" data-l="chirp_3 with hints">10 puan</td>
 </tr>
-<tr>
-<td>kesin on</td>
-<td>İzlediğiniz için teşekkür ederim.</td>
-<td>İslam.</td>
-<td>Selam.</td>
-<td>kesin oldu.</td>
+<tr role="row">
+<td role="cell" data-l="I said">kesin on</td>
+<td role="cell" data-l="Whisper turbo">İzlediğiniz için teşekkür ederim.</td>
+<td role="cell" data-l="Scribe v1">İslam.</td>
+<td role="cell" data-l="Scribe v2">Selam.</td>
+<td role="cell" data-l="chirp_3 with hints">kesin oldu.</td>
 </tr>
-<tr>
-<td>on iki</td>
-<td>Teşekkürler.</td>
-<td>İyi, güzel.</td>
-<td>İyi.</td>
-<td>2</td>
+<tr role="row">
+<td role="cell" data-l="I said">on iki</td>
+<td role="cell" data-l="Whisper turbo">Teşekkürler.</td>
+<td role="cell" data-l="Scribe v1">İyi, güzel.</td>
+<td role="cell" data-l="Scribe v2">İyi.</td>
+<td role="cell" data-l="chirp_3 with hints">2</td>
 </tr>
-<tr>
-<td>on birde</td>
-<td>Birden.</td>
-<td>İyi günler.</td>
-<td>İlber</td>
-<td>1'den</td>
+<tr role="row">
+<td role="cell" data-l="I said">on birde</td>
+<td role="cell" data-l="Whisper turbo">Birden.</td>
+<td role="cell" data-l="Scribe v1">İyi günler.</td>
+<td role="cell" data-l="Scribe v2">İlber</td>
+<td role="cell" data-l="chirp_3 with hints">1’den</td>
 </tr>
-<tr>
-<td>dört</td>
-<td>4</td>
-<td>Lord.</td>
-<td>Dört</td>
-<td>4</td>
+<tr role="row">
+<td role="cell" data-l="I said">dört</td>
+<td role="cell" data-l="Whisper turbo">4</td>
+<td role="cell" data-l="Scribe v1">Lord.</td>
+<td role="cell" data-l="Scribe v2">Dört</td>
+<td role="cell" data-l="chirp_3 with hints">4</td>
 </tr>
-<tr>
-<td>yeşil</td>
-<td>Yeşil.</td>
-<td>İyi hisset.</td>
-<td>Yeşil</td>
-<td>yeşil</td>
+<tr role="row">
+<td role="cell" data-l="I said">yeşil</td>
+<td role="cell" data-l="Whisper turbo">Yeşil.</td>
+<td role="cell" data-l="Scribe v1">İyi hisset.</td>
+<td role="cell" data-l="Scribe v2">Yeşil</td>
+<td role="cell" data-l="chirp_3 with hints">yeşil</td>
 </tr>
 </tbody>
 </table></div>
-<p>Whisper's "<span lang="tr">İzlediğiniz için teşekkür ederim</span>" (<em>thank you for watching</em>) is a line from video subtitles.</p>
-<p>Scribe v2 also tagged four answers as a sound, such as "[müzik]" for "<span lang="tr">onun hakkı on</span>". When the question
+<p>Whisper’s “<span lang="tr">İzlediğiniz için teşekkür ederim</span>” (<em>thank you for watching</em>) is a line from video subtitles.</p>
+<p>Scribe v2 also tagged four answers as a sound, such as “[müzik]” for “<span lang="tr">onun hakkı on</span>”. When the question
 wants a number, an invented word or a sound tag is the safe failure: the reader finds no number and asks
 again. That costs a turn, and Scribe v2 needed 33 re-asks.</p>
-<p>On the consent question an invented word is not safe. I said "<span lang="tr">yok yok sonra yapalım</span>" (<em>no, no, we can do
-it later</em>). Scribe v2 wrote "Yok yok sorun yok efendim" (<em>no, no, no problem</em>), and the reader took it as a
-yes. Whisper large-v3 wrote "Aynen." (<em>exactly</em>) for "<span lang="tr">hayır</span>" (<em>no</em>), and that became a yes too. 18 of the
-120 clips are consent answers, and Google gave no wrong value on them.</p>
+<p>On the consent question an invented word is not safe. I said “<span lang="tr">yok yok sonra yapalım</span>” (<em>no, no, we can do
+it later</em>). Scribe v2 wrote “Yok yok sorun yok efendim” (<em>no, no, no problem</em>), and the reader took it as a
+yes. Whisper large-v3 wrote “Aynen.” (<em>exactly</em>) for “<span lang="tr">hayır</span>” (<em>no</em>), and that became a yes too. 18&nbsp;of the
+120&nbsp;clips are consent answers, and Google gave no wrong value on them.</p>
 <h2 id="the-wrong-values-are-dropped-words">The wrong values are dropped words</h2>
 <p>The dangerous failure is a transcript that still parses. Google with hints gave 7 wrong values. Two of
-them are the reader's own mistakes, wrong on the written text too. The other 5 are these:</p>
-<div class="table"><table>
-<thead>
-<tr>
-<th>I said</th>
-<th><code>chirp_3</code> wrote</th>
-<th>The reader took</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>on iki</td>
-<td>2</td>
-<td>2 instead of 12</td>
-</tr>
-<tr>
-<td>on on beş bardak</td>
-<td>15 bardak</td>
-<td>15 instead of "10 to 15"</td>
-</tr>
-<tr>
-<td>gece on birde</td>
-<td>11'den</td>
-<td>11:00 instead of 23:00</td>
-</tr>
-<tr>
-<td>on birde</td>
-<td>1'den</td>
-<td>1:00 instead of 11:00</td>
-</tr>
-<tr>
-<td>günde onu bulur</td>
-<td>Günde 10'u bulur.</td>
-<td>10, with no "did you say ten"</td>
-</tr>
-</tbody>
-</table></div>
-<p>In four of the five the recognizer dropped a word, and three times that word was "on". No rule can repair
-"2" back into "on iki". 7 of 120 is 5.8%, with an interval of 2.9 to 11.6%, on clips chosen to be hard.</p>
-<p>One kind of wrong value I could fix in the reader. For "<span lang="tr">akşam on bire on var</span>" (<em>ten to eleven in the
-evening</em>), plain <code>chirp_3</code> wrote "<span lang="tr">Akşam 11.10 var.</span>": a clock the speaker did not say, with the "var" left over.
-The reader now takes a written clock followed by "var" as minutes to the hour. That fix came from these
+them are the reader’s own mistakes, wrong on the written text too. The other 5 are these:</p>
+<figure class="lost"><div class="hd"><span>I said</span><span>chirp_3 wrote</span><span>the reader took</span></div><div><span class="hu"><b lang="tr"><u>on</u> iki</b><small>twelve</small></span><span lang="tr">2</span><span class="x"><b>2</b><small>instead of 12</small></span></div><div><span class="hu"><b lang="tr"><u>on</u> on beş bardak</b><small>ten to fifteen glasses</small></span><span lang="tr">15 bardak</span><span class="x"><b>15</b><small>instead of “10 to 15”</small></span></div><div><span class="hu"><b lang="tr"><u>gece</u> on birde</b><small>at eleven at night</small></span><span lang="tr">11’den</span><span class="x"><b>11:00</b><small>instead of 23:00</small></span></div><div><span class="hu"><b lang="tr"><u>on</u> birde</b><small>at eleven</small></span><span lang="tr">1’den</span><span class="x"><b>1:00</b><small>instead of 11:00</small></span></div><div><span class="hu"><b lang="tr">günde onu bulur</b><small>it comes to ten a day</small></span><span lang="tr">Günde 10’u bulur.</span><span class="x"><b>10</b><small>with no “did you say ten”</small></span></div>
+</figure>
+
+<p>In four of the five the recognizer dropped a word, and three times that word was “on”. No rule can repair
+“2” back into “on iki”. 7&nbsp;of&nbsp;120 is 5.8%, with an interval of 2.9 to 11.6%, on clips chosen to be hard.</p>
+<p>One kind of wrong value I could fix in the reader. For “<span lang="tr">akşam on bire on var</span>” (<em>ten to eleven in the
+evening</em>), plain <code class="k">chirp_3</code> wrote “<span lang="tr">Akşam 11.10 var.</span>”: a clock the speaker did not say, with the “var” left over.
+The reader now takes a written clock followed by “var” as minutes to the hour. That fix came from these
 clips, so the table above is after it, and the clips are development data from here on.</p>
 <h2 id="252-other-voices-one-word-each">252 other voices, one word each</h2>
 <p>One speaker is one voice. I could not record other people, so I took single words from the Multilingual
-Spoken Words Corpus. Its Turkish test split has eleven number words, "evet", "<span lang="tr">hayır</span>", "onu" and "ona" as
-one-second clips cut out of Common Voice sentences. I took at most 40 clips a word: 380 clips from 252
+Spoken Words Corpus. Its Turkish test split has eleven number words, “evet”, “<span lang="tr">hayır</span>”, “onu” and “ona” as
+one-second clips cut out of Common Voice sentences. I took at most 40&nbsp;clips a word: 380&nbsp;clips from 252
 speakers.</p>
-<div class="table"><table>
-<thead>
-<tr>
-<th>380 single words, 252 speakers</th>
-<th>Right</th>
-<th>Re-ask</th>
-<th>Wrong value</th>
+<div class="table st"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">380 single words, 252&nbsp;speakers</th>
+<th role="columnheader" class="n">Right</th>
+<th role="columnheader" class="n">Re-ask</th>
+<th role="columnheader" class="n">Wrong value</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>Whisper large-v3-turbo, local</td>
-<td>99</td>
-<td>271</td>
-<td>10</td>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-l="380 single words, 252 speakers">Whisper large-v3-turbo, local</td>
+<td role="cell" data-l="Right" class="n">99</td>
+<td role="cell" data-l="Re-ask" class="n">271</td>
+<td role="cell" data-l="Wrong value" class="n">10</td>
 </tr>
-<tr>
-<td>Google <code>chirp_3</code></td>
-<td>298</td>
-<td>60</td>
-<td>22</td>
+<tr role="row">
+<td role="cell" data-l="380 single words, 252 speakers"><span>Google <code class="k">chirp_3</code></span></td>
+<td role="cell" data-l="Right" class="n">298</td>
+<td role="cell" data-l="Re-ask" class="n">60</td>
+<td role="cell" data-l="Wrong value" class="n">22</td>
 </tr>
-<tr>
-<td>Google <code>chirp_3</code> with 31 phrase hints</td>
-<td>327</td>
-<td>31</td>
-<td>22</td>
+<tr role="row">
+<td role="cell" data-l="380 single words, 252 speakers"><span>Google <code class="k">chirp_3</code> with 31 phrase hints</span></td>
+<td role="cell" data-l="Right" class="n">327</td>
+<td role="cell" data-l="Re-ask" class="n">31</td>
+<td role="cell" data-l="Wrong value" class="n">22</td>
 </tr>
 </tbody>
 </table></div>
-<p>Google beat Whisper again. I did not run Scribe on these clips. <code>chirp_3</code> with hints read 327 of 380
+<p>Google beat Whisper again. I did not run Scribe on these clips. <code class="k">chirp_3</code> with hints read 327&nbsp;of&nbsp;380
 right, which is 86%, with an interval of 82 to 89%. Its 22 wrong values are 5.8%, with an interval of 3.9
 to 8.6%.</p>
-<p>Here the hints earned their place. They made 29 clips right that plain <code>chirp_3</code> missed, and lost none.
-All 15 words in this set are on the hint list, though. This shows that hints help with the words you put
+<p>Here the hints earned their place. They made 29&nbsp;clips right that plain <code class="k">chirp_3</code> missed, and lost none.
+All 15&nbsp;words in this set are on the hint list, though. This shows that hints help with the words you put
 in them, and says nothing about the words you leave out.</p>
-<p>Whisper wrote a line from video subtitles for 143 of the 380 clips: "<span lang="tr">İzlediğiniz için teşekkür ederim</span>",
-"<span lang="tr">Altyazı M.K.</span>", "<span lang="tr">Teşekkürler</span>", "<span lang="tr">Hoşçakalın</span>". The reader finds no number in those and asks again. That is
+<p>Whisper wrote a line from video subtitles for 143&nbsp;of the 380&nbsp;clips: “<span lang="tr">İzlediğiniz için teşekkür ederim</span>”,
+“<span lang="tr">Altyazı M.K.</span>”, “<span lang="tr">Teşekkürler</span>”, “<span lang="tr">Hoşçakalın</span>”. The reader finds no number in those and asks again. That is
 why Whisper has the fewest wrong values in this table and 271 re-asks.</p>
-<p>10 of the 22 wrong values from <code>chirp_3</code> with hints are a hundred where a unit was said: "900" for "dokuz", "600"
-for "<span lang="tr">altı</span>". That is the clip and not the recognizer. I set the last 0.4 seconds of each of the 10 clips
-to silence, and 8 came back as the unit. The word had been cut from a sentence that went on with "yüz".
-Without those 8, the wrong values are 14 of 380, which is 3.7%.</p>
-<p>The corpus has no "on". Its shortest keyword is three letters long. So this set supports Google over
+<p>10&nbsp;of the 22 wrong values from <code class="k">chirp_3</code> with hints are a hundred where a unit was said: “900” for “dokuz”, “600”
+for “<span lang="tr">altı</span>”. That is the clip and not the recognizer. I set the last 0.4&nbsp;seconds of each of the 10&nbsp;clips
+to silence, and 8 came back as the unit. The word had been cut from a sentence that went on with “yüz”.
+Without those 8, the wrong values are 14&nbsp;of&nbsp;380, which is 3.7%.</p>
+<p>The corpus has no “on”. Its shortest keyword is three letters long. So this set supports Google over
 Whisper, and says nothing about Scribe or about the word my own recordings were chosen for.</p>
-<h2 id="streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57 seconds after the audio</h2>
-<p>An agent can stream, and the table is batch. I sent the 120 clips again through <code>chirp_3</code>'s streaming
-call, in 100 ms chunks at real-time speed, with the same hints. 119 of the 120 transcripts were identical
+<h2 id="streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57&nbsp;seconds after the audio</h2>
+<p>An agent can stream, and the table is batch. I sent the 120&nbsp;clips again through <code class="k">chirp_3</code>’s streaming
+call, in 100&nbsp;ms chunks at real-time speed, with the same hints. 119&nbsp;of the 120 transcripts were identical
 to batch, and the other differed by a full stop.</p>
-<p>On 40 of the clips I timed the final transcript from the moment the last chunk was sent and the stream
-closed. The median was 0.57 seconds and the slowest was 0.66. That is the recognizer's share of the
-agent's reply time when the agent's own speech detector ends the turn. With a detector in front, a short
-"evet" took a median of 1.3 seconds in <a href="/blog/asr-nonspeech-streaming/">an earlier test</a>.</p>
+<p>On 40&nbsp;of the clips I timed the final transcript from the moment the last chunk was sent and the stream
+closed. The median was 0.57&nbsp;seconds and the slowest was 0.66. That is the recognizer’s share of the
+agent’s reply time when the agent’s own speech detector ends the turn. With a detector in front, a short
+“evet” took a median of 1.3&nbsp;seconds in <a href="/blog/asr-nonspeech-streaming/">an earlier test</a>.</p>
 <h2 id="what-i-would-ship">What I would ship</h2>
 <ul>
-<li><strong>Recognizer:</strong> <code>chirp_3</code>, streaming, with the phrase list. Not Whisper for this: turbo gave 15 wrong
+<li><strong>Recognizer:</strong> <code class="k">chirp_3</code>, streaming, with the phrase list. Not Whisper for this: turbo gave 15 wrong
   values of 120 and large-v3 gave 10.</li>
-<li><strong>Confirm every number and time.</strong> "<span lang="tr">Akşam on birde, doğru mu?</span>" The 5 dropped-word errors above all
+<li><strong>Confirm every number and time.</strong> “<span lang="tr">Akşam on birde, doğru mu?</span>” The 5 dropped-word errors above all
   parse cleanly, so only the speaker can catch them.</li>
-<li><strong>Keep "onu" unclear.</strong> The reader asks "On mu dediniz?" when it sees "onu" in a score answer. Of the
-  22 clips with "onu", the word survived in 12 through <code>chirp_3</code> with hints and in 13 through Scribe v2.</li>
+<li><strong>Keep “onu” unclear.</strong> The reader asks “On mu dediniz?” when it sees “onu” in a score answer. Of the
+  22&nbsp;clips with “onu”, the word survived in 12 through <code class="k">chirp_3</code> with hints and in 13 through Scribe v2.</li>
 <li><strong>Score recognizers on the answers.</strong> Word error rate got the order right and hid that Scribe v2 was
   hardly better than v1 for this survey.</li>
 </ul>
 <h2 id="the-demo-runs-on-this">The demo runs on this</h2>
 <p>I put the result into <a href="/work/voice-demo/">a demo you can talk to</a>: four questions about tea and coffee, in
-Turkish, with <code>chirp_3</code> and a phrase list doing the listening. It sends each answer as one request, since
+Turkish, with <code class="k">chirp_3</code> and a phrase list doing the listening. It sends each answer as one request, since
 streaming changed nothing but a full stop.</p>
-<p>Answer "onu veririm" to the score question and it asks if you said ten. Say "on birde" and it reads the
+<p>Answer “onu veririm” to the score question and it asks if you said ten. Say “on birde” and it reads the
 time back before it writes it down. For plain numbers I went lighter than my own advice above. The agent
-repeats the number at the start of its next line and moves on. If it got you wrong, say "yok yok, dört" over
+repeats the number at the start of its next line and moves on. If it got you wrong, say “yok yok, dört” over
 the next question and it goes back and takes the four.</p>
 <p>What I am missing is other people. Whole answers in this post come from one voice, mine. If you speak
 Turkish, give the demo your shortest answers. The transcript is on the screen, so if it is wrong, send me
 what you said and what it wrote.</p>
 <h2 id="limits">Limits</h2>
 <ul>
-<li>Whole answers come from one speaker, one laptop microphone, 120 clips, one run per recognizer. The
+<li>Whole answers come from one speaker, one laptop microphone, 120&nbsp;clips, one run per recognizer. The
   ranking of Google over Scribe rests on 18 against 4 paired answers.</li>
-<li>The recordings are 16 kHz audio from a laptop, not a phone line. I expect a phone line to be worse and
+<li>The recordings are 16&nbsp;kHz audio from a laptop, not a phone line. I expect a phone line to be worse and
   did not measure it.</li>
 <li>The 252 other speakers said single words inside sentences, and the clips were cut out by forced
-  alignment. That is not an answer to a question. Scribe was not run on them, and "on" is not among them.</li>
-<li>The clips are a hard subset, picked for "on", "onu" and self-corrections. A typical caller's answers
+  alignment. That is not an answer to a question. Scribe was not run on them, and “on” is not among them.</li>
+<li>The clips are a hard subset, picked for “on”, “onu” and self-corrections. A typical caller’s answers
   would read better than this.</li>
 <li>I read the answers from a screen. Read speech is cleaner than a real reply.</li>
 <li>Google got phrase hints in one row. Scribe supports keyterms and Whisper takes a prompt, and I used
-  neither, so the best Google row is not like for like with the others. Plain <code>chirp_3</code> is: 92 against 78
+  neither, so the best Google row is not like for like with the others. Plain <code class="k">chirp_3</code> is: 92 against 78
   for Scribe v2.</li>
-<li>I did not run Scribe's realtime endpoint.</li>
+<li>I did not run Scribe’s realtime endpoint.</li>
 <li>The written answers and their labels were produced by model agents, not by survey respondents. I
   audited the labels of the first 420 and changed 4.</li>
 <li>The reader was changed after seeing these transcripts (the clock fix above and digit forms such as
-  "7 buçuk"). The counts are after those changes. On 300 written answers it had never seen, its first run
+  “7 buçuk”). The counts are after those changes. On 300 written answers it had never seen, its first run
   got 263 right and 9 wrong.</li>
 <li>Nothing here measures what happens after the confirm question: how many wrong values a caller lets
   through, and how many turns a survey takes.</li>
-<li>The 0.57 seconds includes the network from Istanbul to Google's <code>eu</code> endpoint and no speech detector.</li>
+<li>The 0.57&nbsp;seconds includes the network from Istanbul to Google’s <code class="k">eu</code> endpoint and no speech detector.</li>
 </ul>
 <h2 id="reproduce">Reproduce</h2>
 <p>The transcripts are in the repository, so the first table needs no account and no audio. The script prints
-shares of the 120 answers, and the table above has the counts:</p>
-<pre><code class="language-bash">python -X utf8 bench/score.py whisper-turbo whisper-large-v3-human \
+shares of the 120&nbsp;answers, and the table above has the counts:</p>
+<pre class="l"><code class="language-bash">python -X utf8 bench/score.py whisper-turbo whisper-large-v3-human \
   elevenlabs-scribe-v1 elevenlabs-scribe-v2 \
   google-chirp3 google-chirp3-hints --voice human-doruk
 </code></pre>
-<p>The recordings are my voice and are not in it. <code>bench/record.py</code> records the same 120 answers from any
+<p>The recordings are my voice and are not in it. <code class="k">bench/record.py</code> records the same 120&nbsp;answers from any
 speaker.</p>
-<pre><code class="language-bash">export PYTHONPATH=.   # transcribe.py does not find the survey package without it
+<pre class="l"><code class="language-bash">export PYTHONPATH=.   # transcribe.py does not find the survey package without it
 python -X utf8 bench/record.py --speaker &lt;name&gt; --n 120
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices human-&lt;name&gt;
 python -X utf8 bench/transcribe.py google-chirp3-stream --voices human-&lt;name&gt;
@@ -401,18 +387,20 @@ python -X utf8 bench/mswc.py build   # after unpacking the MSWC Turkish test spl
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices mswc
 python -X utf8 bench/mswc.py report google-chirp3-hints
 </code></pre>
-<p>Repository: <a href="https://github.com/dorukdumlu/turkce-cevap">turkce-cevap</a>, commit 54e0078. Google runs: Speech-to-Text v2, <code>tr-TR</code>, recognizer <code>_</code>,
-<code>chirp_3</code> on the <code>eu</code> endpoint. ElevenLabs runs: <code>scribe_v1</code> and <code>scribe_v2</code>, <code>language_code=tur</code>,
-<code>tag_audio_events</code> on. Whisper: faster-whisper, beam 5. All on 17 and 18 December 2026.</p>
-<p class="muted">I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>. If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p>
-<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>
+<p>Repository: <a href="https://github.com/dorukdumlu/turkce-cevap">turkce-cevap</a>, commit 54e0078. Google runs: Speech-to-Text v2, <code class="k">tr-TR</code>, recognizer <code class="k">_</code>,
+<code class="k">chirp_3</code> on the <code class="k">eu</code> endpoint. ElevenLabs runs: <code class="k">scribe_v1</code> and <code class="k">scribe_v2</code>, <code class="k">language_code=tur</code>,
+<code class="k">tag_audio_events</code> on. Whisper: faster-whisper, beam 5. All on 17 and 18&nbsp;December 2026.</p>
+</article>
+</div>
+</div>
+<div class="tx end"><p>I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>.</p></div>
+<nav class="ax next"><b class="side">Read next</b><ul>
 <li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment</a></li>
-<li><a href="/blog/turkish-number-words/">&quot;Onu&quot; is not 10: Turkish number words that are not numbers</a></li>
+<li><a href="/blog/turkish-number-words/">“Onu” is not 10: Turkish number words that are not numbers</a></li>
 <li><a href="/blog/phone-asr-agreement/">Two Whisper models agreeing is not a label on phone audio</a></li>
 </ul></nav>
 </main>
-</div>
-<footer class="site"><a href="/">Doruk Dumlu</a><a href="/blog/">All posts</a><a href="/feed.xml">RSS</a><a href="https://github.com/dorukdumlu">GitHub</a><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></footer>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>

@@ -17,207 +17,83 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
-<link rel="preload" href="/assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts/syne.css">
-<style>
-:root {
-  --paper: #f9f9f9; --ink: #2e2b27; --night: #2e2b27; --night-ink: #f9f9f9; --violet: #4314ff;
-  --soft: #b9a8ff; --muted: #6b665e; --grid: rgba(46, 43, 39, 0.06); --rule: rgba(67, 20, 255, 0.18);
-  --read: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --pad: max(80px, calc((100vw - 1280px) / 2));
-}
-@media screen {
-  :root { --paper: #171614; --ink: #e6e2dc; --violet: #b3a5ff; --muted: #a29d94; --grid: rgba(236, 233, 227, 0.05);
-    --rule: rgba(179, 165, 255, 0.22); }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-/* Same reading face and ink as the posts; Syne and violet are for headings, figures and controls. */
-body { margin: 0; color: var(--ink); background-color: var(--paper);
-  background-image: radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0); background-size: 15px 15px;
-  font: 400 18px/1.6 var(--read); font-variant-numeric: lining-nums; }
-header.top, .hero, h2, h3, .lead, .big, .turn, .diagram, .call .said b, ol.path li::before, ul.next, footer {
-  font-family: "Syne", var(--read); }
-h2, h3, .big, .turn button, .turn output, .diagram, .call .said b, .call .pl, ol.path li::before { color: var(--violet); }
-a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-header.top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center;
-  justify-content: space-between; padding: 32px; color: var(--night-ink); z-index: 2; }
-header.top a { text-decoration: none; }
-.mark { display: flex; align-items: center; gap: 16px; }
-.dd { font-size: 30px; line-height: 48px; font-weight: 800; letter-spacing: -0.09em; padding-right: .09em; }
-.lbl { font-weight: 500; text-transform: uppercase; }
-
-.hero { background: var(--night); color: var(--night-ink); padding: 200px var(--pad) 72px; }
-.kicker { font-weight: 500; text-transform: uppercase; color: var(--soft); margin: 0 0 24px; }
-h1 { font-size: clamp(44px, 7vw, 112px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 56px;
-  max-width: 13em; }
-.meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0;
-  border-top: 1px solid rgba(249, 249, 249, .2); padding-top: 24px; }
-.meta dt { font-weight: 500; text-transform: uppercase; font-size: 13px; color: var(--soft); }
-.meta dd { margin: 4px 0 0; }
-
-main { padding: 0 var(--pad); }
-section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px;
-  padding: 96px 0; border-bottom: 1px solid var(--rule); }
-section:last-of-type { border-bottom: 0; }
-h2 { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
-h3 { font-size: 24px; line-height: 32px; font-weight: 500; margin: 0 0 8px; }
-p { margin: 0 0 16px; max-width: 40em; }
-.lead { font-size: 24px; line-height: 34px; font-weight: 500; }
-ol.path { list-style: none; counter-reset: s; margin: 0; padding: 0; }
-ol.path li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; padding: 14px 0;
-  border-top: 1px solid var(--rule); }
-ol.path li::before { content: counter(s, decimal-leading-zero); font-weight: 500; opacity: .6; }
-ol.path b, .rules b { font-weight: 600; }
-.rules { display: grid; gap: 32px; }
-.big { white-space: nowrap; font-size: clamp(44px, 5.4vw, 88px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 8px; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
-table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 22px; }
-th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-top: 1px solid var(--rule); }
-th { font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: .02em; color: var(--muted); }
-td.n { white-space: nowrap; font-weight: 500; }
-.note { font-size: 16px; line-height: 1.55; color: var(--muted); }
-ul.next { list-style: none; margin: 0; padding: 0; }
-ul.next a { display: block; padding: 16px 0; border-top: 1px solid var(--rule); font-size: 22px; line-height: 1.3;
-  font-weight: 500; color: var(--violet); text-decoration: none; }
-ul.next li:first-child a { border-top: 0; padding-top: 0; }
-ul.next a:hover { text-decoration: underline; }
-ul.next span { display: block; font: 400 15px/1.5 var(--read); color: var(--muted); }
-.full { grid-column: 1 / -1; }
-footer { padding: 48px var(--pad) 64px; color: var(--ink); display: flex; justify-content: space-between; gap: 24px;
-  flex-wrap: wrap; }
-footer a { text-decoration: none; }
-footer a:hover { text-decoration: underline; }
-
-@media (max-width: 860px) {
-  :root { --pad: 24px; }
-  header.top { padding: 16px 20px; }
-  .hero { padding-top: 140px; }
-  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  section { grid-template-columns: 1fr; gap: 24px; padding: 64px 0; }
-  h2 { font-size: 36px; line-height: 38px; }
-  .stats { grid-template-columns: 1fr; }
-  table { font-size: 14px; }
-  .scroll { overflow-x: auto; }
-}
-audio { width: 100%; max-width: 520px; margin: 4px 0 14px; display: block; }
-.diagram { grid-column: 1 / -1; margin: 0 0 8px; overflow-x: auto; }
-.diagram svg { display: block; width: 100%; height: auto; }
-.diagram .h { min-width: 760px; } .diagram .v { display: none; max-width: 420px; margin: 0 auto; }
-@media (max-width: 620px) { .diagram .h { display: none; } .diagram .v { display: block; } }
-.diagram .t { font-size: 17px; font-weight: 600; } .diagram .s { font-size: 12.5px; opacity: .8; }
-.diagram .a { stroke-dasharray: none; }
-.diagram rect, .diagram path { transition: stroke .12s, fill .12s; }
-.diagram .lit { stroke: #ff9ac8; stroke-width: 2.5; }
-.diagram rect.lit { fill: rgba(255, 154, 200, .14); }
-.turn { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 28px; }
-.turn button { font: inherit; font-weight: 600; color: inherit; background: none; cursor: pointer;
-  border: 1.5px solid currentColor; border-radius: 999px; padding: 6px 16px; }
-.turn button:hover, .turn button[aria-pressed="true"] { background: var(--violet); color: var(--paper); border-color: transparent; }
-.turn output { font-variant-numeric: tabular-nums; min-width: 4.5ch; font-weight: 600; }
-.turn .say { flex-basis: 100%; margin: 0; font-family: var(--read); opacity: .85; }
-.turn[hidden] { display: none; }
-/* A call as a transcript: what was said on the left, what the system did on the right. */
-.call { grid-column: 1 / -1; }
-.call .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding: 20px 0;
-  border-top: 1px solid var(--rule); }
-.call .said { position: relative; padding-left: 44px; }
-.call p { margin: 0; }
-.call .said b { font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; }
-.call [lang="tr"] { font-weight: 600; }
-.call .en { color: var(--muted); font-size: 16px; line-height: 1.5; }
-.call .row:not(.ece) .said { padding-left: 44px; }
-.call .pl { position: absolute; left: 0; top: 2px; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-  border: 1.5px solid currentColor; background: none; color: inherit; padding: 0; }
-.call .pl::before { content: ""; position: absolute; left: 11px; top: 8px; border-left: 9px solid currentColor;
-  border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
-.call .pl.on { background: var(--violet); color: var(--paper); border-color: transparent; }
-.call .pl.on::before { left: 9px; top: 9px; width: 4px; height: 10px; border: 0; border-left: 3px solid currentColor;
-  border-right: 3px solid currentColor; }
-.call .row.now [lang="tr"] { color: #ff9ac8; }
-@media (max-width: 760px) { .call .row { grid-template-columns: 1fr; gap: 10px; } .call .did { padding-left: 44px; } }
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
 </head>
 <body>
-<header class="top">
-<a class="mark" href="/"><span class="dd" aria-hidden="true">DD</span><span class="vh">Doruk Dumlu, home: </span><span class="lbl">Work</span></a>
-<a class="lbl" href="/#work">Back</a>
-</header>
-
-<div class="hero">
-<p class="kicker">Case study</p>
-<h1>A phone-survey voice agent, from the SIP trunk to production</h1>
-<dl class="meta">
-<div><dt>Client</dt><dd>Ipsos</dd></div>
-<div><dt>Role</dt><dd>AI systems engineer (contract), sole engineer</dd></div>
-<div><dt>Years</dt><dd>2025–2026</dd></div>
-<div><dt>Scale</dt><dd>118K call minutes in November 2026, in production</dd></div>
-<div><dt>Stack</dt><dd>FreeSWITCH, TypeScript, Google Chirp 3, Gemini, one dedicated VM</dd></div>
-</dl>
-</div>
-
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/" aria-current="page">Work</a><a href="/blog/">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
-<section id="what">
-<h2>What it does</h2>
-<div>
-<p class="lead">It calls the numbers in a campaign and runs a market-research survey in Turkish, over an ordinary
-phone line. It is in production for Ipsos: 118K carrier-billed call minutes in November 2026.</p>
-<p>The agent says who it is calling for, asks for consent, and asks the questions. It writes each answer as a
-code in the survey's codebook and delivers CSV and SPSS files. If the person wants a human, it transfers the
-call. If they say "call me later", it calls at that time. If they say "never call me again", it never does.</p>
-<p>I built it alone, from the SIP trunk to the export, and took it to production, where it still runs.</p>
-</div>
-</section>
-
-<section id="listen">
-<h2>One call, line by line</h2>
-<div>
-<audio controls preload="none" src="/assets/audio/ece-tv.mp3"></audio>
-<p>Six of Ece's lines from the Turkish TV survey, in the voice that won a blind listening test on all 10 lines. The caller's replies are written for this page. With each line is what the system does at that
-moment.</p>
-</div>
-<div class="call" id="call">
-<div class="row ece"><div class="said"><button type="button" class="pl" data-a="0" data-b="8.85" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Merhaba, ben Ece, Lusithinks araştırma ekibinden arıyorum. Televizyon yayınınızla ilgili kısa bir araştırma için aradım; şu an uygun musunuz?</p><p class="en">Hello, this is Ece from the Lusithinks research team. I have a short survey about your TV service. Is now a good time?</p></div><p class="did">The dialer picked this number inside calling hours, after the do-not-call check.</p></div>
-<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Evet, uygunum.</p><p class="en">Yes, go ahead.</p></div><p class="did">The recognizer writes the words while the speech gate checks, on the same audio, that a person spoke. The final transcript passes the admission rule and becomes a turn. The engine sorts it as an answer, not a refusal or a call-back request.</p></div>
-<div class="row ece"><div class="said"><button type="button" class="pl" data-a="9.55" data-b="17.24" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Teşekkür ederim. Görüşmemiz kaydediliyor ve yapay zekâ destekli bir sistemle yapılıyor; istediğiniz an bırakabilirsiniz.</p><p class="en">I appreciate it. This call is recorded and run by an AI-assisted system. You can stop whenever you like.</p></div><p class="did">Consent comes before the first question. The caller hears that the call is recorded, that an AI system runs it, and that they can leave.</p></div>
-<div class="row ece"><div class="said"><button type="button" class="pl" data-a="17.94" data-b="26.51" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Peki, evinizdeki televizyon aboneliğini değiştirme ya da kapatma kararını veren kişi siz misiniz, yoksa evden başka biri mi?</p><p class="en">Are you the person who decides to change or cancel the TV subscription at home, or is it someone else?</p></div><p class="did">A screening question. If someone else decides, the agent asks for that person or offers to call back.</p></div>
-<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Benim.</p><p class="en">I am.</p></div><p class="did">Sorted as an answer. The survey flow picks the next line.</p></div>
-<div class="row ece"><div class="said"><button type="button" class="pl" data-a="27.21" data-b="45.3" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Evinizdeki televizyonu ya da televizyonları düşününce, şu anda aktif olarak hangi televizyon izleme sistemlerini kullanıyorsunuz? Normal anten, çanak anten, Kablo TV, Digiturk, D-Smart, Teledünya, Turkcell TV+, ya da başka bir sistem. Birden fazla söyleyebilirsiniz.</p><p class="en">Thinking of the TV or TVs at home, which TV systems do you use now? Antenna, satellite dish, Kablo TV, Digiturk, D-Smart, Teledünya, Turkcell TV+, or another system. You can name more than one.</p></div><p class="did">A list question. If the caller starts talking during the list, the agent stops and listens. The text sent to the voice spells brands the way they sound: "Türksel Tivi Pılas" for Turkcell TV+.</p></div>
-<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Çanak anten var, bir de Digiturk.</p><p class="en">A satellite dish, and Digiturk.</p></div><p class="did">The answer is coded against the list. In a blind check of production answers, 192 of 200 were coded correctly.</p></div>
-<div class="row ece"><div class="said"><button type="button" class="pl" data-a="46.0" data-b="59.3" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Genel olarak düşündüğünüzde, kullandığınız sistemden aldığınız televizyon yayın hizmetinden ne derece memnunsunuz? Bir hiç memnun değilim, on çok memnunum olsun; bir ile on arasında kaç puan verirsiniz?</p><p class="en">Overall, how satisfied are you with the TV service from the system you use? One is not satisfied at all, ten is very satisfied. What score would you give from one to ten?</p></div><p class="did">A 1 to 10 scale. The caller can say the number or press it. A key press owns the turn, so the same number said aloud is not a second answer.</p></div>
-<div class="row"><div class="said"><p><b>Caller</b></p><p lang="tr">Sekiz.</p><p class="en">Eight.</p></div><p class="did">Coded as 8.</p></div>
-<div class="row ece"><div class="said"><button type="button" class="pl" data-a="60.0" data-b="66.97" aria-label="Play this line"></button><p><b>Ece</b></p><p lang="tr">Sorularımız bu kadardı. Araştırmaya katılıp görüşlerinizi paylaştığınız için çok teşekkür ederim. İyi günler dilerim.</p><p class="en">Those were all our questions. I am grateful that you took part and shared your views. Have a good day.</p></div><p class="did">When the call ends, the outcome is written once and sent to the dialer, Firestore, BigQuery and a webhook.</p></div>
-</div>
-</section>
-
-<section id="field">
-<h2>What the field taught me</h2>
-<div class="rules">
-<div><h3>The pause was mine, not the recognizer's</h3>
-<p>List questions had a gap of about 3.5 seconds. I had blamed the recognizer. Most of it was my own waiting
-rules: 1.2 seconds to decide the answer was over, then a 1.5-second hold in case the person went on.
-Google's faster end-of-speech settings gave the text 0.4 to 0.6 seconds sooner, but they cut into 4 of 95 recorded
-answers, so they stay off. The hold stays too. In September, 2 of 5 finished interviews had lost the last brand the
-person named, and the hold is the fix for one of the two.</p></div>
-<div><h3>A cheaper model answered with my instruction</h3>
+<h1 class="ttl">A phone-survey voice agent, from the SIP trunk to production</h1>
+<div class="ax open1"><p class="side"><span>Ipsos</span><span>2025&#8288;–&#8288;2026</span></p><p>AI systems engineer (contract), sole engineer. FreeSWITCH, TypeScript, Google Chirp 3, Gemini, one dedicated VM.</p></div>
+<ul class="kv got">
+<li class="ax"><b class="side">118K</b><p>Call minutes in November 2026, carrier-billed, on one dedicated deployment with
+an 8&nbsp;kHz SIP trunk, built and run by one engineer.</p></li>
+<li class="ax"><b class="side">14,280</b><p>Of 22,400 answered calls in November, 14,280 completed the whole survey, on
+questionnaires that run up to 13&nbsp;minutes.</p></li>
+<li class="ax"><b class="side">30&nbsp;min</b><p>Downtime over 30&nbsp;days, from the GCP uptime check: 30&nbsp;of&nbsp;43,200&nbsp;minutes, 99.93%
+uptime.</p></li>
+<li class="ax"><b class="side">192 / 200</b><p>Blind-checked production answers coded correctly; agreement between the two
+listeners κ = 0.91.</p></li>
+<li class="ax"><b class="side">26 / 28</b><p>The recognizer heard 26&nbsp;of&nbsp;28&nbsp;answers right, in 113&nbsp;clips from 19 real calls
+in September 2026, labelled by listening (95% interval 77&#8288;–&#8288;98%).</p></li>
+<li class="ax"><b class="side">1.20&nbsp;s</b><p>Median time from the end of an answer to the agent’s next word on closed
+questions, in real calls in October 2026. The 90th percentile is 2.16&nbsp;s. Open questions 1.76&nbsp;s, lists 3.51&nbsp;s.</p></li></ul>
+<div class="h2">
+<h2 id="what">What it does</h2></div>
+<div class="tx"><p>It calls the numbers in a campaign and runs a market-research survey in Turkish, over an ordinary
+phone line. It is in production for Ipsos: 118K carrier-billed call minutes in November 2026.</p><p>The agent says who it is calling for, asks for consent, and asks the questions. It writes each answer as a
+code in the survey’s codebook and delivers CSV and SPSS files. If the person wants a human, it transfers the
+call. If they say “call me later”, it calls at that time. If they say “never call me again”, it never does.</p><p>I built it alone, from the SIP trunk to the export, and took it to production, where it still runs.</p></div>
+<div class="h2">
+<h2 id="listen">One call, line by line</h2></div>
+<div class="call">
+<div class="tx"><p>Six of Ece’s lines from the Turkish TV survey, in the voice that won a blind listening test on all 10&nbsp;lines. The caller’s replies are written for this page. With each line is what the system does at that moment.</p></div>
+<div class="tx rec all" data-src="/assets/audio/ece-tv.mp3" data-call data-t0="0" data-d="66.97"><button type="button" class="pl" aria-pressed="false"><span>All six lines<small>67&nbsp;seconds</small></span></button></div>
+<div class="r ax" data-src="/assets/audio/ece-tv.mp3" data-call data-t0="0.0" data-d="8.85" data-a="0.0" data-b="8.85"><div class="n side"><b>Ece</b><button type="button" class="pl" aria-pressed="false"><span>Play this line</span></button></div><div>
+<div class="pc sl" style="--w:48.92%"><img src="/assets/sound/ece-tv-1.webp" alt="" loading="lazy"><span class="ph"></span></div><p class="s" lang="tr">Merhaba, ben Ece, Lusithinks araştırma ekibinden arıyorum. Televizyon yayınınızla ilgili kısa bir araştırma için aradım; şu an uygun musunuz?</p><p class="en">Hello, this is Ece from the Lusithinks research team. I have a short survey about your TV service. Is now a good time?</p></div><p class="did">The dialer picked this number inside calling hours, after the do-not-call check.</p></div>
+<div class="r ax c"><div class="n side">Caller</div><div><p class="s" lang="tr">Evet, uygunum.</p><p class="en">Yes, go ahead.</p></div><p class="did">The recognizer writes the words while the speech gate checks, on the same audio, that a person spoke. The final transcript passes the admission rule and becomes a turn. The engine sorts it as an answer, not a refusal or a call-back request.</p></div>
+<div class="r ax" data-src="/assets/audio/ece-tv.mp3" data-call data-t0="9.55" data-d="7.69" data-a="9.55" data-b="17.24"><div class="n side"><b>Ece</b><button type="button" class="pl" aria-pressed="false"><span>Play this line</span></button></div><div>
+<div class="pc sl" style="--w:42.51%"><img src="/assets/sound/ece-tv-2.webp" alt="" loading="lazy"><span class="ph"></span></div><p class="s" lang="tr">Teşekkür ederim. Görüşmemiz kaydediliyor ve yapay zekâ destekli bir sistemle yapılıyor; istediğiniz an bırakabilirsiniz.</p><p class="en">I appreciate it. This call is recorded and run by an AI-assisted system. You can stop whenever you like.</p></div><p class="did">Consent comes before the first question. The caller hears that the call is recorded, that an AI system runs it, and that they can leave.</p></div>
+<div class="r ax" data-src="/assets/audio/ece-tv.mp3" data-call data-t0="17.94" data-d="8.57" data-a="17.94" data-b="26.51"><div class="n side"><b>Ece</b><button type="button" class="pl" aria-pressed="false"><span>Play this line</span></button></div><div>
+<div class="pc sl" style="--w:47.37%"><img src="/assets/sound/ece-tv-3.webp" alt="" loading="lazy"><span class="ph"></span></div><p class="s" lang="tr">Peki, evinizdeki televizyon aboneliğini değiştirme ya da kapatma kararını veren kişi siz misiniz, yoksa evden başka biri mi?</p><p class="en">Are you the person who decides to change or cancel the TV subscription at home, or is it someone else?</p></div><p class="did">A screening question. If someone else decides, the agent asks for that person or offers to call back.</p></div>
+<div class="r ax c"><div class="n side">Caller</div><div><p class="s" lang="tr">Benim.</p><p class="en">I am.</p></div><p class="did">Sorted as an answer. The survey flow picks the next line.</p></div>
+<div class="r ax" data-src="/assets/audio/ece-tv.mp3" data-call data-t0="27.21" data-d="18.09" data-a="27.21" data-b="45.3"><div class="n side"><b>Ece</b><button type="button" class="pl" aria-pressed="false"><span>Play this line</span></button></div><div>
+<div class="pc sl" style="--w:100.00%"><img src="/assets/sound/ece-tv-4.webp" alt="" loading="lazy"><span class="ph"></span></div><p class="s" lang="tr">Evinizdeki televizyonu ya da televizyonları düşününce, şu anda aktif olarak hangi televizyon izleme sistemlerini kullanıyorsunuz? Normal anten, çanak anten, Kablo TV, Digiturk, D-Smart, Teledünya, Turkcell TV+, ya da başka bir sistem. Birden fazla söyleyebilirsiniz.</p><p class="en">Thinking of the TV or TVs at home, which TV systems do you use now? Antenna, satellite dish, Kablo TV, Digiturk, D-Smart, Teledünya, Turkcell TV+, or another system. You can name more than one.</p></div><p class="did">A list question. If the caller starts talking during the list, the agent stops and listens. The text sent to the voice spells brands the way they sound: “Türksel Tivi Pılas” for Turkcell TV+.</p></div>
+<div class="r ax c"><div class="n side">Caller</div><div><p class="s" lang="tr">Çanak anten var, bir de Digiturk.</p><p class="en">A satellite dish, and Digiturk.</p></div><p class="did">The answer is coded against the list. In a blind check of production answers, 192&nbsp;of&nbsp;200 were coded correctly.</p></div>
+<div class="r ax" data-src="/assets/audio/ece-tv.mp3" data-call data-t0="46.0" data-d="13.30" data-a="46.0" data-b="59.3"><div class="n side"><b>Ece</b><button type="button" class="pl" aria-pressed="false"><span>Play this line</span></button></div><div>
+<div class="pc sl" style="--w:73.52%"><img src="/assets/sound/ece-tv-5.webp" alt="" loading="lazy"><span class="ph"></span></div><p class="s" lang="tr">Genel olarak düşündüğünüzde, kullandığınız sistemden aldığınız televizyon yayın hizmetinden ne derece memnunsunuz? Bir hiç memnun değilim, on çok memnunum olsun; bir ile on arasında kaç puan verirsiniz?</p><p class="en">Overall, how satisfied are you with the TV service from the system you use? One is not satisfied at all, ten is very satisfied. What score would you give from one to ten?</p></div><p class="did">A 1 to 10 scale. The caller can say the number or press it. A key press owns the turn, so the same number said aloud is not a second answer.</p></div>
+<div class="r ax c"><div class="n side">Caller</div><div><p class="s" lang="tr">Sekiz.</p><p class="en">Eight.</p></div><p class="did">Coded as 8.</p></div>
+<div class="r ax" data-src="/assets/audio/ece-tv.mp3" data-call data-t0="60.0" data-d="6.97" data-a="60.0" data-b="66.97"><div class="n side"><b>Ece</b><button type="button" class="pl" aria-pressed="false"><span>Play this line</span></button></div><div>
+<div class="pc sl" style="--w:38.53%"><img src="/assets/sound/ece-tv-6.webp" alt="" loading="lazy"><span class="ph"></span></div><p class="s" lang="tr">Sorularımız bu kadardı. Araştırmaya katılıp görüşlerinizi paylaştığınız için çok teşekkür ederim. İyi günler dilerim.</p><p class="en">Those were all our questions. I am grateful that you took part and shared your views. Have a good day.</p></div><p class="did">When the call ends, the outcome is written once and sent to the dialer, Firestore, BigQuery and a webhook.</p></div></div>
+<div class="h2">
+<h2>The wait</h2></div>
+<figure class="ruler"><div class="rw"><p><b class="hu" lang="tr">Sekiz.</b><small>Eight.</small></p><div class="parts"><span class="s" style="--s:0.24">silence</span><span class="s" style="--s:0.43">the final text</span><span class="s" style="--s:0.53">the rest</span><b>1.20&nbsp;s</b></div><p class="ph">silence 0.24&nbsp;s, the final text 0.43&nbsp;s, the rest 0.53&nbsp;s</p></div><div class="rw"><p><b class="hu" lang="tr">Çanak anten var, bir de Digiturk.</b><small>A satellite dish, and Digiturk.</small></p><div class="parts"><span style="--s:1.2">is the answer over?</span><span class="hold" style="--s:1.5">the hold, in case the person goes on</span><span class="s" style="--s:0.81">the rest</span><b>3.51&nbsp;s</b></div><p class="ph">the rest 0.81&nbsp;s</p></div>
+<figcaption>One step is a tenth of a second, from the end of an answer to the agent’s next word. The totals are medians of real calls in October 2026; “the rest” is what is left of them.</figcaption></figure>
+<div class="h2">
+<h2 id="field">What the field taught me</h2></div>
+<ul class="kv">
+<li class="ax"><b class="side">The pause was mine, not the recognizer’s</b><div>
+<p>List questions had a gap of about 3.5&nbsp;seconds. I had blamed the recognizer. Most of it was my own waiting
+rules: 1.2&nbsp;seconds to decide the answer was over, then a 1.5-second hold in case the person went on.
+Google’s faster end-of-speech settings gave the text 0.4 to 0.6&nbsp;seconds sooner, but they cut into 4&nbsp;of&nbsp;95 recorded
+answers, so they stay off. The hold stays too. In September, 2&nbsp;of&nbsp;5 finished interviews had lost the last brand the
+person named, and the hold is the fix for one of the two.</p></div></li>
+<li class="ax"><b class="side">A cheaper model answered with my instruction</b><div>
 <p>After a switch to a smaller model, the answer parser started getting back the instruction instead of a
-value: "a number between 10 and 99". The daily check had been red for 7 days and I had not read it. Back on
-the larger model, those rejections went from 14 to 0 in one run. The console now tells a new failure apart from a known one.</p></div>
-<div><h3>My simulation gate was measuring noise</h3>
+value: “a number between 10 and 99”. The daily check had been red for 7&nbsp;days and I had not read it. Back on
+the larger model, those rejections went from 14 to 0 in one run. The console now tells a new failure apart from a known one.</p></div></li>
+<li class="ax"><b class="side">My simulation gate was measuring noise</b><div>
 <p>A change went live only if it raised the share of correct answers in a simulated survey. Runs with the same
 seeds scored 77, then 68, then 67. The simulated respondent ran at temperature 0.7, so single runs were
 not comparable. The gate now runs the old and the new code on the same seeds, at least twice, and reads the difference with
-a 95% interval.</p></div>
-</div>
-</section>
-
-<section id="path">
-<h2>The call path</h2>
+a 95% interval.</p></div></li></ul>
+<div class="h2">
+<h2 id="path">The call path</h2></div><div class="way">
 <figure class="diagram" role="img" aria-label="Call path: the caller's audio goes through FreeSWITCH to the recognizer and the speech gate at the same time; the gate tells the recognizer when speech ends, and both feed the admission rule and the engine; the engine picks a line that goes back to the caller, and writes the outcome.">
-<svg class="h" viewBox="0 0 1140 300" aria-hidden="true">
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<svg class="h" viewBox="20 0 1100 300" aria-hidden="true">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
 <rect data-k="caller" x="20" y="63" width="150" height="60" rx="10"/>
 <rect data-k="fs" x="210" y="63" width="150" height="60" rx="10"/>
@@ -257,7 +133,7 @@ a 95% interval.</p></div>
 </g>
 </svg>
 <svg class="v" viewBox="0 0 360 592" aria-hidden="true">
-<defs><marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<defs><marker id="ahv" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="10.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.5">
 <rect data-k="caller" x="18" y="20" width="156" height="60" rx="10"/>
 <rect x="186" y="20" width="156" height="60" rx="10"/>
@@ -294,214 +170,90 @@ a 95% interval.</p></div>
 </g>
 </svg>
 </figure>
-<div class="turn" id="turn" hidden>
+<div class="turn">
 <span>Play one turn:</span>
-<button type="button" data-wait="1200" aria-pressed="false">closed question, 1.20 s</button>
-<button type="button" data-wait="3500" aria-pressed="false">list question, 3.5 s</button>
-<output aria-live="off">0.00 s</output>
-<p class="say" aria-live="polite">The timer shows the median time from the end of an answer to the agent's next word, measured on real calls. The steps inside it are lit in order, not to scale.</p>
-</div>
-<span></span>
-<ol class="path">
-<li><span><b>Dialer.</b> Picks the next number inside calling hours. Nobody is dialled while the do-not-call list
-is unknown.</span></li>
-<li><span><b>FreeSWITCH</b> places the call over a Turkish SIP trunk and forks the 8 kHz audio to the engine over
-a websocket.</span></li>
-<li><span><b>Recognizer.</b> Google Chirp 3, streaming. It gets the audio the whole time the agent listens. On a closed
-question, 240 ms of silence ends the turn and the final text comes about 430 ms later.</span></li>
-<li><span><b>Speech gate.</b> Hears the same audio beside the recognizer. Silero and a loudness threshold decide whether a
-person spoke. If nobody did, the gate does not end the turn, and the text is not used.</span></li>
-<li><span><b>Admission.</b> One rule decides whether a final transcript or a stable partial becomes a turn. A key press goes
-first.</span></li>
-<li><span><b>Engine.</b> Classifies the reply (an answer, a question back, a refusal, a call-back request), then the
-survey flow picks the next line.</span></li>
-<li><span><b>Voice.</b> A line from the recorded bank, or live synthesis on campaigns that allow it.</span></li>
-<li><span><b>Outcome.</b> Written once per call, then sent to the dialer, the campaign counters, Firestore,
-BigQuery and a webhook.</span></li>
-</ol>
-</section>
-
-<section id="rules">
-<h2>Four rules it keeps</h2>
-<div class="rules">
-<div><h3>By default it only says lines a person has listened to</h3>
+<button class="pl" type="button" data-wait="1200" aria-pressed="false"><span>closed question, 1.20&nbsp;s</span></button>
+<button class="pl" type="button" data-wait="3510" aria-pressed="false"><span>list question, 3.51&nbsp;s</span></button>
+<output aria-live="off">0.00&nbsp;s</output>
+<p class="say" aria-live="polite">The timer shows the median time from the end of an answer to the agent’s next word, measured on real calls. The steps inside it are lit in order, not to scale.</p>
+</div></div>
+<ol class="kv run">
+<li class="ax"><b class="side">Dialer</b><p>Picks the next number inside calling hours. Nobody is dialled while the do-not-call list
+is unknown.</p></li>
+<li class="ax"><b class="side">FreeSWITCH</b><p>Places the call over a Turkish SIP trunk and forks the 8&nbsp;kHz audio to the engine over
+a websocket.</p></li>
+<li class="ax"><b class="side">Recognizer</b><p>Google Chirp 3, streaming. It gets the audio the whole time the agent listens. On a closed
+question, 240&nbsp;ms of silence ends the turn and the final text comes about 430&nbsp;ms later.</p></li>
+<li class="ax"><b class="side">Speech gate</b><p>Hears the same audio beside the recognizer. Silero and a loudness threshold decide whether a
+person spoke. If nobody did, the gate does not end the turn, and the text is not used.</p></li>
+<li class="ax"><b class="side">Admission</b><p>One rule decides whether a final transcript or a stable partial becomes a turn. A key press goes
+first.</p></li>
+<li class="ax"><b class="side">Engine</b><p>Classifies the reply (an answer, a question back, a refusal, a call-back request), then the
+survey flow picks the next line.</p></li>
+<li class="ax"><b class="side">Voice</b><p>A line from the recorded bank, or live synthesis on campaigns that allow it.</p></li>
+<li class="ax"><b class="side">Outcome</b><p>Written once per call, then sent to the dialer, the campaign counters, Firestore,
+BigQuery and a webhook.</p></li></ol>
+<div class="h2">
+<h2 id="rules">Four rules it keeps</h2></div>
+<ul class="kv">
+<li class="ax"><b class="side">By default it only says lines a person has listened to</b><div>
 <p>On the default path, every sentence is a recorded file that passed a listening check. There is no live
 synthesis on this path, so it cannot say a sentence nobody wrote, and the voice is the same on every call.
 Campaigns that need live synthesis choose it explicitly, as the TV survey above does. A live line is never written back
-to the bank.</p></div>
-<div><h3>Everything the caller says goes through one rule</h3>
+to the bank.</p></div></li>
+<li class="ax"><b class="side">Everything the caller says goes through one rule</b><div>
 <p>A final transcript and a stable partial pass the same admission rule. A final that the recognizer invented from a
 breath is not a turn. A key press comes first, and a key tone heard inside speech counts only if the phone reported the
-key.</p></div>
-<div><h3>The model proposes, a rule checks</h3>
+key.</p></div></li>
+<li class="ax"><b class="side">The model proposes, a rule checks</b><div>
 <p>Each reply is first sorted into a closed set of acts: an answer, a question back, a refusal, a request
 to call later. A table of state and act decides what happens next. The model can suggest the act; a rule
-has to accept it.</p></div>
-<div><h3>Nothing fails silently</h3>
-<p>If a source does not answer, the console says "missing". An export never writes half a file.</p></div>
-</div>
-</section>
-
-<section id="measured">
-<h2>What I measured</h2>
-<div class="stats">
-<div><p class="big">118K</p><p>Call minutes in November 2026, carrier-billed, on one dedicated deployment with
-an 8 kHz SIP trunk, built and run by one engineer.</p></div>
-<div><p class="big">14,280</p><p>Of 22,400 answered calls in November, 14,280 completed the whole survey, on
-questionnaires that run up to 13 minutes.</p></div>
-<div><p class="big">30 min</p><p>Downtime over 30 days, from the GCP uptime check: 30 of 43,200 minutes, 99.93%
-uptime.</p></div>
-<div><p class="big">192 / 200</p><p>Blind-checked production answers coded correctly; agreement between the two
-listeners κ = 0.91.</p></div>
-<div><p class="big">26 / 28</p><p>The recognizer heard 26 of 28 answers right, in 113 clips from 19 real calls
-in September 2026, labelled by listening (95% interval 77–98%).</p></div>
-<div><p class="big">1.20 s</p><p>Median time from the end of an answer to the agent's next word on closed
-questions, in real calls in October 2026. The 90th percentile is 2.16 s. Open questions 1.76 s, lists 3.51 s.</p></div>
-</div>
-</section>
-
-<section id="noise">
-<h2>Noise breaks two different parts</h2>
+has to accept it.</p></div></li>
+<li class="ax"><b class="side">Nothing fails silently</b><div>
+<p>If a source does not answer, the console says “missing”. An export never writes half a file.</p></div></li></ul>
+<div class="h2">
+<h2 id="noise">Noise breaks two different parts</h2></div>
+<div class="tx">
 <div>
 <p>In September 2026 I replayed recorded answers through the agent with noise mixed in: other people talking, or pink
 noise, which sounds like a fan or a road. 19 scripted calls per condition, 133 runs, nobody called.</p>
-<div class="scroll"><table>
-<thead><tr><th>condition</th><th>key word heard, of answers played</th><th>turns the gate dropped</th></tr></thead>
+<div class="table">
+<table>
+<thead>
+<tr><th>condition</th><th class="n">key word heard, of answers played</th><th class="n">turns the gate dropped</th></tr></thead>
 <tbody>
-<tr><td>clean</td><td class="n">47 of 52</td><td class="n">0</td></tr>
-<tr><td>voices, 20 dB</td><td class="n">16 of 29</td><td class="n">0</td></tr>
-<tr><td>voices, 10 dB</td><td class="n">22 of 35</td><td class="n">0</td></tr>
-<tr><td>voices, 5 dB</td><td class="n">27 of 45</td><td class="n">1</td></tr>
-<tr><td>pink, 20 dB</td><td class="n">46 of 50</td><td class="n">2</td></tr>
-<tr><td>pink, 10 dB</td><td class="n">37 of 46</td><td class="n">10</td></tr>
-<tr><td>pink, 5 dB</td><td class="n">31 of 50</td><td class="n">12</td></tr>
+<tr><td>clean</td><td class="n">47&nbsp;of&nbsp;52</td><td class="n">0</td></tr>
+<tr><td>voices, 20&nbsp;dB</td><td class="n">16&nbsp;of&nbsp;29</td><td class="n">0</td></tr>
+<tr><td>voices, 10&nbsp;dB</td><td class="n">22&nbsp;of&nbsp;35</td><td class="n">0</td></tr>
+<tr><td>voices, 5&nbsp;dB</td><td class="n">27&nbsp;of&nbsp;45</td><td class="n">1</td></tr>
+<tr><td>pink, 20&nbsp;dB</td><td class="n">46&nbsp;of&nbsp;50</td><td class="n">2</td></tr>
+<tr><td>pink, 10&nbsp;dB</td><td class="n">37&nbsp;of&nbsp;46</td><td class="n">10</td></tr>
+<tr><td>pink, 5&nbsp;dB</td><td class="n">31&nbsp;of&nbsp;50</td><td class="n">12</td></tr>
 </tbody></table></div>
 <p class="note">Voices get past the gate, because they are speech. The recognizer writes them down and they become
-answers: at 20 dB, 9 of 19 calls ended as a refusal or a call-back, against 3 of 19 clean. Pink noise reaches the gate, which
+answers: at 20&nbsp;dB, 9&nbsp;of&nbsp;19&nbsp;calls ended as a refusal or a call-back, against 3&nbsp;of&nbsp;19 clean. Pink noise reaches the gate, which
 drops more turns as the noise rises. One fix would not have covered both.</p>
 </div>
-</section>
-
-<section id="status">
-<h2>Where it stands</h2>
+</div>
+<div class="h2">
+<h2 id="status">Where it stands</h2></div>
+<div class="tx">
 <div>
 <p>In production for Ipsos. Opening, consent, questions,
 interruptions, transfer to a person, call-backs, the do-not-call list and answering-machine detection all run on
 live calls.</p>
-<p>Coded answers are checked by blind listening, scored with Cohen's kappa.</p>
+<p>Coded answers are checked by blind listening, scored with Cohen’s kappa.</p>
 </div>
-</section>
-
-<section id="next">
-<h2>Hear one, or read on</h2>
-<ul class="next">
-<li><a href="/work/voice-demo/"><span>Live demo</span>Talk to a Turkish voice agent in the browser</a></li>
-<li><a href="/blog/asr-nonspeech-streaming/"><span>The speech gate</span>A cough should not confirm a payment</a></li>
-<li><a href="/blog/esl-content-length-bytes/"><span>FreeSWITCH</span>Ğ is two bytes: how one caller's name could drop another call's hangup</a></li>
-<li><a href="/blog/short-answers-stt/"><span>The recognizer</span>I said twelve. The recognizer wrote 2.</a></li>
-</ul>
-</section>
+</div>
+<nav class="ax next"><b class="side">Hear one, or read on</b>
+<ul>
+<li><a href="/work/voice-demo/">Talk to a Turkish voice agent in the browser</a><small>Live demo</small></li>
+<li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment</a><small>The speech gate</small></li>
+<li><a href="/blog/esl-content-length-bytes/">Ğ is two bytes: how one caller’s name could drop another call’s hangup</a><small>FreeSWITCH</small></li>
+<li><a href="/blog/short-answers-stt/">I said twelve. The recognizer wrote 2.</a><small>The recognizer</small></li></ul>
+</nav>
 </main>
-
-<footer>
-<a href="/#work">← Back to work</a>
-<a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a>
-</footer>
-<script>
-// One turn on the call-path diagram: the caller speaks, stops, and the agent answers after the measured
-// median wait. The reply is the recording notice from the clip above.
-(() => {
-  const box = document.getElementById("turn"), audio = document.querySelector("#listen audio");
-  const fig = document.querySelector(".diagram");
-  if (!box || !audio || !fig) return;
-  box.hidden = false;
-  const out = box.querySelector("output"), say = box.querySelector(".say"), idle = say.textContent;
-  const light = (keys, on) => {
-    // Both drawings carry the same keys; the phone shows the tall one.
-    keys.forEach((k) => fig.querySelectorAll('[data-k="' + k + '"]').forEach((e) => e.classList.toggle("lit", on)));
-    // On a phone the diagram is wider than the screen: keep the box that just lit up in view.
-    if (!on || fig.scrollWidth <= fig.clientWidth) return;
-    const r = fig.querySelector('.h [data-k="' + keys[keys.length - 1] + '"]').getBBox();
-    fig.scrollTo({ left: ((r.x + r.width / 2) / 1140) * fig.scrollWidth - fig.clientWidth / 2, behavior: "smooth" });
-  };
-  const all = ["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr", "a-end", "a-adm", "adm", "a-eng", "eng", "a-voice", "voice", "a-back"];
-  const FROM = 9.55, TO = 17.2; // the consent line inside ece-tv.mp3
-  let timers = [], raf = 0, running = null;
-  function stop() {
-    timers.forEach(clearTimeout); timers = [];
-    cancelAnimationFrame(raf);
-    audio.pause();
-    light(all, false);
-    box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
-    say.textContent = idle;
-    running = null;
-  }
-  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-  function play(btn) {
-    const wait = Number(btn.dataset.wait), SPEAK = 1600;
-    running = btn;
-    btn.setAttribute("aria-pressed", "true");
-    out.textContent = "0.00 s";
-    // Unlock the element inside the click, so the reply can start later without a second gesture.
-    audio.muted = true;
-    audio.play().then(() => { audio.pause(); audio.muted = false; audio.currentTime = FROM; }, () => { audio.muted = false; });
-    say.textContent = "The caller is answering. The recognizer and the speech gate hear it at the same time.";
-    light(["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr"], true);
-    at(SPEAK, () => {
-      light(["caller", "a-caller", "fs", "a-gate", "gate", "a-asr", "asr"], false);
-      say.textContent = "The caller stops. Nothing is heard on the line until the agent answers.";
-      const t0 = performance.now();
-      const tick = () => {
-        out.textContent = (Math.min(performance.now() - t0, wait) / 1000).toFixed(2) + " s";
-        if (performance.now() - t0 < wait) raf = requestAnimationFrame(tick);
-      };
-      tick();
-      light(["gate", "a-end", "asr", "a-adm", "adm"], true);
-    });
-    at(SPEAK + wait / 3, () => light(["a-eng", "eng"], true));
-    at(SPEAK + (2 * wait) / 3, () => light(["a-voice", "voice"], true));
-    at(SPEAK + wait, () => {
-      out.textContent = (wait / 1000).toFixed(2) + " s";
-      light(["gate", "a-end", "asr", "a-adm", "adm", "a-eng", "eng"], false);
-      light(["a-back", "fs", "a-caller", "caller"], true);
-      say.textContent = "The agent answers " + (wait / 1000).toFixed(2) + " s after the caller stopped.";
-      audio.currentTime = FROM;
-      audio.play().catch(() => {});
-    });
-  }
-  audio.addEventListener("timeupdate", () => { if (running && audio.currentTime >= TO) stop(); });
-
-  // The transcript: each of Ece's lines plays its own part of the clip.
-  const rows = Array.from(document.querySelectorAll("#call .pl"));
-  let line = null;
-  const mark = () => rows.forEach((b) => {
-    const t = audio.currentTime, on = !audio.paused && t >= Number(b.dataset.a) - 0.05 && t < Number(b.dataset.b);
-    b.classList.toggle("on", on && !running);
-    b.closest(".row").classList.toggle("now", on && !running);
-  });
-  rows.forEach((b) => b.addEventListener("click", () => {
-    if (running) stop();
-    if (b.classList.contains("on")) { audio.pause(); return; }
-    line = b;
-    const go = () => { audio.currentTime = Number(b.dataset.a); audio.play().catch(() => {}); };
-    if (audio.readyState >= 1) go();
-    else { audio.addEventListener("loadedmetadata", go, { once: true }); audio.load(); }
-  }));
-  audio.addEventListener("timeupdate", () => {
-    if (line && !running && audio.currentTime >= Number(line.dataset.b)) { audio.pause(); line = null; }
-    mark();
-  });
-  for (const ev of ["play", "pause", "seeking"]) audio.addEventListener(ev, () => { if (ev === "seeking" && !audio.paused) {} mark(); });
-  audio.addEventListener("pause", () => { if (audio.paused && line && audio.currentTime < Number(line.dataset.b) - 0.1) line = null; });
-  box.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    const same = running === b;
-    stop();
-    if (!same) play(b);
-  });
-})();
-</script>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>

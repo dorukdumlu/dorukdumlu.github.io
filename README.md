@@ -28,37 +28,62 @@ Plain HTML, served by GitHub Pages at https://dorukdumlu.com. Pushing to `main` 
 
 ## Writing a post
 
-Posts are written in markdown and rendered into the same HTML template as the existing post
-(`templates/post.html`, copied from `blog/one-dot-three-bugs/index.html`). Only Python and one package
-are needed:
+Posts are written in markdown and rendered into one HTML template, `templates/post.html`. Only Python and one
+package are needed:
 
     pip install -r requirements.txt          # markdown==3.10
 
 Drafts and the post backlog (`PLAN.md`) live in a separate private repo, cloned here as `drafts/`
 (ignored by this repo). Published sources go in `posts/`.
 
-1. Write the draft in `drafts/<slug>.md` with front matter (see `scripts/postlib.py`), `status: draft`.
+1. Write the draft in `drafts/<slug>.md` with front matter (see `scripts/postlib.py`), `status: draft`. `part`,
+   `went_in` and `came_out` fill the lists and the share picture: where in the pipeline it goes wrong, what the
+   machine was given, what came back.
 2. Check it: `python scripts/lint_prose.py`. Rules: [STYLE.md](STYLE.md).
 3. Look at it: `python scripts/build_post.py drafts/<slug>.md --preview`, then open
    `_preview/<slug>/index.html`. `_preview/` is not committed.
 4. To publish: move it to `posts/<slug>.md`, set `status: published`, empty `blocked:`, then
-   `python scripts/build_post.py posts/<slug>.md`. It refuses drafts, blocked posts and lint failures,
-   writes `blog/<slug>/index.html`, and prints the line to add to the Writing list in `index.html`.
-
-5. Rebuild the index, feed and sitemap: `python scripts/build_index.py`. It reads every
-   `blog/<slug>/index.html` and writes `blog/index.html`, `feed.xml` and `sitemap.xml`. The four posts under
-   "Start here" are the `START` list in that script; keep them the same as the Writing list in `index.html`.
+   `python scripts/build_post.py posts/<slug>.md`. It refuses drafts, blocked posts and lint failures and
+   writes `blog/<slug>/index.html`.
+5. Rebuild the lists, feed and sitemap: `python scripts/build_index.py`. It reads every `blog/<slug>/index.html`
+   and `posts/<slug>.md` and writes `blog/index.html`, `feed.xml`, `sitemap.xml` and the list in `index.html`
+   between the two `writing` comments. The posts under "Start here" are the `START` list in that script; the first
+   three are also on the home page.
 6. Check everything: `python scripts/check_site.py`. It finds links, sounds and sections that do not exist and
    pages that were not rebuilt. `--external` also opens every outside link.
 
 `related:` in the front matter lists the slugs shown under "Read next". After a change to `templates/post.html`,
 rebuild every post; `check_site.py` names the ones that are out of date.
 
-Posts, the blog index and `404.html` share `assets/post.css`. The share image `assets/og.png` is
-rendered from `templates/og.html` (the render command is in that file). Every post, the blog index and
-the case study have their own image in `assets/og/`, drawn with Chrome by `python scripts/build_og.py` from the page's
-title. For a new post run `build_post.py`, `build_og.py`, then `build_post.py` again. After a title change run
-`build_og.py <slug>`.
+Every post, the blog index and the case study have their own share picture in `assets/og/`, drawn with Chrome by
+`python scripts/build_og.py` from `templates/og-page.html`. For a new post run `build_post.py`, `build_og.py`, then
+`build_post.py` again. After a change to a title, `went_in` or `came_out` run `build_og.py <slug>`. The first page
+and the CV share `assets/og.png`: `build_og.py home`, from `templates/og.html`.
+
+## How the pages look
+
+One stylesheet, `assets/site.css`, and one script, `assets/site.js`, for every page. Two exceptions: the home page
+also has `assets/home.js` for the big "3.", and the voice demo (`work/voice-demo/`) keeps its own style.
+
+- One line runs down every page: names, times and buttons to its left, sound and words to its right.
+- Pink means wrong and nothing else.
+- Literata is a person: my text, and words somebody said. Atkinson Hyperlegible Next is a machine: what a
+  recognizer wrote or a voice read, and everything that names or labels. Atkinson Hyperlegible Mono is code.
+- A post opens with the thing itself: the sound, the number or the bytes. That opening is
+  `posts/figures/<slug>.html`. A figure inside the text is a line `<!-- figure: name -->` in the markdown and a file
+  `posts/figures/<name>.html`.
+- A sound is an element with `data-src`; `assets/site.js` says what the other `data-` attributes mean. Its picture
+  is drawn by `python scripts/build_sound_picture.py` (needs numpy, Pillow and ffmpeg).
+- `scripts/typeset.py` curls the quotes and keeps a number on one line with its unit in posts and lists. It changes
+  no word. `index.html`, the case study, the CV and `404.html` are written by hand, quotes and all.
+
+After a change to `site.css`, `site.js` or `home.js`, raise the `?v=` in every page that loads it.
+
+The fonts in `assets/fonts/` are subsets served from here, under the SIL Open Font License
+([assets/fonts/OFL.txt](assets/fonts/OFL.txt)). `zero.woff2` holds one character: Atkinson's zero without its slash.
+Syne is used by the printed CV and the voice demo.
+
+## The CV
 
 The CV is one source, `cv/index.html`, which is both the web page and the print layout. After an edit,
 serve the site on port 8137 (`python -m http.server 8137`) and print it to PDF with headless Edge:

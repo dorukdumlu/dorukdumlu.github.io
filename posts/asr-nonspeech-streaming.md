@@ -3,14 +3,12 @@ title: A cough should not confirm a payment
 date: 2026-12-17
 slug: asr-nonspeech-streaming
 status: published
+part: Turn-taking
+went_in: [en] a cough
+came_out: [wrong] evet | yes
 summary: A cough can come back from the recognizer as "evet" (yes), and the agent takes it for consent. With a speech gate in front of Google's Chirp 3 that almost never happened, and a real answer got its transcript in half the time Google's own endpoint needs.
 description: Silero in front of Chirp 3 let 2 of 412 coughs and laughs through as "evet", at 1.3 s per real answer. Google's own endpoint: 1 of 412, at 2.8 s.
 related_prs:
-stats:
-  - 2 | of 412 non-speech sounds became a yes for chirp_3 behind a Silero speech gate
-  - 1.3 s | from the end of a real "evet" to its transcript, with the gate
-  - 2.8 s | the same wait when Google's own endpoint ends the turn
-  - 4 | of 21 real yes-answers lost by chirp_3, with the gate and with Google's endpoint
 blocked:
 notes:
   - Batch numbers: tr-tts-norm-bench nonspeech/results/*.json, scored with nonspeech/score.py (re-run 2026-12-17, matches the README table).
@@ -40,11 +38,7 @@ transcript 1.3 seconds after I stopped speaking with the gate, and 2.8 seconds w
 Both paths also lost real answers: `chirp_3` did not write a yes for 4 of my 21 yes-answers on either one. That is
 the more common mistake here, and the cheaper one. A lost yes costs one more question. A false yes can move money.
 
-<!-- lint: allow long-sentence -- markup for a figure, not prose -->
-<figure class="fig">
-<svg viewBox="0 0 400 290" role="img" aria-labelledby="fig1t"><title id="fig1t">Median wait after a real yes-answer, and yes-words from 412 non-speech sounds, for Google endpoint and Silero gate, chirp_3 and chirp_2</title><g font-size="13" fill="var(--muted)"><rect x="0" y="4" width="14" height="10" rx="2" fill="var(--violet)"/><text x="20" y="13">Silero gate, turn ended by the agent</text><rect x="250" y="4" width="14" height="10" rx="2" fill="#7a746b"/><text x="270" y="13">Google endpoint</text></g><g><title>chirp_3, Google's endpoint: median wait 2.81 s, a yes-word for 1 of 412 non-speech sounds</title><text x="0" y="44" font-size="14" fill="var(--ink)">chirp_3, Google's endpoint</text><rect x="0" y="53" width="175.6" height="16" rx="4" fill="#7a746b"/><text x="183.6" y="66" font-size="14"><tspan font-weight="700" fill="var(--ink)">2.81 s</tspan><tspan fill="var(--muted)"> · 1 of 412 as a yes</tspan></text></g><g><title>chirp_3, Silero gate: median wait 1.32 s, a yes-word for 2 of 412 non-speech sounds</title><text x="0" y="102" font-size="14" fill="var(--ink)">chirp_3, Silero gate</text><rect x="0" y="111" width="82.5" height="16" rx="4" fill="var(--violet)"/><text x="90.5" y="124" font-size="14"><tspan font-weight="700" fill="var(--ink)">1.32 s</tspan><tspan fill="var(--muted)"> · 2 of 412 as a yes</tspan></text></g><g><title>chirp_2, Google's endpoint: median wait 3.26 s, a yes-word for 4 of 412 non-speech sounds</title><text x="0" y="160" font-size="14" fill="var(--ink)">chirp_2, Google's endpoint</text><rect x="0" y="169" width="203.8" height="16" rx="4" fill="#7a746b"/><text x="211.8" y="182" font-size="14"><tspan font-weight="700" fill="var(--ink)">3.26 s</tspan><tspan fill="var(--muted)"> · 4 of 412 as a yes</tspan></text></g><g><title>chirp_2, Silero gate: median wait 1.53 s, a yes-word for 7 of 412 non-speech sounds</title><text x="0" y="218" font-size="14" fill="var(--ink)">chirp_2, Silero gate</text><rect x="0" y="227" width="95.6" height="16" rx="4" fill="var(--violet)"/><text x="103.6" y="240" font-size="14"><tspan font-weight="700" fill="var(--ink)">1.53 s</tspan><tspan fill="var(--muted)"> · 7 of 412 as a yes</tspan></text></g><g font-size="12" fill="var(--muted)"><line x1="0.0" x2="0.0" y1="48" y2="270" stroke="var(--rule)"/><text x="0.0" y="284" text-anchor="middle">0 s</text><line x1="62.5" x2="62.5" y1="48" y2="270" stroke="var(--rule)"/><text x="62.5" y="284" text-anchor="middle">1 s</text><line x1="125.0" x2="125.0" y1="48" y2="270" stroke="var(--rule)"/><text x="125.0" y="284" text-anchor="middle">2 s</text><line x1="187.5" x2="187.5" y1="48" y2="270" stroke="var(--rule)"/><text x="187.5" y="284" text-anchor="middle">3 s</text><line x1="250.0" x2="250.0" y1="48" y2="270" stroke="var(--rule)"/><text x="250.0" y="284" text-anchor="middle">4 s</text></g></svg>
-<figcaption>Median wait from the end of a real short yes-answer to its transcript, over the answers each path heard, and how many of 412 non-speech sounds came back as a yes on the same path. The table below holds the same numbers.</figcaption>
-</figure>
+<!-- figure: asr-nonspeech-streaming-paths -->
 
 ## Who ends the turn
 
@@ -109,25 +103,9 @@ in batch with 3 seconds of silence, and 7 when streamed with none. `chirp_3` and
 So the 168 measured how tightly the clips were cut. What held in every framing is that `chirp_2` writes
 something for every sound once it is made to finalize. Here are three of them, with what it wrote:
 
-<!-- lint: allow long-sentence -- markup for a figure, not prose -->
-<div class="listen fig" data-listen>
-<div class="row"><button type="button" data-src="/assets/audio/asr-nonspeech/footsteps.wav" aria-pressed="false">▶ Footsteps</button><dl><dt>sent whole</dt><dd class="yes">evet</dd><dt>3 s of silence after</dt><dd>1 2 3 4 5 6 7 8 9 10</dd><dt>behind the speech gate</dt><dd class="none">never opened a turn</dd></dl></div>
-<div class="row"><button type="button" data-src="/assets/audio/asr-nonspeech/keyboard.wav" aria-pressed="false">▶ Keyboard</button><dl><dt>sent whole</dt><dd class="yes">evet</dd><dt>3 s of silence after</dt><dd>3 9 1 6 1 5 7 3 9 1</dd><dt>behind the speech gate</dt><dd class="none">never opened a turn</dd></dl></div>
-<div class="row"><button type="button" data-src="/assets/audio/asr-nonspeech/can.wav" aria-pressed="false">▶ Can opening</button><dl><dt>sent whole</dt><dd class="yes">evet</dd><dt>3 s of silence after</dt><dd>3 9 1 6 1 6 5 6 3 9</dd><dt>behind the speech gate</dt><dd class="none">never opened a turn</dd></dl></div>
-</div>
+<!-- figure: asr-nonspeech-streaming-silence -->
 
-<p class="muted" style="font-size:14px">Sounds from ESC-50 (CC BY-NC 3.0), originally on Freesound. The <a href="https://freesound.org/s/194981/">footsteps</a> are by soundmary (CC BY), the <a href="https://freesound.org/s/109316/">keyboard</a> by Ryding (CC0) and the <a href="https://freesound.org/s/41615/">can</a> by NoiseCollector (CC BY). Filtered to 300–3400 Hz and μ-law coded.</p>
-
-<!-- lint: allow long-sentence -- markup for a figure, not prose -->
-<script>
-(() => { const a = new Audio(); a.preload = "none"; let on = null;
-  const stop = () => { if (on) { on.setAttribute("aria-pressed", "false"); on.textContent = on.textContent.replace("■", "▶"); on = null; } };
-  a.addEventListener("ended", stop);
-  document.querySelectorAll("[data-listen] button").forEach(b => b.addEventListener("click", () => {
-    const same = on === b; a.pause(); stop(); if (same) return;
-    a.src = b.dataset.src; a.currentTime = 0; a.play(); on = b; b.setAttribute("aria-pressed", "true");
-    b.textContent = b.textContent.replace("▶", "■"); })); })();
-</script>
+<p class="muted">Sounds from ESC-50 (CC BY-NC 3.0), originally on Freesound. The <a href="https://freesound.org/s/178997/">cough</a> at the top is by BIGTexan7213 (CC BY). The <a href="https://freesound.org/s/194981/">footsteps</a> are by soundmary (CC BY), the <a href="https://freesound.org/s/109316/">keyboard</a> by Ryding (CC0) and the <a href="https://freesound.org/s/41615/">can</a> by NoiseCollector (CC BY). Filtered to 300–3400 Hz and μ-law coded.</p>
 
 ## Google's endpoint: safe, and about 3 seconds
 

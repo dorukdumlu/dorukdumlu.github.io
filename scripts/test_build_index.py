@@ -45,6 +45,25 @@ class BuildIndexTest(unittest.TestCase):
         self.assertIn("https://dorukdumlu.com/", locs)
         self.assertIn("https://dorukdumlu.com/blog/old/", locs)
 
+    def test_a_pair_shows_who_said_it_and_what_is_wrong(self):
+        said = build_index._said
+        self.assertEqual(said("[person] onu | that one"), '<span class="hu"><b lang="tr">onu</b><small>that one</small></span>')
+        self.assertEqual(said("[wrong] 10 | ten"), '<span class="x"><b lang="tr">10</b><small>ten</small></span>')
+        self.assertEqual(said("[en] a cough"), '<span><b lang="en">a cough</b></span>')
+
+    def test_home_list_is_written_between_its_marks(self):
+        slugs = build_index.START[: build_index.ON_HOME + 1]
+        entries = [build_index.Entry(s, f"Post {s}", "Sum", "2026-12-14") for s in slugs]
+        page = "<p>before</p>\n<!-- writing: x -->\nold\n<!-- /writing -->\n<p>after</p>"
+        new = build_index.home(page, entries)
+        for slug in slugs[:-1]:
+            self.assertIn(f'href="/blog/{slug}/"', new)
+        self.assertNotIn(f'href="/blog/{slugs[-1]}/"', new)  # only the first ones
+        self.assertNotIn("old", new)
+        self.assertIn("All four posts", new)
+        self.assertTrue(new.startswith("<p>before</p>") and new.endswith("<p>after</p>"))
+        self.assertEqual(build_index.home(new, entries), new)
+
     def test_missing_meta_is_an_error(self):
         d = Path(self.tmp.name) / "blog" / "broken"
         d.mkdir()

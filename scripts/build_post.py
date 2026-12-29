@@ -7,7 +7,8 @@ Without --preview the post must have `status: published`, no `blocked:` items, a
 scripts/lint_prose.py; otherwise nothing is written. --preview renders anything, drafts included,
 into `_preview/`, which git ignores, so a draft never lands in the published tree.
 
-The script does not edit index.html. It prints the Writing-list line to paste there by hand.
+The picture a post opens with is posts/figures/<slug>.html. A line `<!-- figure: name -->` in the text puts
+posts/figures/<name>.html there. scripts/typeset.py sets the quotes, the numbers and the tables.
 Needs one package: markdown==3.10 (see requirements.txt).
 """
 
@@ -18,15 +19,18 @@ import html
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import markdown
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from postlib import read_post  # noqa: E402
+from typeset import typeset  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "templates" / "post.html"
+FIGURES = ROOT / "posts" / "figures"
 SITE = "https://dorukdumlu.com"
 
 
@@ -36,20 +40,17 @@ def render_body(md_text: str) -> str:
     out = out.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
     # Lint suppression comments are for the source only.
     out = re.sub(r"\n?<!-- lint: [^>]*-->", "", out)
-    return out
+    return re.sub(r"<!-- figure: ([a-z0-9-]+) -->", lambda m: figure(m.group(1)), out)
+
+
+def figure(name: str) -> str:
+    return (FIGURES / f"{name}.html").read_text(encoding="utf-8").strip()
 
 
 def render_toc(body_html: str) -> str:
-    """A list of the post's sections, shown beside the text on wide screens."""
+    """The post's sections, as list items for the list beside the text and the folded one on phones."""
     items = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body_html)
-    if len(items) < 3:
-        return ""
-    links = "\n".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
-    # The side list needs a wide screen; below that the same list opens from a line above the text.
-    return (
-        f'<nav class="toc" aria-label="Sections"><p>In this post</p><ol>\n{links}\n</ol></nav>\n'
-        f'<details class="toc-m"><summary>In this post</summary><ol>\n{links}\n</ol></details>'
-    )
+    return "\n".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
 
 
 def render_related(slugs) -> str:
@@ -61,7 +62,7 @@ def render_related(slugs) -> str:
         page = ROOT / "blog" / slug / "index.html"
         title = re.search(r'<meta property="og:title" content="([^"]*)"', page.read_text(encoding="utf-8")).group(1)
         items.append(f'<li><a href="/blog/{slug}/">{title}</a></li>')
-    return '<nav class="related" aria-labelledby="next"><h2 id="next">Read next</h2><ul>\n' + "\n".join(items) + "\n</ul></nav>"
+    return '<nav class="ax next"><b class="side">Read next</b><ul>\n' + "\n".join(items) + "\n</ul></nav>"
 
 
 # Letters that Turkish has and the other languages quoted in the posts do not (ç, ö and ü are shared).
@@ -86,15 +87,9 @@ def mark_turkish(body_html: str) -> str:
     return "".join(out)
 
 
-def render_stats(stats) -> str:
-    """Front matter `stats:` lines, "value | label", as a row of numbers under the summary."""
-    if not stats:
-        return ""
-    cells = []
-    for line in stats[:4]:
-        value, _, label = (x.strip() for x in line.partition("|"))
-        cells.append(f"<div><dt>{html.escape(label)}</dt><dd>{html.escape(value)}</dd></div>")
-    return '<dl class="stats">' + "".join(cells) + "</dl>"
+def long_date(date: str) -> str:
+    d = datetime.strptime(date, "%Y-%m-%d")
+    return f"{d.day} {d:%B %Y}"
 
 
 def reading_minutes(md_text: str) -> int:
@@ -107,6 +102,7 @@ def render(post) -> str:
     meta = post.meta
     url = f"{SITE}/blog/{meta['slug']}/"
     body = mark_turkish(render_body(post.body).strip())
+    has_opening = (FIGURES / f"{meta['slug']}.html").is_file()
     values = {
         "title": html.escape(meta["title"], quote=True),
         # The meta description is what search results show, cut near 160 characters. A post can give a
@@ -119,16 +115,19 @@ def render(post) -> str:
         if (ROOT / "assets" / "og" / f"{meta['slug']}.png").is_file()
         else f"{SITE}/assets/og.png",
         "date": html.escape(meta["date"]),
+        "long_date": long_date(meta["date"]),
+        "part": html.escape(meta.get("part", "")),
+        "opening": figure(meta["slug"]) if has_opening else "",
         "body": body,
         "toc": render_toc(body),
-        "stats": render_stats(meta.get("stats")),
         "related": render_related(meta.get("related")),
         "minutes": str(reading_minutes(post.body)),
     }
     page = TEMPLATE.read_text(encoding="utf-8")
     for key, value in values.items():
         page = page.replace("{{" + key + "}}", value)
-    return page
+    head, start, rest = page.partition("<body>")
+    return head + start + typeset(rest)
 
 
 def write(path: Path, page: str) -> None:
@@ -179,11 +178,6 @@ def main(argv=None) -> int:
     out = ROOT / "blog" / slug / "index.html"
     write(out, render(post))
     print(f"wrote {out}")
-    print("Add this line to the Writing list in index.html:")
-    print(
-        f'<li><a href="/blog/{slug}/">{html.escape(post.meta["title"], quote=True)}</a> '
-        f'<span class="muted">· {post.meta["date"]}</span></li>'
-    )
     return 0
 
 
