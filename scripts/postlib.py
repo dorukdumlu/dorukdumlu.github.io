@@ -7,6 +7,7 @@ Front matter is a small subset of YAML, parsed here so the scripts need no YAML 
     date: 2026-12-08
     slug: phone-asr-agreement
     status: draft            # draft | published
+    lang: tr                 # optional: a post in Turkish, on a page in Turkish. Without it the post is English.
     summary: One or two plain sentences, shown under the title.
     description: Optional, at most 160 characters, for search results. Defaults to summary.
     related_prs:
@@ -39,6 +40,7 @@ from pathlib import Path
 LIST_KEYS = {"related_prs", "blocked", "notes", "related"}
 REQUIRED = ("title", "date", "slug", "status", "summary")
 STATUSES = ("draft", "published")
+LANGS = ("en", "tr")
 
 
 @dataclass
@@ -75,6 +77,8 @@ def parse_front_matter(text: str):
                     errors.append(f"front matter: missing '{key}'")
             if meta.get("status") and meta["status"] not in STATUSES:
                 errors.append(f"front matter: status must be one of {STATUSES}")
+            if meta.get("lang", "en") not in LANGS:
+                errors.append(f"front matter: lang must be one of {LANGS}")
             if meta.get("slug") and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", meta["slug"]):
                 errors.append("front matter: slug must be lower-case words joined by '-'")
             if meta.get("date") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["date"]):

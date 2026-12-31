@@ -201,5 +201,17 @@ class Build(unittest.TestCase):
             self.assertFalse((ROOT / "blog" / "test-post").exists())
 
 
+class Turkish(unittest.TestCase):
+    def test_a_turkish_post_gets_a_turkish_page(self):
+        page = build_post.template("tr")
+        self.assertIn('<html lang="tr">', page)
+        for english in ("In this post", "All posts", " min<", "I build voice agents"):
+            self.assertNotIn(english, page)
+        self.assertEqual(build_post.long_date("2026-12-31", "tr"), "31 Aralık 2026")
+
+    def test_an_english_page_is_the_template_as_it_is(self):
+        self.assertEqual(build_post.template("en"), build_post.TEMPLATE.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -49,6 +49,7 @@ class Entry:
     picture: str = ""  # home page: the picture of the sound that went in, and the part of it to show
     hear: str = ""  # home page: "file | seconds | from to | label | small label"
     caption: str = ""  # home page: a line under the summary, when there is nothing to hear
+    lang: str = "en"  # "tr" for a post written in Turkish
 
     @property
     def url(self) -> str:
@@ -66,7 +67,7 @@ def read_entries(root: Path = ROOT) -> list[Entry]:
     entries = []
     for page_path in sorted((root / "blog").glob("*/index.html")):
         page = page_path.read_text(encoding="utf-8")
-        minutes = re.search(r"<span>(\d+)(?: |&nbsp;)min</span>", page)
+        minutes = re.search(r"<span>(\d+)(?: |&nbsp;|\xa0)(?:min|dk)</span>", page)
         source = root / "posts" / f"{page_path.parent.name}.md"
         meta = read_post(source).meta if source.is_file() else {}
         entries.append(
@@ -82,6 +83,7 @@ def read_entries(root: Path = ROOT) -> list[Entry]:
                 picture=meta.get("picture", ""),
                 hear=meta.get("hear", ""),
                 caption=meta.get("caption", ""),
+                lang=meta.get("lang", "en"),
             )
         )
     return sorted(entries, key=lambda e: (e.date, e.slug), reverse=True)
@@ -140,8 +142,9 @@ def _scene(e: Entry) -> str:
 def _row(e: Entry) -> str:
     when = _when(e)
     sides = f'<span class="io">{pair(e)}</span>' if e.went_in else ""
+    mark, day = (f' lang="{e.lang}" hreflang="{e.lang}"', ' lang="en"') if e.lang != "en" else ("", "")
     return (
-        f'<li><a class="ax" href="/blog/{e.slug}/"><span class="side"><span>{html.escape(e.part)}</span><span>{when}</span></span>\n'
+        f'<li><a class="ax" href="/blog/{e.slug}/"{mark}><span class="side"><span>{html.escape(e.part)}</span><span{day}>{when}</span></span>\n'
         f'<span class="p3"><span class="w"><b>{e.title}</b><small>{e.summary}</small></span>{sides}</span></a></li>'
     )
 
@@ -213,19 +216,22 @@ def feed(entries: list[Entry]) -> str:
     def text(s: str) -> str:  # page values are HTML-escaped; RSS wants them escaped exactly once
         return html.escape(html.unescape(s), quote=False)
 
+    def language(e: Entry) -> str:  # the channel says English
+        return f"\n<dc:language>{e.lang}</dc:language>" if e.lang != "en" else ""
+
     items = "\n".join(
         f"""<item>
 <title>{text(e.title)}</title>
 <link>{e.url}</link>
 <guid>{e.url}</guid>
 <pubDate>{_rfc822(e.date)}</pubDate>
-<description>{text(e.summary)}</description>
+<description>{text(e.summary)}</description>{language(e)}
 </item>"""
         for e in entries
     )
     updated = _rfc822(entries[0].date) if entries else ""
     return f"""<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
 <title>Doruk Dumlu</title>
 <link>{SITE}/</link>

@@ -900,7 +900,7 @@ td.n+td:not(.n), th.n+th:not(.n) { padding-left: 30px }
   td.n, th.n { padding-left: 12px }
   td.n+td:not(.n), th.n+th:not(.n) { padding-left: 18px }
   .table.st { background: none }
-  .table.st thead { position: absolute; clip-path: inset(50%) }
+  .table.st thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
   .table.st table, .table.st tbody { display: block }
   .table.st tr { display: block; border-bottom: 1px solid var(--line); padding: 12px 0 }
   .table.st tr:last-child { border: 0 }

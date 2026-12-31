@@ -81,6 +81,11 @@ class BuildIndexTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_index.read_entries(Path(self.tmp.name))
 
+    def test_a_turkish_post_is_marked_in_the_list_and_the_feed(self):
+        e = build_index.Entry("x", "T", "Sum", "2026-12-31", minutes="4", lang="tr")
+        self.assertIn('href="/blog/x/" lang="tr" hreflang="tr"', build_index._row(e))
+        self.assertIn("<dc:language>tr</dc:language>", build_index.feed([e]))
+
 
 if __name__ == "__main__":
     unittest.main()

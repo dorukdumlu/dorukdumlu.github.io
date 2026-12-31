@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
 <title>Doruk Dumlu</title>
 <link>https://dorukdumlu.com/</link>
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Sun, 27 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0000</lastBuildDate>
+<item>
+<title>Türkçe TTS karşılaştırması: sayıları hangisi doğru okuyor?</title>
+<link>https://dorukdumlu.com/blog/turkce-tts-karsilastirma/</link>
+<guid>https://dorukdumlu.com/blog/turkce-tts-karsilastirma/</guid>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+<description>ElevenLabs, Google, Cartesia ve Piper aynı 67 Türkçe cümleyi okudu. Hangisi tarihi, tutarı, telefon numarasını yanlış okuyor ve nasıl düzelir?</description>
+<dc:language>tr</dc:language>
+</item>
 <item>
 <title>Every word was right and the number was still wrong</title>
 <link>https://dorukdumlu.com/blog/same-words-two-numbers/</link>

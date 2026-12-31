@@ -53,7 +53,7 @@ def render_toc(body_html: str) -> str:
     return "\n".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in items)
 
 
-def render_related(slugs) -> str:
+def render_related(slugs, lang: str = "en") -> str:
     """Front matter `related:` slugs, as links under the text. The titles come from the built pages."""
     if not slugs:
         return ""
@@ -61,8 +61,11 @@ def render_related(slugs) -> str:
     for slug in slugs:
         page = ROOT / "blog" / slug / "index.html"
         title = re.search(r'<meta property="og:title" content="([^"]*)"', page.read_text(encoding="utf-8")).group(1)
-        items.append(f'<li><a href="/blog/{slug}/">{title}</a></li>')
-    return '<nav class="ax next"><b class="side">Read next</b><ul>\n' + "\n".join(items) + "\n</ul></nav>"
+        other = re.search(r'<html lang="(\w+)">', page.read_text(encoding="utf-8")).group(1)
+        mark = f' lang="{other}" hreflang="{other}"' if other != lang else ""
+        items.append(f'<li><a href="/blog/{slug}/"{mark}>{title}</a></li>')
+    name = "Sıradaki yazılar" if lang == "tr" else "Read next"
+    return f'<nav class="ax next"><b class="side">{name}</b><ul>\n' + "\n".join(items) + "\n</ul></nav>"
 
 
 # Letters that Turkish has and the other languages quoted in the posts do not (ç, ö and ü are shared).
@@ -87,8 +90,41 @@ def mark_turkish(body_html: str) -> str:
     return "".join(out)
 
 
-def long_date(date: str) -> str:
+# The words of templates/post.html on a post with `lang: tr`. Each must be in the template, or render() stops.
+IN_TURKISH = {
+    '<html lang="en">': '<html lang="tr">',
+    '<meta property="og:type" content="article">': '<meta property="og:type" content="article">\n<meta property="og:locale" content="tr_TR">',
+    ">Work</a>": ">Çalışmalar</a>",
+    ">Writing</a>": ">Yazılar</a>",
+    ">Email</a>": ">E-posta</a>",
+    "{{minutes}} min": "{{minutes}} dk",
+    'aria-label="In this post"': 'aria-label="Bu yazıda"',
+    "<p>In this post</p>": "<p>Bu yazıda</p>",
+    "<summary>In this post</summary>": "<summary>Bu yazıda</summary>",
+    "I build voice agents that speak Turkish. You can <a href=\"/work/voice-demo/\">talk to one</a>.":
+        "Türkçe konuşan sesli asistanlar geliştiriyorum. <a href=\"/work/voice-demo/\">Biriyle konuşabilirsiniz</a>.",
+    ">Talk to an agent</a>": ">Asistanla konuşun</a>",
+    ">All posts</a>": ">Bütün yazılar</a>",
+    "If yours reads Turkish wrong, <a href=\"mailto:dorukdumlu@gmail.com\">send me the sentence</a>.":
+        "Sizinki Türkçeyi yanlış okuyorsa <a href=\"mailto:dorukdumlu@gmail.com\">cümleyi bana gönderin</a>.",
+}
+MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
+
+
+def template(lang: str) -> str:
+    page = TEMPLATE.read_text(encoding="utf-8")
+    if lang == "tr":
+        for english, turkish in IN_TURKISH.items():
+            if english not in page:
+                raise ValueError(f"{TEMPLATE.name} no longer has {english!r}; change IN_TURKISH too")
+            page = page.replace(english, turkish)
+    return page
+
+
+def long_date(date: str, lang: str = "en") -> str:
     d = datetime.strptime(date, "%Y-%m-%d")
+    if lang == "tr":
+        return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
     return f"{d.day} {d:%B %Y}"
 
 
@@ -101,7 +137,10 @@ def reading_minutes(md_text: str) -> int:
 def render(post) -> str:
     meta = post.meta
     url = f"{SITE}/blog/{meta['slug']}/"
-    body = mark_turkish(render_body(post.body).strip())
+    lang = meta.get("lang", "en")
+    body = render_body(post.body).strip()
+    if lang == "en":
+        body = mark_turkish(body)
     has_opening = (FIGURES / f"{meta['slug']}.html").is_file()
     values = {
         "title": html.escape(meta["title"], quote=True),
@@ -115,15 +154,15 @@ def render(post) -> str:
         if (ROOT / "assets" / "og" / f"{meta['slug']}.png").is_file()
         else f"{SITE}/assets/og.png",
         "date": html.escape(meta["date"]),
-        "long_date": long_date(meta["date"]),
+        "long_date": long_date(meta["date"], lang),
         "part": html.escape(meta.get("part", "")),
         "opening": figure(meta["slug"]) if has_opening else "",
         "body": body,
         "toc": render_toc(body),
-        "related": render_related(meta.get("related")),
+        "related": render_related(meta.get("related"), lang),
         "minutes": str(reading_minutes(post.body)),
     }
-    page = TEMPLATE.read_text(encoding="utf-8")
+    page = template(lang)
     for key, value in values.items():
         page = page.replace("{{" + key + "}}", value)
     head, start, rest = page.partition("<body>")

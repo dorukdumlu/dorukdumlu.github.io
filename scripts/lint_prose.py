@@ -382,11 +382,11 @@ def lint_markdown(path: Path, banned) -> list:
     blocks = markdown_blocks(body, start)
     check_blocks(rel, blocks, banned, findings)
     headings = [b.text.strip().lower() for b in blocks if b.kind == "heading"]
-    if not any(h.startswith("limits") for h in headings) and not meta.get("no_limits"):
+    if not any(h.startswith(("limits", "sınırlar")) for h in headings) and not meta.get("no_limits"):
         findings.append(
             Finding(rel, start, "limits-section", "no '## Limits' section and no 'no_limits: <reason>' in front matter")
         )
-    if not any(h.startswith("reproduc") for h in headings) and not meta.get("no_repro"):
+    if not any(h.startswith(("reproduc", "kendiniz deneyin")) for h in headings) and not meta.get("no_repro"):
         findings.append(
             Finding(rel, start, "repro-section", "no '## Reproduce' section and no 'no_repro: <reason>' in front matter")
         )
