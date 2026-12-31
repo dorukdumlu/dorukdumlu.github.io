@@ -248,7 +248,9 @@ December. On 31&nbsp;December I ran the four voices again, and SSML and a newer 
 </tr>
 </tbody>
 </table></div>
-<p>SSML fixes it, but you have to find each number that ends a sentence and tag it before you send the text. Google’s streaming call for Chirp 3 HD does not accept SSML.</p>
+<p>SSML fixes it, but you have to find each number that ends a sentence and tag it before you send the text. Google’s
+streaming call for Chirp 3 HD does not accept SSML. I sent Google these numbers as a new issue,
+<a href="https://issuetracker.google.com/issues/601957615">601957615</a>.</p>
 <p>Gemini 3.1 looks better in that table than it is. Only 5&nbsp;of its 60 readings were right. In 11 it added a currency
 that I had not written. “<span lang="tr">Hesabınızdaki bakiye 26310.</span>” (<em>Your account balance is 26310.</em>) ended in dollars, lira and
 euros in three runs of the same request. “<span lang="tr">Hasar dosyanızdaki ödeme 18750.</span>” (<em>The payment on your claim is 18750.</em>)
@@ -268,6 +270,7 @@ added a currency in 10&nbsp;of&nbsp;60.</p>
 <div class="pc" style="--w:94.1%"><img src="/assets/sound/gemini-26310-run3-small.webp" alt="" loading="lazy"><i style="--a:0.8423;--b:0.9009"></i><span class="ph"></span></div>
 <p class="txt"><b>Run 3, euros</b><span>sent <b>Hesabınızdaki bakiye 26310.</b></span><span>heard <b class="yes">Hesabınızdaki bakiye yirmi altı bin üç yüz on euro.</b></span></p></div></div></div>
 
+<p>I reported the added currencies separately, as <a href="https://issuetracker.google.com/issues/601696661">issue 601696661</a>.</p>
 <h2 id="cartesia-and-piper">Cartesia and Piper</h2>
 <p>Cartesia Sonic 3 got 47&nbsp;of&nbsp;67 (58&#8288;–&#8288;80%). It read some amounts digit by digit, so “2450.75&nbsp;TL” became “<span lang="tr">iki dört
 beş sıfır yedi beş</span>”. It said <code class="k">15%</code> as “<span lang="tr">on beş yüzde</span>”, and it skipped a digit in a phone number.</p>

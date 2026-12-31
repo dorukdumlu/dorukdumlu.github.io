@@ -154,7 +154,9 @@ December. On 31 December I ran the four voices again, and SSML and a newer Gemin
 | Gemini 3.1 Flash TTS preview, three runs | 31 December | 41, 41 of 60 |
 | SSML `say-as` with `cardinal`, three voices | 31 December | 0, 0 of 60 |
 
-SSML fixes it, but you have to find each number that ends a sentence and tag it before you send the text. Google's streaming call for Chirp 3 HD does not accept SSML.
+SSML fixes it, but you have to find each number that ends a sentence and tag it before you send the text. Google's
+streaming call for Chirp 3 HD does not accept SSML. I sent Google these numbers as a new issue,
+[601957615](https://issuetracker.google.com/issues/601957615).
 
 Gemini 3.1 looks better in that table than it is. Only 5 of its 60 readings were right. In 11 it added a currency
 that I had not written. "Hesabınızdaki bakiye 26310." (*Your account balance is 26310.*) ended in dollars, lira and
@@ -163,6 +165,8 @@ gained a second "bin" (*thousand*) in two of three, and became 18755 in the othe
 added a currency in 10 of 60.
 
 <!-- figure: tts-numbers-currency -->
+
+I reported the added currencies separately, as [issue 601696661](https://issuetracker.google.com/issues/601696661).
 
 ## Cartesia and Piper
 
