@@ -28,7 +28,7 @@
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
 <h1 class="ttl">One dot, three bugs: how a Turkish voice agent says “3.”</h1>
-<div class="ax open1"><p class="side"><span>The whole pipeline</span><time datetime="2026-12-04">4&nbsp;December 2026</time><span>8&nbsp;min</span></p><p>A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.</p></div>
+<div class="ax open1"><p class="side"><span>The whole pipeline</span><time datetime="2026-12-04">4&nbsp;December 2026</time><span>9&nbsp;min</span></p><p>A Turkish ordinal is a number with a dot. Three parts of a voice agent pipeline misread it: the sentence splitter, the normalizer and the phonemizer. What broke, what I measured and fixed.</p></div>
 <div class="duo">
 <figure class="tg ax" style="--z:1" data-at="0.0">
 <div class="sc"><div class="ar" style="--w:0.9507">
@@ -77,6 +77,9 @@ does not stop and says “üç taksit”, <em>three installments</em>, which is 
 breaks, what I measured, what I sent upstream, and the parts I could not fix.</p>
 <p>It is not only a Turkish problem. German, Danish, Norwegian, Finnish, Czech and Hungarian also write ordinals with a
 dot (“am 3.&nbsp;Oktober”). If your agent speaks one of them, the same three places are worth checking.</p>
+<p><strong>Corrected on 31&nbsp;December 2026, after publishing.</strong> This post first said that sentencex no longer ends a sentence
+at a Turkish ordinal, which is true only before a lower-case word. It also left out the best result without rules on
+the bank formats: Claude Opus 5.5, with 98&nbsp;of&nbsp;102.</p>
 <h2 id="the-pipeline">The pipeline</h2>
 <p>A streaming voice agent does roughly this with the text an LLM writes:</p>
 <ol>
@@ -90,7 +93,7 @@ dot (“am 3.&nbsp;Oktober”). If your agent speaks one of them, the same three
 of them got it wrong in its own way.</p>
 <h2 id="bug-1-the-sentence-splitter-ends-the-sentence-at-the-ordinal">Bug 1: the sentence splitter ends the sentence at the ordinal</h2>
 <p>Pipecat splits the stream with <a href="https://github.com/wikimedia/sentencex">sentencex</a>, Wikimedia’s sentence segmenter.
-Up to 1.0.34 it had no Turkish rules, so a dot after a number ended the sentence:</p>
+Up to 1.0.36 it had no Turkish rules, so a dot after a number ended the sentence:</p>
 <div class="table st"><table role="table">
 <thead role="rowgroup">
 <tr role="row">
@@ -119,11 +122,14 @@ Up to 1.0.34 it had no Turkish rules, so a dot after a number ended the sentence
 </table></div>
 <p>A split sentence is not only a pause. TTS gets “<span lang="tr">Kartınızın 3.</span>” as a complete sentence that ends on a number, and
 “<span lang="tr">taksiti yarın ödenecek.</span>” arrives as a separate one.</p>
-<p>I added Turkish rules to sentencex: ordinals and a list of abbreviations that come before a name, a street or a
-number do not end a sentence (<a href="https://github.com/wikimedia/sentencex/pull/90">#90</a>,
-<a href="https://github.com/wikimedia/sentencex/pull/91">#91</a>). The library is written in Rust and ships to PyPI, npm, NuGet
-and crates.io, so one change reached every binding. Then I bumped it in Pipecat
-(<a href="https://github.com/pipecat-ai/pipecat/pull/7154">#7154</a>, merged), with tests that fail on the old version.</p>
+<p>I added Turkish rules to sentencex (<a href="https://github.com/wikimedia/sentencex/pull/90">#90</a>). An ordinal before a
+lower-case word does not end a sentence, and neither does a list of abbreviations that come before a name, a street
+or a number. Before a capital letter an ordinal is still cut: “<span lang="tr">3.&nbsp;Lig’e düştü</span>” comes out as “3.” and “<span lang="tr">Lig’e düştü</span>”.
+A capital after a number can also start a new sentence. A second change makes codes such as <code class="k">tr-TR</code> use the Turkish
+rules (<a href="https://github.com/wikimedia/sentencex/pull/91">#91</a>).</p>
+<p>The library is written in Rust and ships to PyPI, npm, NuGet and crates.io, so one change reached every binding.
+Then I bumped it in Pipecat (<a href="https://github.com/pipecat-ai/pipecat/pull/7154">#7154</a>, merged), with tests that fail
+on the old version.</p>
 <p>LiveKit Agents uses a different splitter, blingfire, and it has the same problem with abbreviations: “<span lang="tr">Bağdat Cad.
 No: 12</span>” becomes two sentences. My fix keeps a short, measured list of those abbreviations and costs 53 → 66 µs per
 call on a 453-character reply (<a href="https://github.com/livekit/agents/pull/8932">livekit/agents#8932</a>, in review).</p>
@@ -139,10 +145,10 @@ library will not guess it: <code>num2words(3, lang="tr")</code> is “üç”, a
 <code class="k">to="ordinal"</code>. Something has to read the dot and the word after it.</p>
 <p>I wrote a Turkish grammar for NVIDIA’s rule-based normalizer, NeMo-text-processing
 (<a href="https://github.com/NVIDIA/NeMo-text-processing/pull/547">#547</a>, in review), which reads ordinals along with
-money, dates and times. I also measured what happens without rules. On 102 formats a bank’s voice agent produces,
-num2words reads 10 right. It writes a number as one word (“binikiyüzelli”), and if you ignore the missing spaces it
-gets 31. Qwen 2.5&nbsp;7B gets 17 and Qwen 2.5&nbsp;72B gets 43. All the numbers are in
-<a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>.</p>
+money, dates and times. I also measured what happens without rules, on 102&nbsp;sentences written for this test in the
+formats a bank’s voice agent produces. num2words reads 10 right. It writes a number as one word (“binikiyüzelli”),
+and if you ignore the missing spaces it gets 31. Qwen 2.5&nbsp;7B gets 17, Qwen 2.5&nbsp;72B gets 43 and Claude Opus 5.5 gets
+98. My grammar gets 85. All the numbers are in <a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>.</p>
 <p><strong>What to check:</strong> score your normalizer on the formats your own agent writes, not on a public benchmark. The
 formats come from your templates and your backend, and there are fewer of them than you think.</p>
 <h2 id="bug-3-the-phonemizer-reads-a-cardinal">Bug 3: the phonemizer reads a cardinal</h2>
@@ -159,8 +165,8 @@ and all of Turkish Wikinews: 6,154 occurrences.</p>
     lower-case word: “21&#8288;–&#8288;49. internet üzerinden”, “1990. s. 110”. Upstream read them right, as plain numbers. With the
     change they are read as ordinals.</li>
 </ul>
-<p>That second point is not in my first description of the PR. I had counted every one of the 6,154 as an ordinal. I
-found the 23 a few days later, while looking at a different bug. I corrected the PR description and said so in a
+<p>That second point is not in my first description of the PR. I had counted every case as an ordinal. I found
+the 23 a few days later, while looking at a different bug. I corrected the PR description and said so in a
 comment, because a reviewer who finds a wrong number on their own stops trusting the others. For a voice agent the
 23 do not matter: nobody asks it to read a bibliography. For a screen reader on Wikipedia they do.</p>
 <h3 id="before-a-capital-letter-it-is-harder">Before a capital letter it is harder</h3>
@@ -170,8 +176,8 @@ Savaşı</span>”, “9.&nbsp;Ordu”, “1.&nbsp;Lig’e yükseldi”.</p>
 <p>The difficulty is that a capital after a number is often a real sentence end: “<span lang="tr">Yıl 2020. Sonra…</span>” or “Academic Press,
 2003. ISBN …”. I wrote a rule: read an ordinal, unless the number looks like the end of a sentence or a reference.
 That means a year from 1000 to 2099, a leading zero, the end of a range, or digits glued to the word before them.</p>
-<p>I labelled two random samples of 300 capitalised cases. I wrote the rule against the first sample and kept the
-second aside:</p>
+<p>I labelled two samples of 300 capitalised cases. The first is random. The second takes the 121 Wikinews cases that
+were left and 179 random ones from Wikipedia. I wrote the rule against the first sample and kept the second aside:</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -193,7 +199,8 @@ second aside:</p>
 </tr>
 </tbody>
 </table></div>
-<p>The rule broke 6 cases. I looked at all 9 failures across both samples. Five had a pattern I could use:</p>
+<p>The other 9 cases in this sample can be read either way, so I did not score them. The rule broke 6 cases. I looked at
+all 9 non-ordinals it got wrong across both samples. Five had a pattern I could use:</p>
 <ul>
 <li>a page number before <code class="k">ISBN</code>, <code class="k">ISSN</code>, <code class="k">Bibcode</code>;</li>
 <li>a day before a month name, “<span lang="tr">27.&nbsp;Aralık 1912</span>”, German-style date writing that Turkish reads as “<span lang="tr">yirmi yedi Aralık</span>”.</li>
@@ -203,7 +210,7 @@ the Turkish month names and reference identifiers the same flag. Results:</p>
 <ul>
 <li>Both samples: the non-ordinals went from 16 to 18&nbsp;of&nbsp;19 and from 13 to 16&nbsp;of&nbsp;19.</li>
 <li>No ordinal was lost.</li>
-<li>On all 3,714 capitalised cases in the corpus, 17 readings changed, and every one of them was right.</li>
+<li>On 3,714&nbsp;of the 3,718 capitalised cases in the corpus, 17 readings changed, and every one of them was right.</li>
 </ul>
 <p>The other four need to know what the text means: “<span lang="tr">ben de 44. Çocuk istemediğini söyledi</span>” (an age, then a new
 sentence), “28. Mehmet Çelebi” (part of a name), a volume number before a city, a film title. A phonemizer does not
@@ -251,8 +258,8 @@ once with espeak-ng as it ships and once with my branch, with noise off so that 
 <ol>
 <li><strong>Fix it where it is first misread.</strong> The voice paused because a sentence splitter, two steps before TTS,
     decided the dot ended a sentence. Tuning the TTS would not have fixed it.</li>
-<li><strong>Measure on text you did not write the rule against, and say what broke.</strong> Every result above has a “broken”
-    column. The one time I did not have it, the number was wrong.</li>
+<li><strong>Measure on text you did not write the rule against, and say what broke.</strong> For each espeak-ng change
+    above I say what it broke as well as what it fixed. The one time I did not count that, the number was wrong.</li>
 <li><strong>Diff the whole corpus, not only the test cases.</strong> It is a short script, and it found the bug the 34 test
     suites missed.</li>
 </ol>
@@ -270,7 +277,7 @@ once with espeak-ng as it ships and once with my branch, with noise off so that 
 <tr role="row">
 <td role="cell" data-l="layer">sentence splitter</td>
 <td role="cell" data-l="project">sentencex</td>
-<td role="cell" data-l="change"><span>Turkish rules (<a href="https://github.com/wikimedia/sentencex/pull/90">#90</a>, <a href="https://github.com/wikimedia/sentencex/pull/91">#91</a>)</span></td>
+<td role="cell" data-l="change"><span>Turkish rules (<a href="https://github.com/wikimedia/sentencex/pull/90">#90</a>), codes such as <code class="k">tr-TR</code> (<a href="https://github.com/wikimedia/sentencex/pull/91">#91</a>)</span></td>
 <td role="cell" data-l="status">merged, released in 1.0.37</td>
 </tr>
 <tr role="row">
@@ -305,9 +312,12 @@ once with espeak-ng as it ships and once with my branch, with noise off so that 
 </tr>
 </tbody>
 </table></div>
-<p>The data, the scoring scripts and every result are in
-<a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>. If you build voice agents in a language that writes
-ordinals with a dot, I would like to know what your pipeline does with “3.”.</p>
+<p>For bugs 2 and 3, the data, the scoring scripts and the results are in
+<a href="https://github.com/dorukdumlu/tr-voice-eval">tr-voice-eval</a>, except the month and reference fix and the script that
+compares the whole corpus. The final numbers for that fix are in its
+<a href="https://github.com/dorukdumlu/espeak-ng/commit/aa91f966a8b5d94612707a9160249f6ffdb75751">commit message</a>.
+If you build voice agents in a language that writes ordinals with a dot, I would like to know what your pipeline does
+with “3.”.</p>
 </article>
 </div>
 </div>

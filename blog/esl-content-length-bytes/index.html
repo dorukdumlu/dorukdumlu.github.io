@@ -28,7 +28,7 @@
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
 <h1 class="ttl">Ğ is two bytes: how one caller’s name could drop another call’s hangup</h1>
-<div class="ax open1"><p class="side"><span>Telephony</span><time datetime="2026-12-15">15&nbsp;December 2026</time><span>8&nbsp;min</span></p><p>FreeSWITCH’s event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call’s next event, on every call sharing the connection. It never showed up, because nothing in the engine’s own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.</p></div>
+<div class="ax open1"><p class="side"><span>Telephony</span><time datetime="2026-12-15">15&nbsp;December 2026</time><span>8&nbsp;min</span></p><p>FreeSWITCH’s event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call’s next event, on every call sharing the connection. I found no sign of it in the logs I still have, and everything the engine itself put on a call was ASCII. Here is how it fails, why the tests could not see it, and the fix.</p></div>
 <figure class="gr by">
 <div class="rw ax "><em class="side">the caller’s name, then the next message</em><div class="cl"><span>A</span><span>y</span><span class="b2" style="grid-column:span 2">ş</span><span>e</span><span>&nbsp;</span><span class="b2" style="grid-column:span 2">Ö</span><span>z</span><span>t</span><span class="b2" style="grid-column:span 2">ü</span><span>r</span><span>k</span><span class="x">C</span><span class="x">o</span><span class="x">n</span><span class="q wide">t</span><span class="q wide">e</span><span class="q wide">n</span><span class="q wide">t</span></div></div>
 <div class="rw ax bl"><em class="side">14&nbsp;bytes, sent by FreeSWITCH</em><div class="cl"><span style="grid-column:span 14"></span></div></div>
@@ -86,7 +86,7 @@ UTF-&#8288;8, and so do <code class="k">api</code> responses. In JSON events the
 <p>So the question is what goes into an event. Channel events carry the caller profile, including the
 caller and callee names. Some event types
 <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/switch_channel.c#L2759-L2799">also carry every variable on the channel</a>: answer, hangup,
-playback and a few dozen others, but not DTMF or background jobs.</p>
+playback and about two dozen others, but not DTMF or background jobs.</p>
 <p>Everything the engine set itself was ASCII: the call UUID, the numbers, the direction, a survey ID.
 The one value it did not control was a display name from the carrier. I do not know how often the
 carrier sent one with Turkish letters in it, and I found none in the logs I still have.</p>
@@ -96,7 +96,7 @@ string and cut the body with <code>substring(start, start + contentLength)</code
 in the name, the parser reads three characters past the end of the body. They belong to the next
 message.</p>
 <p>Which characters, depends on FreeSWITCH’s header order. <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L2750">Command replies</a> start with
-<code class="k">Content-Type</code>. <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1452">Events</a> start with <code class="k">Content-Length</code>. So after a Turkish event, the parser eats the start of the next
+<code class="k">Content-Type</code>. <a href="https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1449">Events</a> start with <code class="k">Content-Length</code>. So after a Turkish event, the parser eats the start of the next
 event’s length line:</p>
 <ul>
 <li>The Turkish event’s body now ends in “Con”, so <code class="k">JSON.parse</code> fails and the event is dropped.</li>
@@ -129,8 +129,8 @@ set up. The person who picked up would hear silence until then, then a dropped c
 <h2 id="the-lost-reply-shifts-the-queue">The lost reply shifts the queue</h2>
 <p>The inbound client matched replies to commands in order: each reply went to the oldest command still
 waiting. The reply at the end of the chain never reached its command. The client had no timeout, so
-that caller waited for ever. Every later reply went to the command before its own, until the
-connection dropped.</p>
+that caller waited until the next command’s reply came and took it as its own. Every later reply went to
+the command before its own, until the connection dropped.</p>
 <h2 id="one-more-way-it-could-fail">One more way it could fail</h2>
 <p>The old parser URL-decoded every header value with <code class="k">decodeURIComponent</code>, with no <code class="k">try</code>. Once leftover
 JSON runs into a header line, that line’s value is a piece of JSON. If it holds a <code class="k">%</code> not followed by
@@ -244,9 +244,9 @@ console.log('as bytes:', parse(wire, false));
 </code></pre>
 <p>What stays with me is how ordinary the bug is. There is no race in it and no load. The word <code class="k">length</code>
 meant bytes on one side of a socket and characters on the other, and the test double agreed with the
-client. The engine got away with it because its own data happened to be ASCII. If your agent hears
-names with ç, ñ, ü or ø, the check takes five minutes. Send your client an event with one of those
-letters in a name, then another call’s hangup, and see whether the hangup arrives.</p>
+client. Nothing the engine itself put on a call could set it off, because its own data happened to be
+ASCII. If your agent hears names with ç, ñ, ü or ø, the check takes five minutes. Send your client an
+event with one of those letters in a name, then another call’s hangup, and see whether the hangup arrives.</p>
 </article>
 </div>
 </div>

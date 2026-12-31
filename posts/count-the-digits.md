@@ -7,7 +7,7 @@ part: Turn-taking
 went_in: [person] 733 962 018 | with a pause after 733
 came_out: [wrong] 733 | cut off in the pause
 summary: Callers pause in the middle of long numbers, and a voice agent that waits half a second talks over them. An agent that knows how many digits to expect waits for the rest, without making the caller sit through a full second after every number.
-description: A voice agent cut 11 of 165 long Turkish numbers in half. Counting the expected digits brought that to 0 or 1, with less waiting.
+description: A voice agent cut 11 of 165 long Turkish numbers in half. Counting the expected digits brought that to 0 or 1, with less waiting than a fixed second.
 related_prs:
 blocked:
 notes:
@@ -34,6 +34,10 @@ slow. But an agent that asked for a nine-digit number and got three digits does 
 caller is not done.
 
 So I tried it: let the agent count.
+
+**Corrected on 31 December 2026, after publishing.** This post first said that digits were missing in all of the
+roughly 8 turns where a counting agent waited the full 2 seconds. In some of them none were missing. Its short
+description also said "less waiting", which is true only against a full second after every number.
 
 ## 165 turns with a long number
 
@@ -76,9 +80,9 @@ These counts are higher than the 11 and 2 above because the silence is measured 
 nova-3. It notices 0.2 seconds late that a caller has gone on, which explains part of the gap. I do not know what
 explains the rest, so I would only compare the rows with each other.
 
-Smart Turn answers fast: in about nine of ten turns it needs only 0.2 seconds of silence. On numbers it is no better than plain
-silence. "Yedi yüz otuz üç" is a complete number and it can sound like one. The model has no way to know that six digits
-are missing.
+Smart Turn answers fast: in about nine of ten turns it needs only 0.2 seconds of silence. On numbers it is no better
+than half a second of plain silence. "Yedi yüz otuz üç" is a complete number and it can sound like one. The model has
+no way to know that six digits are missing.
 
 It does get along with the number rule. The last row lets Smart Turn decide, except after a number word, where "done"
 has to wait for the full second. I added that row after seeing the others, so take it as a hint.
@@ -106,16 +110,17 @@ I fixed those values before running them on the stored nova-3 streams:
 | counts, and knows the possible lengths, such as six or nine | 0 and 1 | 0.73 s |
 | counts, but expects one digit too many | 0 and 1 | 1.65 s |
 
-Counting is 0.31 seconds faster than the fixed second (95% interval 0.24 to 0.36). It may also cut fewer numbers, but 1
-against 4 over two rounds is too few to tell.
+When the agent knows the length, counting is 0.31 seconds faster than the fixed second (95% interval 0.24 to 0.36). It
+may also cut fewer numbers, but 1 against 4 over two rounds is too few to tell.
 
 The last row is what happens when somebody types the wrong length into the config. No extra numbers are cut, but in 3 of
 4 turns the caller sits through the full 2 seconds. That is why the length belongs next to the question that asks for
 the number, and not in a global setting.
 
-Counting has a useful side effect. In about 8 of the 165 turns the 2 seconds ran out and digits were still missing.
-In some of them the caller had said everything and nova-3 had dropped a digit. Without counting, the agent would have
-gone on with a wrong number. With it, the agent can ask for the last digits again.
+Counting has a useful side effect. In about 8 of the 165 turns the 2 seconds ran out because the count did not fit.
+In some of them the caller had said everything and nova-3 had dropped a digit. In others the caller had repeated the
+ending, corrected themselves or gone on to another number. Without counting, the agent would not have noticed. With
+it, the agent can ask for the number again.
 
 ## If you want to try this
 
@@ -136,15 +141,17 @@ can take noise for speech, and the agent would sit there waiting for words that 
 - "Knows the length" means the length in the transcript. Real callers sometimes give a different number than the one you
   asked for.
 - I joined turns that were less than a second apart and filled the gaps with digital silence. A real line has noise.
-- Some Turkish words [fit two numbers](/blog/long-numbers-agreement/#the-same-words-two-numbers), and then the digit
-  count can be wrong.
+- Some Turkish words [fit two numbers](/blog/long-numbers-agreement/#the-same-words-two-numbers), such as 720 453 and
+  724 153. Both have six digits, so counting does not tell them apart.
 - Smart Turn is unsteady when it is unsure. In 7 of 80 cases its answer changed when the audio started up to 32
-  milliseconds earlier or later. I repeated the comparison with three changes to the audio, and the order did not change.
+  milliseconds earlier or later. I repeated the comparison with three changes to the audio, and each time the
+  number rule cut about half as many numbers as Smart Turn.
 
 ## Reproduce
 
-Everything is in the `streaming` folder of [santral-numbers](https://github.com/dorukdumlu/santral-numbers), commit
-`8ffea1d`: `WAIT.md`, `SMART.md` and `LENGTH.md`, with the rules I committed before each run. You need a Deepgram key for the nova-3
-streams. Smart Turn runs on a CPU, but the comparison uses the words from those streams.
+The code and results are in the `streaming` folder of [santral-numbers](https://github.com/dorukdumlu/santral-numbers),
+commit `8ffea1d`: `WAIT.md`, `SMART.md` and `LENGTH.md`, with the rules I wrote before each run. You need a Deepgram key
+for the nova-3 streams, which are not in the repository, and the dataset's audio files in `data/hf`, which `fetch.py`
+does not download. Smart Turn runs on a CPU, but the comparison uses the words from those streams.
 
 If you run a phone agent, I would like to know how long yours waits after a number.

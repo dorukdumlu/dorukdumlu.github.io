@@ -23,6 +23,8 @@ notes:
   - Deepgram numerals, no Turkish in the list, French, Italian and Korean in it, developers.deepgram.com/docs/numerals, read on 2026-12-27.
   - damga documents its choice in CHANGELOG.md, "Known limitations", read at c0c0850. 0532 in out/parsers.txt. damga 1.0.6.
   - libphonenumber v9.0.46, TR mobile pattern accepts 530 223 45 67 and 532 123 45 67, checked on 2026-12-27.
+  - Corrected on 2026-12-31 after publishing. The script takes a reading that matches the end of the number as right. Exactly compared, Deepgram is 125, 12, 14, 10 (AJ_BvHVvkpnKMJd_U010, 712268 for 40712268) and Speechmatics 11, 3, 9 (AJ_xDcE3MjMHRda_U012, 986107 for 42986107).
+  - 18 real and 30 made-up sentences in llm/key.jsonl.
   - Pauses in out/pauses.txt, rule and bars in pauses/PROTOCOL.md, committed at 98dfb35 before measuring.
 related:
   - long-numbers-agreement
@@ -43,6 +45,10 @@ I found this in [my own number reader](/blog/long-numbers-agreement/#the-same-wo
 published results made with it. If the agent reads the number back in groups, both numbers sound the same, and the
 caller can say yes to the wrong one.
 
+**Corrected on 31 December 2026, after publishing.** In one of the 126 turns that the table below counts as
+right, the number lacks its first two digits. The post also did not say that I made up 30 of the 48 sentences for the
+language models.
+
 ## One word that fits two groups
 
 Turkish says "yüz" for one hundred, without a "one" in front. "Dört yüz" is 400 and "yüz" alone is 100. After
@@ -53,9 +59,10 @@ three. 144,000 of the 810,000, 17.8%, share their words with another number.
 
 French has it too: "sept cent trente quatre cent cinquante trois" is 730 453 or 734 153. The same count gives 117,000
 of 810,000 in French, 115,200 of 810,000 in Italian and 144,000 of 810,000 in Korean. Spanish has none, because 400
-is one word, "cuatrocientos". These counts come from grammar and describe the sound. A transcript can still keep the
-numbers apart, as the Italian spellings "settecentoventi" and "settecentoventiquattro" do. I have not looked at calls
-in those languages.
+is one word, "cuatrocientos". These counts come from grammar and describe the sound, except for some French pairs: for
+example, standard French pronounces the t of "vingt" in 24 and not in 20. A transcript can still keep the numbers
+apart, as the Italian spellings "settecentoventi" and "settecentoventiquattro" do. I have not looked at calls in
+those languages.
 
 ## 20 turns in 17 calls
 
@@ -154,7 +161,10 @@ I ran it on the 161 turns, on the whole text that Deepgram wrote:
 | one reading, and it is wrong | 13 | read it back, so the caller can correct it |
 | nothing found | 10 | ask for the number again |
 
-It found two readings in 12 turns and not in 20, because a comma or a full stop settles the other 8. In 6 of the 13
+The script counts a reading as right when it matches the end of the number. One of the 126 lacks the first two digits,
+because Deepgram left out "kırk" (40). Compared exactly, 125 of the 161 are right and 14 are wrong.
+
+It found two readings in 12 turns and not in 20, because a comma or a full stop settles the other 8. In 6 of the 14
 wrong ones the number has the right length, so a length check does not catch them. In the 1,597 turns without
 a long number it never returned two readings.
 
@@ -165,7 +175,7 @@ with "bin" (thousand). An empty list means that it could not read a number, not 
 
 ## Read one back, then the other
 
-The agent has to read the number back anyway, because 13 other turns are wrong without a warning. So it needs no new
+The agent has to read the number back anyway, because 14 other turns are wrong without a warning. So it needs no new
 question. It reads the greedy reading digit by digit:
 
 > Yedi iki dört, bir beş üç, bir sekiz. Doğru mu?
@@ -178,7 +188,8 @@ was misheard. With four readings I would also stop after two. Then the agent ask
 
 With Deepgram's words, the first read-back is right in 9 of the 12 turns and the second in the other 3. So this costs
 one more read-back in 3 of the 161 turns. I also ran the function on what Speechmatics wrote for the same calls. It
-found more than one reading in 23 turns. The first was right in 12 and the second in 3. In 8 none was right.
+found more than one reading in 23 turns. The first was right in 12, one of them without its first two digits, and the
+second in 3. In 8 none was right.
 
 Some callers who reject a number say it again at once: "Yok, yanlış aldın. Beş yüz doksan dokuz sekiz yüz otuz altı
 on elli iki." (*"No, you got it wrong. Five hundred ninety-nine..."*). In 19 places a caller says the same long
@@ -195,22 +206,22 @@ did not.
 ## A small language model picks one
 
 If the transcript goes straight to a language model, the model has to notice that two numbers fit. I gave three
-Claude models 48 turns, and in 24 of them the words fit two numbers. For each turn the model could save the number or
-ask. Each model ran twice.
+Claude models 48 sentences, 18 real turns and 30 that I made up. In 24 of them, 9 real and 15 made up, the words fit
+two numbers. For each sentence the model could save the number or ask. Each model ran twice.
 
 Haiku 5.5 saved a number in 42 of its 48 tries where two fit. It asked about as often, 5 of 48, when only one fits.
 In 7 of the 42 it saved a third number that the words cannot be. "İki yüz elli dört yüz on yedi" is 250 417 or 254
 117, and Haiku wrote 254 417, using "dört" twice. Sonnet 5.6 and Opus 5.6 asked in 95 of 96. They never asked when
 only one number fits.
 
-These are 24 turns from one vendor's models, all in one prompt that offers "ask" as an option. That is too little for
-a rate. It is enough that I would not leave this check to a small model.
+These are 24 sentences and one vendor's models, all in one prompt that offers "ask" as an option. That is too
+little for a rate. It is enough that I would not leave this check to a small model.
 
 ## What I would do now
 
 - Use the recognizer's digits when it writes them.
 - If the number picks a record, look up every reading. When only one exists, confirm that one.
-- Read every number back digit by digit, never in groups. In 6 of the 13 wrong ones a length check would not have helped.
+- Read every number back digit by digit, never in groups. In 6 of the 14 wrong ones a length check would not have helped.
 - When the caller says no and a second reading is left, read that one back.
 - After that, ask for the number digit by digit, once. If that fails too, use the keypad or a person.
 

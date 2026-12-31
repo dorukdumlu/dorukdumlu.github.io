@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&quot;Onu&quot; is not 10: Turkish number words that are not numbers · Doruk Dumlu</title>
-<meta name="description" content="In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are &quot;onu&quot;, &quot;ona&quot; and &quot;yüzünden&quot;.">
+<meta name="description" content="In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Almost all are &quot;on&quot; or &quot;yüz&quot; with a suffix, such as &quot;onu&quot;.">
 <meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/turkish-number-words/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="&quot;Onu&quot; is not 10: Turkish number words that are not numbers">
-<meta property="og:description" content="In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Most are &quot;onu&quot;, &quot;ona&quot; and &quot;yüzünden&quot;.">
+<meta property="og:description" content="In Common Voice Turkish, a third of the words a number grammar reads as 10 or more are not numbers. Almost all are &quot;on&quot; or &quot;yüz&quot; with a suffix, such as &quot;onu&quot;.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/turkish-number-words/">
 <meta property="og:image" content="https://dorukdumlu.com/assets/og/turkish-number-words.png">
 <meta property="article:published_time" content="2026-12-14">
@@ -28,7 +28,7 @@
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
 <h1 class="ttl">“Onu” is not 10: Turkish number words that are not numbers</h1>
-<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2026-12-14">14&nbsp;December 2026</time><span>7&nbsp;min</span></p><p>In Common Voice’s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are “onu”, “onun”, “ona” and “yüzünden”. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it leaves clock times such as “saat onda”, at ten o’clock, in words.</p></div>
+<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2026-12-14">14&nbsp;December 2026</time><span>8&nbsp;min</span></p><p>In Common Voice’s Turkish sentences, a third of the words that a number grammar could read as 10 or more are not numbers. Almost all of them are “on” or “yüz” with a suffix, such as “onu”, “onun”, “ona”, “yüzden” and “yüzünden”. Without rules for them, a Turkish inverse text normalizer changes what the speaker said; with them, it leaves clock times such as “saat onda”, at ten o’clock, in words.</p></div>
 <figure class="gr on" style="--c:3fr 2.1fr 6.6fr 7fr" lang="tr">
 <div class="rw ax"><em class="side" lang="en">what the caller says</em><div class="cl"><span class="hu">onu<small lang=en>that one</small></span><span class="hu">da<small lang=en>too</small></span><span class="hu">kapatmak<small lang=en>to close</small></span><span class="hu">istiyorum<small lang=en>I want</small></span></div></div>
 <div class="rw ax"><em class="side" lang="en">what a normalizer without rules writes</em><div class="cl"><span class="x">10’u<small lang=en>ten</small></span><span>da</span><span>kapatmak</span><span>istiyorum</span></div></div>
@@ -55,12 +55,15 @@
 <p>A voice agent hears “onu da kapatmak istiyorum” (<em>I want to close that one too</em>). Some recognisers write
 numbers in words: models trained on spoken-form transcripts, which is common for CTC and transducer
 models. The step after them, inverse text normalization, turns those words into digits. If
-that step reads “onu” as “on” (<em>ten</em>) with a suffix, the customer just asked to close 10. Whisper and the
-large cloud APIs write digits themselves, so this post is about the first kind of stack.</p>
+that step reads “onu” as “on” (<em>ten</em>) with a suffix, the customer just asked to close 10. Whisper and
+most large cloud APIs write digits themselves, so this post is about the first kind of stack.</p>
+<p><strong>Corrected on 31&nbsp;December 2026, after publishing.</strong> The summary first said that “onu”, “onun”, “ona” and
+“yüzünden” were almost all of the words that are not numbers, but they are about 6,500&nbsp;of&nbsp;11,100. The Limits also
+said that the rules were written from the held-out set, but only one fix came from it, after I had measured.</p>
 <p>An LLM reading the transcript understands “<span lang="tr">on beş bin</span>” as well as “15000”. Digits still matter for the
 code around it: slot values that are checked without a model, logs and analytics, captions. And the two
 mistakes an inverse normalizer can make do not cost the same. A number left in words is still read
-correctly downstream. A word turned into a number changes what the customer said. Every rule below trades
+correctly by the LLM. A word turned into a number changes what the customer said. Every rule below trades
 the first mistake for fewer of the second.</p>
 <p>I am writing a Turkish inverse normalization grammar, built by inverting the Turkish number grammar in
 NVIDIA/NeMo-text-processing#547. Inverting it is the easy part. The hard part is that many Turkish words
@@ -72,12 +75,12 @@ lines, most of them from Wikipedia.</p>
 <p>I counted every token that the inverted grammar could read as a number of 10 or more. These are the bare
 words (“on”, “yirmi”, “yüz”, “bin”, “milyon”), and the same words with any suffix the grammar accepts
 (“onu”, “yüzünden”, “binden”). There are 33,098 such tokens.</p>
-<p>Numbers below ten are left out. NeMo keeps them as words when they stand alone in its other languages too
-(English keeps 0 to 12). In Turkish they also hold the worst homographs: “bir” (<em>one</em>, and the article
-<em>a</em>), “<span lang="tr">altı</span>” (<em>six</em>, and <em>under</em>), “yedi” (<em>seven</em>, and <em>ate</em>). Inside a longer number (“<span lang="tr">yirmi altı</span>”) the
-grammar still reads them, and I did not measure that case here.</p>
-<p>I drew a fixed random sample of 440&nbsp;of the 33,098, 20 to 40 from each word, and labelled each one in its
-sentence:</p>
+<p>Numbers below ten are left out. NeMo keeps them as words when they stand alone in English, German,
+Spanish, French, Portuguese and Russian too (English keeps 0 to 12). In Turkish they also hold the worst
+homographs: “bir” (<em>one</em>, and the article <em>a</em>), “<span lang="tr">altı</span>” (<em>six</em>, and <em>under</em>), “yedi” (<em>seven</em>, and <em>ate</em>).
+Inside a longer number (“<span lang="tr">yirmi altı</span>”) the grammar still reads them, and I did not measure that case here.</p>
+<p>I drew a fixed random sample of 440&nbsp;of the 33,098, 20 to 40 from each word. An AI assistant drafted
+the label for each one in its sentence (see <a href="#limits">Limits</a>):</p>
 <div class="table st"><table role="table">
 <thead role="rowgroup">
 <tr role="row">
@@ -153,7 +156,7 @@ Writing them in digits keeps the value but not the way anyone writes them.</p>
 <ul>
 <li>“on” with a suffix is never the last word of a number: “otuz bin onu” is 30000 and “onu”, not 30010;</li>
 <li>“yüz” with a suffix is a word after “bin” or “milyon”, and “yüzde” and “binde” are always words;</li>
-<li>bare “yüz” and “bin” are words;</li>
+<li>“yüz” and “bin” on their own are words, bare or with a suffix;</li>
 <li>a short list of inflected forms that are usually other words: “birim” (<em>unit</em>), “birlikte”
   (<em>together</em>), “yedim” (<em>I ate</em>).</li>
 </ul>
@@ -196,20 +199,24 @@ Mesud”, “<span lang="tr">10’u tanımıyorsunuz</span>”. The rules remove
 are names, the proverb and “<span lang="tr">altmışlık sayılar</span>” (<em>sexagesimal numbers</em>).</p>
 <p>With the rules, 319&nbsp;of the 440&nbsp;sentences came out with a digit somewhere. That is 7 more than the tokens in the
 last column, because the other numbers in a sentence count here too.</p>
-<p>I read those digits back into words with the Turkish number grammar. All 319 matched the input apart from apostrophes. This shows that no number was split or
-read with the wrong value. It cannot show that a word should not have been a number: <code class="k">50'dir</code> reads back
-as “ellidir”. The labels are the only check for that.</p>
+<p>I read those digits back into words with the Turkish number grammar. All 319 matched the input
+apart from apostrophes. This shows that no number was read with the wrong value. One number was converted only
+in part, which this check cannot see: “<span lang="tr">kırk sekiz virgül elli dördünü</span>” (48.54) became “<span lang="tr">kırk sekiz virgül
+54’ünü</span>”. The check also cannot show that a word should not have been a number: <code class="k">50'dir</code> reads back as
+“ellidir”. The labels are the only check for that.</p>
 <p>The 37&nbsp;numbers it left as words have three causes:</p>
 <ul>
 <li>16 are ordinals and decimals (“<span lang="tr">on dokuzuncu yüzyıl</span>”, “<span lang="tr">dört virgül altı milyar</span>”), which this grammar
   does not read yet;</li>
-<li>12 are bare “yüz”: “yüz metre”, “yüz kopya”. “Yüz” alone was a face in only 3&nbsp;of&nbsp;30 sampled
-  sentences, so this rule is wrong more often than it is right;</li>
-<li>9 are ranges (“<span lang="tr">yirmi otuz adım</span>”), “bin” alone (“bin sterlin”) and “yüzde” (<em>percent</em>), which this
-  grammar does not read yet.</li>
+<li>12 are “yüz” on its own: “yüz metre”, “yüz kopya”, and one with a suffix, “yüzün üzerinde” (<em>over a
+  hundred</em>). Bare “yüz” on its own was a face in only 3&nbsp;of&nbsp;17 sampled sentences, so this rule is wrong more
+  often than it is right;</li>
+<li>9 are ranges (“<span lang="tr">yirmi otuz adım</span>”), “bin” alone (“bin sterlin”), other runs of number words (“on iki bin
+  milyar”) and “yüzde” (<em>percent</em>), which this grammar does not read yet.</li>
 </ul>
-<p>On a separate held-out set, 185 checked Wikipedia and Wikinews sentences, the same grammar wrote 233&nbsp;of
-239&nbsp;numbers as in the original. 4&nbsp;of the 6 it missed were bare “yüz”.</p>
+<p>On a separate held-out set, 185 checked Wikipedia and Wikinews sentences, the same grammar gave the right
+value for 233&nbsp;of&nbsp;239 whole numbers of 10 or more. 4&nbsp;of the 6 it missed were bare “yüz”. Ordinals, decimals
+and clock times are not in that count.</p>
 <h2 id="what-wikipedia-does-not-contain">What Wikipedia does not contain</h2>
 <p>The rule for “on” was measured on encyclopedia text, and encyclopedia text has almost no clock times.
 “Saat” followed by “on” in any form occurs 5&nbsp;times in the 401,351&nbsp;lines. A voice agent that books
@@ -263,12 +270,14 @@ this sample, so they need a new sample drawn after they are written.</p>
   count, not a rate. The interval for the weighted share draws each word’s share from its Jeffreys
   posterior and weights it by the word’s count.</li>
 <li>The labels were drafted with an AI assistant. A second labelling, by a different model that saw only
-  the token and its sentence, agreed on 432&nbsp;of&nbsp;440 (Cohen’s kappa 0.95). Only 1&nbsp;of the 8 differences
-  moved a token between number and not a number: “<span lang="tr">yüzde altılık</span>” (<em>six percent</em>), now a number. I checked
-  the 8 differences, the 9 rows the second labeller marked as unsure and 20 random rows where both
-  agreed, and changed none. The other 383 rows rest on the two labellings agreeing.</li>
+  the token and its sentence, agreed on 432&nbsp;of&nbsp;440 (Cohen’s kappa 0.95). Five labels were changed after
+  that comparison, so the published files agree on 437. Only 1&nbsp;of the 8 differences moved a token between
+  number and not a number: “<span lang="tr">yüzde altılık</span>” (<em>six percent</em>), now a number. I then checked the 8 differences,
+  the 9 rows the second labeller marked as unsure and 20 random rows where both agreed, and changed none.
+  The other 403 rows rest on the two labellings agreeing.</li>
 <li>The grammar was run on the same 440&nbsp;sentences that were labelled. Its rules were written before I drew
-  this sample, from four rounds of adversarial test sentences and the held-out set above.</li>
+  this sample, from four rounds of adversarial test sentences. After the first run on the held-out set above I
+  added one fix, for decimals with a suffix (“<span lang="tr">bir virgül otuz beş milyarlık</span>”). The 233&nbsp;of&nbsp;239 is the same with it.</li>
 <li>“Turned into digits” is decided by whether the token is still in the output. I read all 46 cases where
   that disagreed with the label; the list is in the repository.</li>
 <li>Clock times are shown with five sentences I wrote, not measured.</li>

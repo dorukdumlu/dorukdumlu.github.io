@@ -12,7 +12,8 @@ related_prs:
 blocked:
 notes:
   - "on" clips r1-078, r1-241, r1-317, r2-165, r2-236: right for chirp_3+hints 5, chirp_3 4, whisper-turbo 3, scribe v2 3, scribe v1 2, whisper-large-v3 2. Recounted 2026-12-23.
-  - Held-out first run 263/300, 9 wrong: tr-voice-demo README, round 2.
+  - Held-out first run 171/208, 28 re-ask, 9 wrong: turkce-cevap README at 54e0078, round 2 without the 92 answers that are also in round 1. With them, 263/300.
+  - Corrected on 2026-12-31 after publishing. The scribe v1 runs sent model_id scribe_v1; the ElevenLabs changelog of 2026-11-30 says such requests are transcribed by scribe_v3. The saved outputs do not name the model.
   - All counts: tr-voice-demo bench/score.py on bench/out/*.jsonl, voice human-doruk, at commit 9feeede (2026-12-18).
   - Clean-text row: the same readers on the manifest text of the 120 clips (113 right, 5 re-ask, 2 wrong).
   - Per-recognizer right/re-ask/wrong: whisper-turbo 69/36/15, whisper-large-v3 68/42/10, scribe v1 77/36/7, scribe v2 78/33/9, chirp_3 92/22/6, chirp_3 + hints 97/16/7, chirp_3 streaming + hints 97/16/7.
@@ -20,7 +21,7 @@ notes:
   - Recounted 2026-12-23 from turkce-cevap 54e0078: plain chirp_3 right where scribe v2 is not, 18; the reverse, 4. Scribe v2 right where v1 is not, 12; the reverse, 11. 19 of the 120 texts equal a hint; all 15 MSWC words are hints. Consent is 18 clips; wrong values there: scribe v2 r1-006, whisper-large-v3 r1-063 (a no read as a yes), scribe v1 r2-013 (a yes read as a no).
   - Short answers (one or two words), 40 of the 120: right for whisper-turbo 22, scribe v1 20, scribe v2 22, chirp_3 30, chirp_3+hints 31.
   - Streaming equals batch on 119 of 120 transcripts (the other differs by a full stop): bench/out/google-chirp3-stream.jsonl against google-chirp3-hints.jsonl.
-  - Latency: bench/latency.py --n 40, median 0.57 s, p90 0.63 s, max 0.66 s.
+  - Latency: bench/latency.py --n 40, no phrase hints in its config, median 0.57 s, p90 0.63 s, max 0.66 s.
   - The 120 clips: bench/record.py pick(), 113 answers matching on/onu/ona/yok yok/pardon/aslında/hayır plus 7 random, from the 720 written answers.
   - The 720 answers were written by two separate model agents and labelled by meaning; see the tr-voice-demo README.
   - Other voices: tr-voice-demo bench/mswc.py report, commit 2d12947. 380 clips, 252 speakers; whisper-turbo 99/271/10, chirp_3 298/60/22, chirp_3+hints 327/31/22; hints right where plain is not 29, reverse 0; 143 Whisper transcripts match izlediğiniz|altyazı|teşekkür|hoşçakal; 10 of the 22 hinted wrong values match a digit followed by 00; with the last 0.4 s silenced 8 of the 10 read as the unit (scratch run 2026-12-21, tr-voice-demo README at 7c44d67).
@@ -46,6 +47,10 @@ to a voice agent. So I read 120 answers into a laptop microphone and counted how
 From the text, the reader got 113 of 120. From the transcripts it got between 68 and 97, and the 97 is
 Google `chirp_3` with the hints. The mistakes that worry me are the ones that look like good answers. I
 said "on iki" (*twelve*), the transcript said "2", and the reader had no reason to doubt it.
+
+**Corrected on 31 December 2026, after publishing.** Where this post says Scribe v1, I sent ElevenLabs the
+model name `scribe_v1`. Its [changelog](https://elevenlabs.io/docs/changelog/2026/11/30) of 30 November 2026
+says requests with that name are transcribed by `scribe_v3`, so those results are probably Scribe v3.
 
 ## The test set
 
@@ -96,8 +101,8 @@ list word for word. The hints made 8 answers right that plain `chirp_3` missed a
 
 ## 33 fewer word errors bought one more answer
 
-Scribe v2 has a much lower word error rate than Scribe v1: 114 of 387 words wrong against 147 of 387. It
-read 78 answers where v1 read 77. It got 12 that v1 missed, and missed 11 that v1 got.
+The Scribe v2 row has a much lower word error rate than the Scribe v1 row: 114 of 387 words wrong against
+147 of 387. It read 78 answers where v1 read 77. It got 12 that v1 missed, and missed 11 that v1 got.
 
 The six rows come out in the same order by word error rate and by answers read, so the rate picked the
 right winner here. It did not say how much a survey gains. By wrong values the order changes: Scribe v1
@@ -128,7 +133,7 @@ it later*). Scribe v2 wrote "Yok yok sorun yok efendim" (*no, no, no problem*), 
 yes. Whisper large-v3 wrote "Aynen." (*exactly*) for "hayır" (*no*), and that became a yes too. 18 of the
 120 clips are consent answers, and Google gave no wrong value on them.
 
-## The wrong values are dropped words
+## Four of Google's seven wrong values are dropped words
 
 The dangerous failure is a transcript that still parses. Google with hints gave 7 wrong values. Two of
 them are the reader's own mistakes, wrong on the written text too. The other 5 are these:
@@ -146,8 +151,8 @@ clips, so the table above is after it, and the clips are development data from h
 ## 252 other voices, one word each
 
 One speaker is one voice. I could not record other people, so I took single words from the Multilingual
-Spoken Words Corpus. Its Turkish test split has eleven number words, "evet", "hayır", "onu" and "ona" as
-one-second clips cut out of Common Voice sentences. I took at most 40 clips a word: 380 clips from 252
+Spoken Words Corpus. From its Turkish test split I used eleven number words, "evet", "hayır", "onu" and
+"ona", as one-second clips cut out of Common Voice sentences. I took at most 40 clips a word: 380 clips from 252
 speakers.
 
 | 380 single words, 252 speakers | Right | Re-ask | Wrong value |
@@ -183,20 +188,21 @@ call, in 100 ms chunks at real-time speed, with the same hints. 119 of the 120 t
 to batch, and the other differed by a full stop.
 
 On 40 of the clips I timed the final transcript from the moment the last chunk was sent and the stream
-closed. The median was 0.57 seconds and the slowest was 0.66. That is the recognizer's share of the
-agent's reply time when the agent's own speech detector ends the turn. With a detector in front, a short
-"evet" took a median of 1.3 seconds in [an earlier test](/blog/asr-nonspeech-streaming/).
+closed. The median was 0.57 seconds and the slowest was 0.66, with no phrase hints in that run. That is the
+recognizer's share of the agent's reply time when the agent's own speech detector ends the turn. With a
+detector in front, a yes-answer took a median of 1.3 seconds in
+[an earlier test](/blog/asr-nonspeech-streaming/).
 
 ## What I would ship
 
 - **Recognizer:** `chirp_3`, streaming, with the phrase list. Not Whisper for this: turbo gave 15 wrong
   values of 120 and large-v3 gave 10.
-- **Confirm every number and time.** "Akşam on birde, doğru mu?" The 5 dropped-word errors above all
+- **Confirm every number and time.** "Akşam on birde, doğru mu?" The 5 recognizer errors above all
   parse cleanly, so only the speaker can catch them.
 - **Keep "onu" unclear.** The reader asks "On mu dediniz?" when it sees "onu" in a score answer. Of the
   22 clips with "onu", the word survived in 12 through `chirp_3` with hints and in 13 through Scribe v2.
-- **Score recognizers on the answers.** Word error rate got the order right and hid that Scribe v2 was
-  hardly better than v1 for this survey.
+- **Score recognizers on the answers.** Word error rate got the order right and hid that the two Scribe
+  rows were one answer apart for this survey.
 
 ## The demo runs on this
 
@@ -231,8 +237,8 @@ what you said and what it wrote.
 - The written answers and their labels were produced by model agents, not by survey respondents. I
   audited the labels of the first 420 and changed 4.
 - The reader was changed after seeing these transcripts (the clock fix above and digit forms such as
-  "7 buçuk"). The counts are after those changes. On 300 written answers it had never seen, its first run
-  got 263 right and 9 wrong.
+  "7 buçuk"). The counts are after those changes. On 208 written answers it had never seen, its first run
+  got 171 right and 9 wrong.
 - Nothing here measures what happens after the confirm question: how many wrong values a caller lets
   through, and how many turns a survey takes.
 - The 0.57 seconds includes the network from Istanbul to Google's `eu` endpoint and no speech detector.
@@ -252,6 +258,8 @@ The recordings are my voice and are not in it. `bench/record.py` records the sam
 speaker.
 
 ```bash
+python -m pip install numpy soundfile sounddevice google-cloud-speech google-cloud-texttospeech requests
+# the Google runs use your default credentials, the Scribe run reads ELEVENLABS_API_KEY
 export PYTHONPATH=.   # transcribe.py does not find the survey package without it
 python -X utf8 bench/record.py --speaker <name> --n 120
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices human-<name>
@@ -259,10 +267,12 @@ python -X utf8 bench/transcribe.py google-chirp3-stream --voices human-<name>
 SCRIBE_MODEL=scribe_v2 python -X utf8 bench/transcribe.py elevenlabs-scribe --voices human-<name>
 python -X utf8 bench/score.py google-chirp3-hints elevenlabs-scribe --voice human-<name> --show 20
 python -X utf8 bench/mswc.py build   # after unpacking the MSWC Turkish test split, see the file's header
+# lines already in the output file are skipped, so take my 380 out first
+sed -i.bak '/"voice": "mswc"/d' bench/out/google-chirp3-hints.jsonl
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices mswc
 python -X utf8 bench/mswc.py report google-chirp3-hints
 ```
 
 Repository: [turkce-cevap](https://github.com/dorukdumlu/turkce-cevap), commit 54e0078. Google runs: Speech-to-Text v2, `tr-TR`, recognizer `_`,
-`chirp_3` on the `eu` endpoint. ElevenLabs runs: `scribe_v1` and `scribe_v2`, `language_code=tur`,
+`chirp_3` on the `eu` endpoint. ElevenLabs runs: requested as `scribe_v1` and `scribe_v2`, `language_code=tur`,
 `tag_audio_events` on. Whisper: faster-whisper, beam 5. All on 17 and 18 December 2026.

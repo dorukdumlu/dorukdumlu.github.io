@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64 · Doruk Dumlu</title>
-<meta name="description" content="ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads &quot;1250.&quot; as &quot;1250th&quot;.">
+<meta name="description" content="ElevenLabs Flash v2.5 read 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads &quot;1250.&quot; as &quot;1250th&quot;.">
 <meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/tts-numbers/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="ElevenLabs Flash read 23 of 67 Turkish banking lines right. With one setting, 64">
-<meta property="og:description" content="ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads &quot;1250.&quot; as &quot;1250th&quot;.">
+<meta property="og:description" content="ElevenLabs Flash v2.5 read 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads &quot;1250.&quot; as &quot;1250th&quot;.">
 <meta property="og:url" content="https://dorukdumlu.com/blog/tts-numbers/">
 <meta property="og:image" content="https://dorukdumlu.com/assets/og/tts-numbers.png">
 <meta property="article:published_time" content="2026-12-21">
@@ -28,7 +28,7 @@
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
 <h1 class="ttl">ElevenLabs Flash read 23&nbsp;of&nbsp;67 Turkish banking lines right. With one setting, 64</h1>
-<div class="ax open1"><p class="side"><span>Text to speech</span><time datetime="2026-12-21">21&nbsp;December 2026</time><span>8&nbsp;min</span></p><p>I sent the lines a Turkish bank’s voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got most of them wrong by default, and one setting fixes nearly all of those. Google has another problem: it reads a number before a full stop as an ordinal.</p></div>
+<div class="ax open1"><p class="side"><span>Text to speech</span><time datetime="2026-12-21">21&nbsp;December 2026</time><span>9&nbsp;min</span></p><p>I sent the lines a Turkish bank’s voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got most of them wrong by default, and one setting fixes nearly all of those. Google has another problem: it reads a number before a full stop as an ordinal.</p></div>
 <figure class="wall ax tt67" data-on="0"><div class="side set"><p><code>apply_text_<wbr>normalization</code></p><div role="group" aria-label="apply_text_normalization">
 <button type="button" data-wall="0" aria-pressed="true">default</button>
 <button type="button" data-wall="1" aria-pressed="false">on</button></div><p class="rs" aria-live="polite"><span class="s0"><b>23&nbsp;of&nbsp;67</b> lines read right</span><span class="s1"><b>64&nbsp;of&nbsp;67</b> lines read right</span></p></div><div>
@@ -68,8 +68,8 @@ them, with digits and symbols, and checked what came out.</p>
 <h2 id="the-measurement">The measurement</h2>
 <p>I reused the 67&nbsp;lines from my <a href="https://github.com/dorukdumlu/tr-tts-norm-bench">normalizer benchmark</a>. They
 are things a bank or insurer’s agent says: dates, verification codes, phone numbers, IBANs, times, rates,
-amounts and ordinals. A few are controls, with a plain number in a plain sentence. Each line comes with the
-readings I accept.</p>
+amounts and ordinals. A few are controls: plain sentences, most with a plain number. Five of the 67&nbsp;lines have
+no number at all, and they count as right for every voice. Each line comes with the readings I accept.</p>
 <p>Each line went to the TTS in up to five forms. “As written” is the line with its digits. “Spoken” is my
 accepted reading, already in words. The other three are what three open-source Turkish normalizers make of the
 line.</p>
@@ -147,16 +147,21 @@ the audio, not the recognisers. The other rows say “not run”.</p>
 <p>The numbers in brackets also accept a decimal read without “virgül” (<em>comma</em>), like “<span lang="tr">otuz dört yetmiş beş</span>”
 for <code class="k">34,75</code>. People say prices that way, but my list of accepted readings does not include it.</p>
 <p>Three readings my scorer rejects are in the table as right. Google reads the IBAN and the policy number
-<code class="k">2024-118734</code> in pairs of digits, and ElevenLabs with <code class="k">"on"</code> reads the IBAN in groups of three. I checked them
-digit by digit, and the values are correct. That is 2&nbsp;lines on each Google row and 1 on ElevenLabs <code class="k">"on"</code>.</p>
+<code class="k">2024-118734</code> in pairs of digits. ElevenLabs with <code class="k">"on"</code> reads some groups of the IBAN as thousands, such as
+“<span lang="tr">iki bin üç yüz kırk beş</span>” for 2345. I checked them digit by digit, and the values are correct. That is 2&nbsp;lines on each
+Google row and 1 on ElevenLabs <code class="k">"on"</code>.</p>
+<p>I did not do this for the other rows. Piper reads the IBAN almost the same way as ElevenLabs with <code class="k">"on"</code>, and
+Cartesia reads two phone numbers with every digit right. Those three lines still count as misses.</p>
 <h2 id="elevenlabs-the-default-gets-23-of-67">ElevenLabs: the default gets 23&nbsp;of&nbsp;67</h2>
 <p>With default settings, Flash v2.5 got 23&nbsp;of&nbsp;67&nbsp;lines right (95% interval 24&#8288;–&#8288;46%). A second voice got 21
 (22&#8288;–&#8288;43%). Most of the misses are not near misses. The number is dropped, or it turns into some other sound.</p>
 <p>“1.000&nbsp;TL” came back as “<span lang="tr">bir dibin değil</span>”. “14.03.1988” came back as “on dört bin yüz sekiz”. Some things the
 default reads well: all five ordinals, <code class="k">%15</code> and <code class="k">14:45</code>. Written the other way round, <code class="k">15%</code> failed.</p>
 <p>A recogniser can be wrong, so I listened to 15&nbsp;of the 44 misses, picked at random. In none of them did I hear
-the right number (0&nbsp;of&nbsp;15, 0&#8288;–&#8288;20%). Three said a wrong number. One was a plain control sentence: “<span lang="tr">1.250 kişi</span>” came out as “<span lang="tr">bir birki yüz elli
-kişi</span>”. The other 12 were too garbled to make out a number at all, two more controls among them.</p>
+a reading I accept (0&nbsp;of&nbsp;15, 0&#8288;–&#8288;20%). Three said a number I could make out. One of them, “<span lang="tr">sıfır elli TL</span>” for
+<code class="k">0,50 TL</code>, is a line the brackets count as right. Another was a plain control sentence: “<span lang="tr">1.250 kişi</span>” came out
+as “<span lang="tr">bir birki yüz elli kişi</span>”. The other 12 were too garbled to make out a number at all, two more controls
+among them.</p>
 <div class="wv">
 <div class="ln" data-src="/assets/audio/tts-numbers/el-0718-default.wav" data-t0="0" data-d="1.950">
 <button type="button" class="pl" aria-pressed="false"><span>Play: Default</span></button><div>
@@ -174,7 +179,8 @@ enabled by default for all TTS models”. The <a href="https://elevenlabs.io/doc
 “disabled for Flash v2.5 to maintain low latency”, and that you can turn it on with this setting. My Turkish
 lines fit the models page.</p>
 <p>With <code class="k">"on"</code>, the same voice got 64&nbsp;of&nbsp;67 (88&#8288;–&#8288;98%). The three it still missed are times
-read with the zeros spoken, such as “<span lang="tr">sıfır dokuz sıfır sıfır</span>” for 09:00.</p>
+read with the zeros spoken, such as “<span lang="tr">sıfır dokuz sıfır sıfır</span>” for 09:00. On the lines with a number, it got
+59&nbsp;of&nbsp;62 (87&#8288;–&#8288;98%), against 18&nbsp;of&nbsp;62 by default (19&#8288;–&#8288;41%).</p>
 <p>Turning it on costs little time. On lines with numbers, the first audio came 59&nbsp;ms later over HTTP and 42&nbsp;ms later over
 the WebSocket. Those are medians, 50 and 40 pairs of requests, with <code class="k">auto</code> at 202 and 326&nbsp;ms. On lines without
 numbers it added about 20&nbsp;ms.</p>
@@ -208,7 +214,8 @@ correctly. Google also drops the lira sign, so “₺250” and “49,90₺” c
 <p>It is the dot from <a href="../one-dot-three-bugs/index.html">One dot, three bugs</a>, at the other end of the pipeline.
 There, a sentence splitter took the dot in “3.” for the end of a sentence. Here, the end of a sentence gets read
 as “3.”.</p>
-<p>I reported it to Google as <a href="https://issuetracker.google.com/issues/599361209">issue 599361209</a>.</p>
+<p>I reported it to Google as <a href="https://issuetracker.google.com/issues/599361209">issue 599361209</a>. Google asked whether I
+had tried Gemini-TTS or SSML, and closed the issue a week later because I had not answered.</p>
 <h2 id="cartesia-and-piper">Cartesia and Piper</h2>
 <p>Cartesia Sonic 3 got 47&nbsp;of&nbsp;67 (58&#8288;–&#8288;80%). It read some amounts digit by digit, so “2450.75&nbsp;TL” became “<span lang="tr">iki dört
 beş sıfır yedi beş</span>”. It said <code class="k">15%</code> as “<span lang="tr">on beş yüzde</span>”, and it skipped a digit in a phone number.</p>
@@ -315,11 +322,14 @@ directly, not through either framework.</p>
 <li>“Right” means what two recognisers wrote down. Both score 67&nbsp;of&nbsp;67 on the spelled-out readings, but they can
   still mishear a line that is badly spoken. I listened to 15 random ElevenLabs misses, and to none of the misses
   from the other services.</li>
-<li>The 8&nbsp;kHz phone band is harder than the 16 or 24&nbsp;kHz the TTS produces. It is the same for every column.</li>
+<li>The 8&nbsp;kHz phone band is harder than the 16 to 24&nbsp;kHz the TTS produces. It is the same for every column.</li>
 <li>My scorer does not accept every correct reading. I added three by hand, listed above.</li>
 <li>Tested in December 2026. These services change their models without changing the model name.</li>
 </ul>
 <h2 id="reproduce">Reproduce</h2>
+<p>Scoring the saved transcripts needs only Python. Making new ones needs librosa, soundfile, requests,
+python-dotenv, websockets, google-cloud-texttospeech, faster-whisper and balbal, plus piper-tts for the Piper
+row, on Python 3.11 or 3.12. The Whisper step is set to run on a CUDA GPU.</p>
 <pre class="l"><code class="language-bash">python asr/synth_input.py --voice tr-TR-Standard-A --source raw --out audio/raw/google-standard-a
 python asr/synth_api.py --engine elevenlabs:eleven_flash_v2_5:onwK4e9ZLuTAKqWW03F9 --source raw --out audio/raw/el-flash-v2-5-daniel
 python asr/synth_api.py --engine elevenlabs:eleven_flash_v2_5:onwK4e9ZLuTAKqWW03F9 --source raw --el-normalization on --out audio/raw-norm-on/el-flash-v2-5-daniel

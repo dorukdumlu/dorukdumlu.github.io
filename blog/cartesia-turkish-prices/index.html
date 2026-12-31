@@ -28,7 +28,7 @@
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
 <h1 class="ttl">Cartesia read a two-decimal Turkish price like a price once in 14 tries</h1>
-<div class="ax open1"><p class="side"><span>Text to speech</span><time datetime="2026-12-21">21&nbsp;December 2026</time><span>5&nbsp;min</span></p><p>Cartesia sonic-3 read Turkish prices with two decimals the way a Turkish speaker would in 1&nbsp;of&nbsp;14 syntheses, and “249,90” in none of 8. Spelled out as “249&nbsp;lira 90&nbsp;kuruş” or in words, the price was read right in 4&nbsp;of&nbsp;4. The word timestamps I had set out to check were within a few tens of milliseconds of two reference models.</p></div>
+<div class="ax open1"><p class="side"><span>Text to speech</span><time datetime="2026-12-21">21&nbsp;December 2026</time><span>6&nbsp;min</span></p><p>Cartesia sonic-3 read Turkish prices with two decimals the way a Turkish speaker would in 1&nbsp;of&nbsp;14 syntheses, and “249,90” in none of 8. Spelled out as “249&nbsp;lira 90&nbsp;kuruş” or in words, the price was read right in 4&nbsp;of&nbsp;4. At the median, the word timestamps I had set out to check were within a few tens of milliseconds of two reference models.</p></div>
 <figure class="tg ax" style="--z:1" data-at="0.0">
 <div class="sc"><div class="ar" style="--w:1">
 <div class="tk" data-take="0" data-src="/assets/audio/cartesia-prices/249-90-virgul.wav" data-t0="1.31" data-d="1.662" style="--d:1.662">
@@ -202,9 +202,9 @@ gap is Whisper putting starts 80 to 110&nbsp;ms earlier than the other two, on a
 agree better, and Cartesia sits 10 to 30&nbsp;ms outside their gap: 36 and 53&nbsp;ms against 25&nbsp;ms at the median.</p>
 <p>So Cartesia’s Turkish timestamps are within a few tens of milliseconds of two models. I cannot say which of
 the three is closest to the real boundary.</p>
-<p>LiveKit uses these timestamps to work out how much of the agent’s reply the user heard before they cut in.
-An error of a few tens of milliseconds is much shorter than a word. It moves that cut only when the user
-interrupts right at a word boundary.</p>
+<p>With <code>use_tts_aligned_transcript</code> on (it is off by default), LiveKit uses these timestamps to work out how
+much of the agent’s reply the user heard before they cut in. An error of a few tens of milliseconds is much
+shorter than a word. It moves that cut only when the user interrupts right at a word boundary.</p>
 <h2 id="normalized-timestamps-break-livekits-word-matching-on-numbers">Normalized timestamps break LiveKit’s word matching on numbers</h2>
 <p>The LiveKit plugin matches each word Cartesia returns against the text it sent, with <code class="k">sent.find(word)</code>. At the
 first word it cannot find, it stops matching for the rest of that segment.</p>
@@ -212,15 +212,16 @@ first word it cannot find, it stops matching for the rest of that segment.</p>
 <code>use_normalized_timestamps=True</code> it returns the spoken form instead: “on dört otuz’da” for “14:30’da”,
 “doktor” for “Dr.”. Matching then broke in 9&nbsp;of&nbsp;40&nbsp;sentences, and every one of the 9 had a number or an
 abbreviation.</p>
-<p>The user can see the result. Running the real plugin on 5&nbsp;sentences, the word before the first unmatched one
-lost its space in 3&nbsp;of the 4 that changed. The agent transcript read “<span lang="tr">Toplantıon dört otuz’da başlayacak…</span>”. It
-happens in English too: “Your total istwo hundred and forty nine dollars…”. The option is off by default, and
-I have a fix open as <a href="https://github.com/livekit/agents/pull/9088">livekit/agents#9088</a>.</p>
+<p>With <code>use_tts_aligned_transcript</code> on, the user can see the result. Running the real plugin on 5&nbsp;sentences,
+the word before the first unmatched one lost its space in 3&nbsp;of the 4 that changed. The agent transcript read
+“<span lang="tr">Toplantıon dört otuz’da başlayacak…</span>”. It happens in English too: “Your total istwo hundred and forty nine
+dollars…”. Both options are off by default, and I have a fix open as
+<a href="https://github.com/livekit/agents/pull/9088">livekit/agents#9088</a>.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li>One model (sonic-3), one voice (<code>fa7bfcdc-603c-4bf1-a600-a371400d2f8c</code>), API version 2025-&#8288;04-&#8288;16,
-  synthesized on 2026-&#8288;12-&#8288;08. The English glued-&#8288;word examples used another voice. Other voices or a later
-  model may read prices differently.</li>
+  synthesized on 2026-&#8288;12-&#8288;08. The English glued-&#8288;word examples used another voice. Other voices may read
+  prices differently. So may Cartesia’s newer models, sonic-&#8288;3.5 and sonic-&#8288;3.6, which I did not test.</li>
 <li>I listened to the prices myself. One listener, and I knew what each line should say.</li>
 <li>The timing references are two models, not a person. I tried to judge word edges by ear from short clips
   and could not. The numbers say how close Cartesia is to those models, not to the real boundary.</li>
@@ -231,7 +232,11 @@ I have a fix open as <a href="https://github.com/livekit/agents/pull/9088">livek
 </ul>
 <h2 id="reproduce">Reproduce</h2>
 <pre class="l"><code class="language-bash">cd cartesia
-python measure.py report   # rebuilds the timing tables from the saved files, no key or audio needed
+export PYTHONIOENCODING=utf-8   # the scripts print Turkish letters
+
+# no key or audio needed: rebuilds out/report.md (Cartesia vs MMS on 189 words, LiveKit matching)
+python measure.py report
+# the 174-word table above is saved in out/second_ref.md; rebuilding it needs the audio
 
 # the full run: the scripts skip a sentence that has a saved .json, so remove those first
 rm out/default/*.json out/normalized/*.json out-money/*.json

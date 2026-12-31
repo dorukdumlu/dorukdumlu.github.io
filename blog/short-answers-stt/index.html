@@ -41,7 +41,7 @@
 <li><a href="#the-test-set">The test set</a></li>
 <li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120&nbsp;clips</a></li>
 <li><a href="#33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</a></li>
-<li><a href="#the-wrong-values-are-dropped-words">The wrong values are dropped words</a></li>
+<li><a href="#four-of-googles-seven-wrong-values-are-dropped-words">Four of Google’s seven wrong values are dropped words</a></li>
 <li><a href="#252-other-voices-one-word-each">252 other voices, one word each</a></li>
 <li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57&nbsp;seconds after the audio</a></li>
 <li><a href="#what-i-would-ship">What I would ship</a></li>
@@ -54,7 +54,7 @@
 <li><a href="#the-test-set">The test set</a></li>
 <li><a href="#four-recognizers-on-the-same-120-clips">Four recognizers on the same 120&nbsp;clips</a></li>
 <li><a href="#33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</a></li>
-<li><a href="#the-wrong-values-are-dropped-words">The wrong values are dropped words</a></li>
+<li><a href="#four-of-googles-seven-wrong-values-are-dropped-words">Four of Google’s seven wrong values are dropped words</a></li>
 <li><a href="#252-other-voices-one-word-each">252 other voices, one word each</a></li>
 <li><a href="#streaming-gave-the-same-transcripts-057-seconds-after-the-audio">Streaming gave the same transcripts, 0.57&nbsp;seconds after the audio</a></li>
 <li><a href="#what-i-would-ship">What I would ship</a></li>
@@ -75,6 +75,9 @@ to a voice agent. So I read 120&nbsp;answers into a laptop microphone and counte
 <p>From the text, the reader got 113&nbsp;of&nbsp;120. From the transcripts it got between 68 and 97, and the 97 is
 Google <code class="k">chirp_3</code> with the hints. The mistakes that worry me are the ones that look like good answers. I
 said “on iki” (<em>twelve</em>), the transcript said “2”, and the reader had no reason to doubt it.</p>
+<p><strong>Corrected on 31&nbsp;December 2026, after publishing.</strong> Where this post says Scribe v1, I sent ElevenLabs the
+model name <code class="k">scribe_v1</code>. Its <a href="https://elevenlabs.io/docs/changelog/2026/11/30">changelog</a> of 30&nbsp;November 2026
+says requests with that name are transcribed by <code class="k">scribe_v3</code>, so those results are probably Scribe v3.</p>
 <h2 id="the-test-set">The test set</h2>
 <p>The agent asks six kinds of question. They are consent, a count (“how many glasses a day”), a choice from
 a list, a score from 0 to 10, a clock time, and a drink. I have 720 written answers to those questions, each
@@ -181,8 +184,8 @@ on 4.</p>
 list word for word. The hints made 8&nbsp;answers right that plain <code class="k">chirp_3</code> missed and lost 3 that it had. On
 120&nbsp;clips that difference could be chance. The 252 other voices below are a bigger test.</p>
 <h2 id="33-fewer-word-errors-bought-one-more-answer">33 fewer word errors bought one more answer</h2>
-<p>Scribe v2 has a much lower word error rate than Scribe v1: 114&nbsp;of&nbsp;387&nbsp;words wrong against 147&nbsp;of&nbsp;387. It
-read 78&nbsp;answers where v1 read 77. It got 12 that v1 missed, and missed 11 that v1 got.</p>
+<p>The Scribe v2 row has a much lower word error rate than the Scribe v1 row: 114&nbsp;of&nbsp;387&nbsp;words wrong against
+147&nbsp;of&nbsp;387. It read 78&nbsp;answers where v1 read 77. It got 12 that v1 missed, and missed 11 that v1 got.</p>
 <p>The six rows come out in the same order by word error rate and by answers read, so the rate picked the
 right winner here. It did not say how much a survey gains. By wrong values the order changes: Scribe v1
 has 7, the same as Google with hints, and v2 has 9. Those counts are too small to rank anything.</p>
@@ -252,7 +255,7 @@ again. That costs a turn, and Scribe v2 needed 33 re-asks.</p>
 it later</em>). Scribe v2 wrote “Yok yok sorun yok efendim” (<em>no, no, no problem</em>), and the reader took it as a
 yes. Whisper large-v3 wrote “Aynen.” (<em>exactly</em>) for “<span lang="tr">hayır</span>” (<em>no</em>), and that became a yes too. 18&nbsp;of the
 120&nbsp;clips are consent answers, and Google gave no wrong value on them.</p>
-<h2 id="the-wrong-values-are-dropped-words">The wrong values are dropped words</h2>
+<h2 id="four-of-googles-seven-wrong-values-are-dropped-words">Four of Google’s seven wrong values are dropped words</h2>
 <p>The dangerous failure is a transcript that still parses. Google with hints gave 7 wrong values. Two of
 them are the reader’s own mistakes, wrong on the written text too. The other 5 are these:</p>
 <figure class="lost"><div class="hd"><span>I said</span><span>chirp_3 wrote</span><span>the reader took</span></div><div><span class="hu"><b lang="tr"><u>on</u> iki</b><small>twelve</small></span><span lang="tr">2</span><span class="x"><b>2</b><small>instead of 12</small></span></div><div><span class="hu"><b lang="tr"><u>on</u> on beş bardak</b><small>ten to fifteen glasses</small></span><span lang="tr">15 bardak</span><span class="x"><b>15</b><small>instead of “10 to 15”</small></span></div><div><span class="hu"><b lang="tr"><u>gece</u> on birde</b><small>at eleven at night</small></span><span lang="tr">11’den</span><span class="x"><b>11:00</b><small>instead of 23:00</small></span></div><div><span class="hu"><b lang="tr"><u>on</u> birde</b><small>at eleven</small></span><span lang="tr">1’den</span><span class="x"><b>1:00</b><small>instead of 11:00</small></span></div><div><span class="hu"><b lang="tr">günde onu bulur</b><small>it comes to ten a day</small></span><span lang="tr">Günde 10’u bulur.</span><span class="x"><b>10</b><small>with no “did you say ten”</small></span></div>
@@ -266,8 +269,8 @@ The reader now takes a written clock followed by “var” as minutes to the hou
 clips, so the table above is after it, and the clips are development data from here on.</p>
 <h2 id="252-other-voices-one-word-each">252 other voices, one word each</h2>
 <p>One speaker is one voice. I could not record other people, so I took single words from the Multilingual
-Spoken Words Corpus. Its Turkish test split has eleven number words, “evet”, “<span lang="tr">hayır</span>”, “onu” and “ona” as
-one-second clips cut out of Common Voice sentences. I took at most 40&nbsp;clips a word: 380&nbsp;clips from 252
+Spoken Words Corpus. From its Turkish test split I used eleven number words, “evet”, “<span lang="tr">hayır</span>”, “onu” and
+“ona”, as one-second clips cut out of Common Voice sentences. I took at most 40&nbsp;clips a word: 380&nbsp;clips from 252
 speakers.</p>
 <div class="table st"><table role="table">
 <thead role="rowgroup">
@@ -319,19 +322,20 @@ Whisper, and says nothing about Scribe or about the word my own recordings were 
 call, in 100&nbsp;ms chunks at real-time speed, with the same hints. 119&nbsp;of the 120 transcripts were identical
 to batch, and the other differed by a full stop.</p>
 <p>On 40&nbsp;of the clips I timed the final transcript from the moment the last chunk was sent and the stream
-closed. The median was 0.57&nbsp;seconds and the slowest was 0.66. That is the recognizer’s share of the
-agent’s reply time when the agent’s own speech detector ends the turn. With a detector in front, a short
-“evet” took a median of 1.3&nbsp;seconds in <a href="/blog/asr-nonspeech-streaming/">an earlier test</a>.</p>
+closed. The median was 0.57&nbsp;seconds and the slowest was 0.66, with no phrase hints in that run. That is the
+recognizer’s share of the agent’s reply time when the agent’s own speech detector ends the turn. With a
+detector in front, a yes-answer took a median of 1.3&nbsp;seconds in
+<a href="/blog/asr-nonspeech-streaming/">an earlier test</a>.</p>
 <h2 id="what-i-would-ship">What I would ship</h2>
 <ul>
 <li><strong>Recognizer:</strong> <code class="k">chirp_3</code>, streaming, with the phrase list. Not Whisper for this: turbo gave 15 wrong
   values of 120 and large-v3 gave 10.</li>
-<li><strong>Confirm every number and time.</strong> “<span lang="tr">Akşam on birde, doğru mu?</span>” The 5 dropped-word errors above all
+<li><strong>Confirm every number and time.</strong> “<span lang="tr">Akşam on birde, doğru mu?</span>” The 5 recognizer errors above all
   parse cleanly, so only the speaker can catch them.</li>
 <li><strong>Keep “onu” unclear.</strong> The reader asks “On mu dediniz?” when it sees “onu” in a score answer. Of the
   22&nbsp;clips with “onu”, the word survived in 12 through <code class="k">chirp_3</code> with hints and in 13 through Scribe v2.</li>
-<li><strong>Score recognizers on the answers.</strong> Word error rate got the order right and hid that Scribe v2 was
-  hardly better than v1 for this survey.</li>
+<li><strong>Score recognizers on the answers.</strong> Word error rate got the order right and hid that the two Scribe
+  rows were one answer apart for this survey.</li>
 </ul>
 <h2 id="the-demo-runs-on-this">The demo runs on this</h2>
 <p>I put the result into <a href="/work/voice-demo/">a demo you can talk to</a>: four questions about tea and coffee, in
@@ -362,8 +366,8 @@ what you said and what it wrote.</p>
 <li>The written answers and their labels were produced by model agents, not by survey respondents. I
   audited the labels of the first 420 and changed 4.</li>
 <li>The reader was changed after seeing these transcripts (the clock fix above and digit forms such as
-  “7 buçuk”). The counts are after those changes. On 300 written answers it had never seen, its first run
-  got 263 right and 9 wrong.</li>
+  “7 buçuk”). The counts are after those changes. On 208 written answers it had never seen, its first run
+  got 171 right and 9 wrong.</li>
 <li>Nothing here measures what happens after the confirm question: how many wrong values a caller lets
   through, and how many turns a survey takes.</li>
 <li>The 0.57&nbsp;seconds includes the network from Istanbul to Google’s <code class="k">eu</code> endpoint and no speech detector.</li>
@@ -377,18 +381,22 @@ shares of the 120&nbsp;answers, and the table above has the counts:</p>
 </code></pre>
 <p>The recordings are my voice and are not in it. <code class="k">bench/record.py</code> records the same 120&nbsp;answers from any
 speaker.</p>
-<pre class="l"><code class="language-bash">export PYTHONPATH=.   # transcribe.py does not find the survey package without it
+<pre class="l"><code class="language-bash">python -m pip install numpy soundfile sounddevice google-cloud-speech google-cloud-texttospeech requests
+# the Google runs use your default credentials, the Scribe run reads ELEVENLABS_API_KEY
+export PYTHONPATH=.   # transcribe.py does not find the survey package without it
 python -X utf8 bench/record.py --speaker &lt;name&gt; --n 120
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices human-&lt;name&gt;
 python -X utf8 bench/transcribe.py google-chirp3-stream --voices human-&lt;name&gt;
 SCRIBE_MODEL=scribe_v2 python -X utf8 bench/transcribe.py elevenlabs-scribe --voices human-&lt;name&gt;
 python -X utf8 bench/score.py google-chirp3-hints elevenlabs-scribe --voice human-&lt;name&gt; --show 20
 python -X utf8 bench/mswc.py build   # after unpacking the MSWC Turkish test split, see the file's header
+# lines already in the output file are skipped, so take my 380 out first
+sed -i.bak '/&quot;voice&quot;: &quot;mswc&quot;/d' bench/out/google-chirp3-hints.jsonl
 python -X utf8 bench/transcribe.py google-chirp3-hints --voices mswc
 python -X utf8 bench/mswc.py report google-chirp3-hints
 </code></pre>
 <p>Repository: <a href="https://github.com/dorukdumlu/turkce-cevap">turkce-cevap</a>, commit 54e0078. Google runs: Speech-to-Text v2, <code class="k">tr-TR</code>, recognizer <code class="k">_</code>,
-<code class="k">chirp_3</code> on the <code class="k">eu</code> endpoint. ElevenLabs runs: <code class="k">scribe_v1</code> and <code class="k">scribe_v2</code>, <code class="k">language_code=tur</code>,
+<code class="k">chirp_3</code> on the <code class="k">eu</code> endpoint. ElevenLabs runs: requested as <code class="k">scribe_v1</code> and <code class="k">scribe_v2</code>, <code class="k">language_code=tur</code>,
 <code class="k">tag_audio_events</code> on. Whisper: faster-whisper, beam 5. All on 17 and 18&nbsp;December 2026.</p>
 </article>
 </div>

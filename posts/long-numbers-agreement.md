@@ -19,6 +19,8 @@ notes:
   - The agreed errors are AJ_eYDCXYaZLE4p_U010 (price) and AJ_79VjzfTwjKGZ_U014, reference 78346102, six systems 78346502. Doruk listened on 2026-12-23 and hears 78 34 61 02.
   - Second reader, scripts/replicate.py, gives 149 of 172 for Deepgram and for Soniox, and 128 of 130 for the pair. It has the same correction.
   - Turn level and number level differ. Deepgram has 148 of 167 numbers and 142 of 162 turns.
+  - Corrected on 2026-12-31. In 6 turns both have the long number by the rule in score.py and agreement.py misses Soniox. They are AJ_a6AXugecLiLt_U006, AJ_uzEgKXwwPUTU_U005 and U007, AJ_ZVqnNsPNP5MQ_U006, AJ_ojSw3mxMnG8Z_U004 (challenging), AJ_SxasfgTMUAZS_U008 (standard).
+  - The committed scoring has 0 flipped pairs (out/tables_registered.txt). Without the four turns in REFS it is 109 against 121 of 163, interval 0.0 to 15.0 points.
   - Dataset CC BY 4.0, code and outputs MIT. Role cards are fictional according to the dataset card.
 related:
   - same-words-two-numbers
@@ -30,8 +32,8 @@ A caller on a phone line reads out a customer number: "iki yüz kırk bir sekiz 
 forty-one, eight hundred six*). That is 241806. Soniox writes "241.800". OpenAI writes "241 816". Both have
 six digits, so a length check lets them through, and both could be somebody else's account.
 
-Deepgram got that number right, and so did four other systems. An agent with one recognizer cannot tell
-which case it is in. It has a six-digit number and no reason to doubt it.
+Deepgram got that number right, and so did four other systems. An agent with one recognizer cannot tell from
+the text which case it is in. It has a six-digit number that looks fine.
 
 I scored eight recognizers on 167 long numbers from Turkish phone calls. Soniox and Deepgram were the best of
 them, with 148 right each. Then I looked at what happens when two systems write the same number. Those two
@@ -40,6 +42,10 @@ did that in 128 turns, and the number was right in 126 of them.
 **Corrected on 23 December 2026, after publishing.** This post first said 152 for Deepgram, 146 for Soniox and
 127 of 128 for the pair. It also said that word error rate was good enough for choosing a system. My number
 reader had picked the wrong one of two numbers that share [the same words](#the-same-words-two-numbers).
+
+**Corrected on 31 December 2026, after publishing.** This post said that an agent would ask again in more than
+half of the turns on noisy calls, 22 of 41. In 5 of those 22 both systems had the long number right, so it is
+17 of 41.
 
 In [an earlier post](/blog/phone-asr-agreement/), two Whisper models agreed on clips where I could not tell
 what the caller said. I suggested checking with a model from another family, on the evidence of 51 clips.
@@ -75,9 +81,12 @@ order, with nothing added. How it is written does not matter: "beş yüz yirmi y
 
 Word error rate finds the best systems here: the three with the lowest rate also have the most long numbers
 right. It fails for one pair. Whisper has a higher word error rate than Speechmatics and gets 15 more long
-numbers right. When I resampled the calls, the 95% interval for that difference was 2 to 16 points. The rule I
-had committed says one such pair is enough to say that word error rate hides number errors. OpenAI and
-AssemblyAI trade places too, but I cannot tell that difference from chance.
+numbers right. When I resampled the calls, the 95% interval for that difference was 2 to 16 points.
+
+The rule I had committed says one such pair is enough to say that word error rate hides number errors. With the
+scoring I first committed, no pair passed. This one passes only since the correction of 23 December, and without
+the four transcripts I decided by hand its interval starts at zero. OpenAI and AssemblyAI trade places too, but I
+cannot tell that difference from chance.
 
 Word error rate also cannot say which number is wrong. Neither can a length check. Of the 261 long numbers
 that the eight systems got wrong, 107 had the right number of digits. For Deepgram it was 11 of 19.
@@ -99,7 +108,8 @@ The 95% interval for 126 of 128 is 94.5% to 99.6%. For Deepgram alone, 142 of 16
 
 The price is asking again. In 43 turns at least one of the two wrote a long number and the other did not
 match it. Deepgram was right in 16 of those 43 and Soniox in 11, so in 27 turns the caller would repeat a
-number that one system already had.
+number that one system already had. In 6 of those 27 both had it. My count missed Soniox's because of how it
+wrote an amount or a date, like "2.847,63 TL".
 
 There were two agreed errors.
 
@@ -131,8 +141,9 @@ asked for things that are hard to say over a phone. 41 of the 162 turns come fro
 | Challenging | 41 | 19 | 17 |
 
 17 of 19 is too few to be a rate. The larger effect is in the other column: on the hard calls the two did not
-agree in 22 of 41 turns. An agent that asks again more than half of the time needs another way to get the number, such as
-the phone's keypad.
+agree in 22 of 41 turns. In 5 of those 22 both had the long number right and only Soniox's way of writing an
+amount or a date kept them apart. That leaves 17 of 41. An agent that asks again that often needs another way to
+get the number, such as the phone's keypad.
 
 ## Compare digits, not text
 
@@ -158,8 +169,9 @@ Soniox groups digits. If one of them comes back wrong, two recognizers that hear
 ## The same words, two numbers
 
 I found one more fault only after publishing this post. "Yedi yüz yirmi dört yüz elli üç" is 720 453 or
-724 153. The words are the same, and what tells them apart is where the caller pauses. My reader always took the
-longest number, 724153, in the transcript too.
+724 153. The words are the same. The caller's pause often tells them apart, but
+[not always](/blog/same-words-two-numbers/). My reader always took the longest number, 724153, in the transcript
+too.
 
 If you ignore commas, 21 of the 162 turns have words like these. In 6 of them the longest number is the wrong one,
 and one of the six is the chicken price above. Until 24 December 2026 this post said 14, because my script had skipped
@@ -168,10 +180,10 @@ seven turns with a comma after the units.
 In another of the six, the caller had said "yedi yüz yirmi" on its own two turns earlier, so it is 720. All five systems that write
 digits had it right, and I had counted all five as wrong.
 
-Deepgram wrote words here. In 4 turns those words fit the right number, but a parser that takes the longest
-number gets another one. Every word is correct, so word error rate does not show it. A system that writes digits
-has to choose as well, and it can choose wrong. For "beş yüz üç, yüz yetmiş iki", which is 503172, Soniox wrote
-"500'ü 372".
+Deepgram wrote words here. In 4 turns those words fit the number I scored against, but a parser that takes the
+longest number gets another one. One of the 4 is the chicken price, where no long number is right. Every word is
+correct, so word error rate does not show it. A system that writes digits has to choose as well, and it can choose
+wrong. For "beş yüz üç, yüz yetmiş iki", which is 503172, Soniox wrote "500'ü 372".
 
 Agreement does not help when both systems write words. Deepgram and Speechmatics wrote the same number words
 in 9 turns where two numbers fit.
@@ -200,7 +212,11 @@ intervals for the pairs treat turns as independent. The real ones are probably w
 Role cards repeat. The 167 long numbers are 90 different ones, and the 126 right turns hold 72.
 
 Each system got a whole recorded turn as a file, on 16 or 17 December 2026. A live agent uses streaming models,
-which can behave differently. I did not test any.
+which can behave differently. I did not test any for this post. In [a later one](/blog/count-the-digits/) I
+streamed the turns with long numbers to Deepgram.
+
+Soniox and Deepgram can also return confidence scores. The published outputs hold only text, so I could not test
+whether a low score would catch the same errors.
 
 I listened to one clip, the misheard 78346102. In 2 of the 162 turns, five or more systems wrote the same number
 and the transcript has another. That clip is one of the two, and its transcript was right. I have not checked

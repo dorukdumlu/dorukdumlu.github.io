@@ -8,7 +8,7 @@ went_in: 0718 | a verification code, read aloud
 came_out: [wrong] sinks | all a recognizer heard
 hear: /assets/audio/tts-numbers/el-0718-default.wav | 1.950 | 0 1.95 | Hear the code 0718 | all a recognizer heard was “sinks”
 summary: I sent the lines a Turkish bank's voice agent would say, digits included, to ElevenLabs, Google, Cartesia and Piper. ElevenLabs Flash v2.5 got most of them wrong by default, and one setting fixes nearly all of those. Google has another problem: it reads a number before a full stop as an ordinal.
-description: ElevenLabs Flash v2.5 read the numbers in 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads "1250." as "1250th".
+description: ElevenLabs Flash v2.5 read 23 of 67 Turkish banking lines right by default, 64 with one setting. Google reads "1250." as "1250th".
 related_prs:
 blocked:
 notes:
@@ -42,8 +42,8 @@ them, with digits and symbols, and checked what came out.
 
 I reused the 67 lines from my [normalizer benchmark](https://github.com/dorukdumlu/tr-tts-norm-bench). They
 are things a bank or insurer's agent says: dates, verification codes, phone numbers, IBANs, times, rates,
-amounts and ordinals. A few are controls, with a plain number in a plain sentence. Each line comes with the
-readings I accept.
+amounts and ordinals. A few are controls: plain sentences, most with a plain number. Five of the 67 lines have
+no number at all, and they count as right for every voice. Each line comes with the readings I accept.
 
 Each line went to the TTS in up to five forms. "As written" is the line with its digits. "Spoken" is my
 accepted reading, already in words. The other three are what three open-source Turkish normalizers make of the
@@ -74,8 +74,12 @@ The numbers in brackets also accept a decimal read without "virgül" (*comma*), 
 for `34,75`. People say prices that way, but my list of accepted readings does not include it.
 
 Three readings my scorer rejects are in the table as right. Google reads the IBAN and the policy number
-`2024-118734` in pairs of digits, and ElevenLabs with `"on"` reads the IBAN in groups of three. I checked them
-digit by digit, and the values are correct. That is 2 lines on each Google row and 1 on ElevenLabs `"on"`.
+`2024-118734` in pairs of digits. ElevenLabs with `"on"` reads some groups of the IBAN as thousands, such as
+"iki bin üç yüz kırk beş" for 2345. I checked them digit by digit, and the values are correct. That is 2 lines on each
+Google row and 1 on ElevenLabs `"on"`.
+
+I did not do this for the other rows. Piper reads the IBAN almost the same way as ElevenLabs with `"on"`, and
+Cartesia reads two phone numbers with every digit right. Those three lines still count as misses.
 
 ## ElevenLabs: the default gets 23 of 67
 
@@ -86,8 +90,10 @@ With default settings, Flash v2.5 got 23 of 67 lines right (95% interval 24–46
 default reads well: all five ordinals, `%15` and `14:45`. Written the other way round, `15%` failed.
 
 A recogniser can be wrong, so I listened to 15 of the 44 misses, picked at random. In none of them did I hear
-the right number (0 of 15, 0–20%). Three said a wrong number. One was a plain control sentence: "1.250 kişi" came out as "bir birki yüz elli
-kişi". The other 12 were too garbled to make out a number at all, two more controls among them.
+a reading I accept (0 of 15, 0–20%). Three said a number I could make out. One of them, "sıfır elli TL" for
+`0,50 TL`, is a line the brackets count as right. Another was a plain control sentence: "1.250 kişi" came out
+as "bir birki yüz elli kişi". The other 12 were too garbled to make out a number at all, two more controls
+among them.
 
 <!-- figure: tts-numbers-code -->
 
@@ -99,7 +105,8 @@ enabled by default for all TTS models". The [models page](https://elevenlabs.io/
 lines fit the models page.
 
 With `"on"`, the same voice got 64 of 67 (88–98%). The three it still missed are times
-read with the zeros spoken, such as "sıfır dokuz sıfır sıfır" for 09:00.
+read with the zeros spoken, such as "sıfır dokuz sıfır sıfır" for 09:00. On the lines with a number, it got
+59 of 62 (87–98%), against 18 of 62 by default (19–41%).
 
 Turning it on costs little time. On lines with numbers, the first audio came 59 ms later over HTTP and 42 ms later over
 the WebSocket. Those are medians, 50 and 40 pairs of requests, with `auto` at 202 and 326 ms. On lines without
@@ -134,7 +141,8 @@ It is the dot from [One dot, three bugs](../one-dot-three-bugs/index.html), at t
 There, a sentence splitter took the dot in "3." for the end of a sentence. Here, the end of a sentence gets read
 as "3.".
 
-I reported it to Google as [issue 599361209](https://issuetracker.google.com/issues/599361209).
+I reported it to Google as [issue 599361209](https://issuetracker.google.com/issues/599361209). Google asked whether I
+had tried Gemini-TTS or SSML, and closed the issue a week later because I had not answered.
 
 ## Cartesia and Piper
 
@@ -215,11 +223,15 @@ directly, not through either framework.
 - "Right" means what two recognisers wrote down. Both score 67 of 67 on the spelled-out readings, but they can
   still mishear a line that is badly spoken. I listened to 15 random ElevenLabs misses, and to none of the misses
   from the other services.
-- The 8 kHz phone band is harder than the 16 or 24 kHz the TTS produces. It is the same for every column.
+- The 8 kHz phone band is harder than the 16 to 24 kHz the TTS produces. It is the same for every column.
 - My scorer does not accept every correct reading. I added three by hand, listed above.
 - Tested in December 2026. These services change their models without changing the model name.
 
 ## Reproduce
+
+Scoring the saved transcripts needs only Python. Making new ones needs librosa, soundfile, requests,
+python-dotenv, websockets, google-cloud-texttospeech, faster-whisper and balbal, plus piper-tts for the Piper
+row, on Python 3.11 or 3.12. The Whisper step is set to run on a CUDA GPU.
 
 ```bash
 python asr/synth_input.py --voice tr-TR-Standard-A --source raw --out audio/raw/google-standard-a

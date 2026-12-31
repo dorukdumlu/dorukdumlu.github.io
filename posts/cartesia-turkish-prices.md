@@ -6,7 +6,7 @@ status: published
 part: Text to speech
 went_in: 249,90 lira
 came_out: … <i class="x">virgül dokuz</i> lira | … <i class="x">point nine</i> lira
-summary: Cartesia sonic-3 read Turkish prices with two decimals the way a Turkish speaker would in 1 of 14 syntheses, and "249,90" in none of 8. Spelled out as "249 lira 90 kuruş" or in words, the price was read right in 4 of 4. The word timestamps I had set out to check were within a few tens of milliseconds of two reference models.
+summary: Cartesia sonic-3 read Turkish prices with two decimals the way a Turkish speaker would in 1 of 14 syntheses, and "249,90" in none of 8. Spelled out as "249 lira 90 kuruş" or in words, the price was read right in 4 of 4. At the median, the word timestamps I had set out to check were within a few tens of milliseconds of two reference models.
 description: Cartesia sonic-3 read two-decimal Turkish prices right in 1 of 14 tries, spelled-out prices in 4 of 4. Its word timestamps are close to two reference models.
 related_prs:
   - livekit/agents#6735
@@ -100,9 +100,9 @@ agree better, and Cartesia sits 10 to 30 ms outside their gap: 36 and 53 ms agai
 So Cartesia's Turkish timestamps are within a few tens of milliseconds of two models. I cannot say which of
 the three is closest to the real boundary.
 
-LiveKit uses these timestamps to work out how much of the agent's reply the user heard before they cut in.
-An error of a few tens of milliseconds is much shorter than a word. It moves that cut only when the user
-interrupts right at a word boundary.
+With `use_tts_aligned_transcript` on (it is off by default), LiveKit uses these timestamps to work out how
+much of the agent's reply the user heard before they cut in. An error of a few tens of milliseconds is much
+shorter than a word. It moves that cut only when the user interrupts right at a word boundary.
 
 ## Normalized timestamps break LiveKit's word matching on numbers
 
@@ -114,16 +114,17 @@ By default Cartesia returns the words as they were written, and all 40 sentences
 "doktor" for "Dr.". Matching then broke in 9 of 40 sentences, and every one of the 9 had a number or an
 abbreviation.
 
-The user can see the result. Running the real plugin on 5 sentences, the word before the first unmatched one
-lost its space in 3 of the 4 that changed. The agent transcript read "Toplantıon dört otuz'da başlayacak…". It
-happens in English too: "Your total istwo hundred and forty nine dollars…". The option is off by default, and
-I have a fix open as [livekit/agents#9088](https://github.com/livekit/agents/pull/9088).
+With `use_tts_aligned_transcript` on, the user can see the result. Running the real plugin on 5 sentences,
+the word before the first unmatched one lost its space in 3 of the 4 that changed. The agent transcript read
+"Toplantıon dört otuz'da başlayacak…". It happens in English too: "Your total istwo hundred and forty nine
+dollars…". Both options are off by default, and I have a fix open as
+[livekit/agents#9088](https://github.com/livekit/agents/pull/9088).
 
 ## Limits
 
 - One model (sonic-3), one voice (`fa7bfcdc-603c-4bf1-a600-a371400d2f8c`), API version 2025-04-16,
-  synthesized on 2026-12-08. The English glued-word examples used another voice. Other voices or a later
-  model may read prices differently.
+  synthesized on 2026-12-08. The English glued-word examples used another voice. Other voices may read
+  prices differently. So may Cartesia's newer models, sonic-3.5 and sonic-3.6, which I did not test.
 - I listened to the prices myself. One listener, and I knew what each line should say.
 - The timing references are two models, not a person. I tried to judge word edges by ear from short clips
   and could not. The numbers say how close Cartesia is to those models, not to the real boundary.
@@ -136,7 +137,11 @@ I have a fix open as [livekit/agents#9088](https://github.com/livekit/agents/pul
 
 ```bash
 cd cartesia
-python measure.py report   # rebuilds the timing tables from the saved files, no key or audio needed
+export PYTHONIOENCODING=utf-8   # the scripts print Turkish letters
+
+# no key or audio needed: rebuilds out/report.md (Cartesia vs MMS on 189 words, LiveKit matching)
+python measure.py report
+# the 174-word table above is saved in out/second_ref.md; rebuilding it needs the audio
 
 # the full run: the scripts skip a sentence that has a saved .json, so remove those first
 rm out/default/*.json out/normalized/*.json out-money/*.json

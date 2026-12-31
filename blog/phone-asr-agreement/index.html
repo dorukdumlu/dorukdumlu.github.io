@@ -28,7 +28,7 @@
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
 <h1 class="ttl">Two Whisper models agreeing is not a label on phone audio</h1>
-<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2026-12-08">8&nbsp;December 2026</time><span>6&nbsp;min</span></p><p>I labelled Turkish phone-call answers automatically, most of them because two Whisper models agreed. In a random check of 30 labels, 3 were clips where I could not tell what the caller said. The two models had agreed on 2&nbsp;of the 3, and a wav2vec2 model agreed with neither.</p></div>
+<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2026-12-08">8&nbsp;December 2026</time><span>6&nbsp;min</span></p><p>I labelled Turkish phone-call answers automatically, most of them because two Whisper models agreed. In a random check of 30 labels, 3 were clips where I could not tell what the caller said. The two models had agreed on 2&nbsp;of the 3. By my parser a wav2vec2 model agreed with neither, but on one of the 3 its raw text contains “evet”.</p></div>
 <figure class="gr m" style="--c:auto" lang="tr">
 <div class="rw ax"><em class="side" lang="en">one Whisper model</em><div class="cl"><span><i class="q0">Efendim?</i> Evet <i class="q0">benim. Eğiline.</i><small lang=en>Sorry? Yes, it’s me. (and a word that does not exist)</small></span></div></div>
 <div class="rw ax"><em class="side" lang="en">a second Whisper model</em><div class="cl"><span><i class="q0">Efendim?</i> Evet, <i class="q0">eminim. İyi günler.</i><small lang=en>Sorry? Yes, I’m sure. Good day.</small></span></div></div>
@@ -52,14 +52,17 @@
 <li><a href="#limits">Limits</a></li>
 </ol></details>
 <article>
+<p><strong>Corrected on 31&nbsp;December 2026, after publishing.</strong> This post first said that a wav2vec2 model caught every
+bad label. On one of the 3 unintelligible clips its raw text contains “evet” (<em>yes</em>), glued to another word,
+and my parser had missed it.</p>
 <p>A caller on a phone line answers a voice agent. One Whisper model writes “üç” (<em>three</em>). A second
 Whisper model writes “<span lang="tr">Çok teşekkürler, kendinize iyi bakın.</span>” (<em>“Thanks a lot, take care.”</em>) for the same
 audio. The agent repeats “üç” back, so my labelling rule accepts “üç” as the answer. When I listened to
 the clip, I could not tell what the caller said.</p>
 <p>I was building a small Turkish test set from real phone calls: callers answering a voice agent with
-numbers and yes/no, over a G.711 line at 8&nbsp;kHz. Public Turkish speech data (Common Voice, FLEURS) is
-read speech recorded on microphones. It says little about how a recogniser handles “<span lang="tr">yetmiş beş</span>” on a
-bad mobile connection.</p>
+numbers and yes/no, over a G.711 line at 8&nbsp;kHz. Common Voice Scripted Speech and FLEURS, two public Turkish
+speech sets, are read speech recorded on microphones. They say little about how a recogniser handles
+“<span lang="tr">yetmiş beş</span>” on a bad mobile connection.</p>
 <p>The source was test calls that volunteers made to a voice survey agent between July and December 2026,
 recorded for evaluation alongside its production traffic.
 I transcribed the caller side locally with two models, faster-whisper large-v3-turbo and
@@ -107,8 +110,8 @@ checks the number and the “evet”, so the clips passed. In the third, the mod
 passed on the read-back alone.</p>
 <p>The models had agreed on 26&nbsp;of the 30&nbsp;clips. I could not make out 2&nbsp;of the 26 (8%, Wilson 95% interval 2% to 24%).
 The other 4 had passed on the read-back alone, and I could not make out 1&nbsp;of them.</p>
-<p>This does not mean the labels are wrong. The first caller may well have said 75-&#8288;80. It means nobody
-can check them, and a test set that scores models against them is scoring against a guess.</p>
+<p>This does not mean the labels are wrong. The first caller may well have said 75-&#8288;80. It means I
+cannot check them, and a test set that scores models against them is scoring against a guess.</p>
 <p>Together, 3&nbsp;of&nbsp;30 is 10% (3.5% to 25.6%). Across all 61&nbsp;clips I reviewed, including the disagreements, 7
 of 61 (11%) were unintelligible to me. Another 3 were noise or the agent’s own echo. That leaves the 51
 checked clips used below.</p>
@@ -116,9 +119,9 @@ checked clips used below.</p>
 <p>Both models are Whisper. They share much of their training data and a decoder that prefers to output
 a fluent sentence over silence or noise. So on unclear audio they are likely to make the same guess.
 Agreement between them is not two independent opinions.</p>
-<p>The two models were also not equally good. On the 24&nbsp;clips where they disagreed and I listened, turbo
-had the entity right in 21 and medium in 1. When a strong model and a much weaker one agree, that
-mostly tells you what the strong model already said.</p>
+<p>The two models were also not equally good. On the 24 checked clips outside the random sample,
+mostly ones where the two disagreed, turbo had the entity right in 21 and medium in 1. When a strong
+model and a much weaker one agree, that mostly tells you what the strong model already said.</p>
 <p>The read-back rule has a different problem. The agent repeats what its own recogniser heard, so it
 confirms what the agent understood, not what the caller said. On the third clip there was no clear
 “evet” after the read-back, and silence on an unclear line is not a confirmation.</p>
@@ -133,22 +136,24 @@ turbo got 48.</p>
 <p>As a check on turbo it behaved differently:</p>
 <ul>
 <li>It agreed with turbo on 21&nbsp;clips, and turbo was right on all 21.</li>
-<li>It never agreed with turbo when turbo was wrong (0&nbsp;of&nbsp;3), and it never agreed on any of the 3
+<li>By my parser it never agreed with turbo when turbo was wrong (0&nbsp;of&nbsp;3). Nor did it agree on any of the 3
   unintelligible clips that had passed my rules. On those it wrote fragments such as
-  “efendimevet hemi eyvime” and “<span lang="tr">ıplarlhaggiyanalın bide afka</span>”.</li>
+  “efendimevet hemi eyvime” and “<span lang="tr">ıplarlhaggiyanalın bide afka</span>”. The first fragment starts with “efendim”
+  and “evet” written as one word. My parser missed that “evet”, so on this clip the model may have heard
+  a “yes” too.</li>
 <li>The cost: it disagreed on 27&nbsp;of the 48&nbsp;clips where turbo was right, mostly by producing no number
   or yes/no at all (21&nbsp;of the 27).</li>
 </ul>
-<p>So in this sample, a weak model from another family worked as a strict filter. It caught every bad
-label but sent more than half of the good ones back for human review. The counts are small (21&nbsp;of&nbsp;21,
-0&nbsp;of&nbsp;6), so this is an indication, not a measured rate.</p>
+<p>So in this sample, a weak model from another family worked as a strict filter. By my parser it
+confirmed none of the bad labels, but it sent more than half of the good ones back for human review. The
+counts are small (21&nbsp;of&nbsp;21, 0&nbsp;of&nbsp;6), so this is an indication, not a measured rate.</p>
 <h2 id="what-i-would-do-now">What I would do now</h2>
 <p>For a test set:</p>
 <ul>
 <li>Treat unintelligible audio as its own class instead of trying to label it. On this line it is about
   1&nbsp;clip in 10, and a test set that drops it will overstate accuracy.</li>
-<li>Do not take the second opinion from the same model family. In this data a different family caught
-  what the Whisper pair missed, at the cost of more human review.</li>
+<li>Do not take the second opinion from the same model family. In this data a different family
+  flagged a label that the Whisper pair had let through, at the cost of more human review.</li>
 <li>Have a person listen to a random sample of the automatic labels, every time. Without the 30-clip
   check I would not have known any of this.</li>
 <li>Never score a model against labels that are its own output (here, Whisper models against
@@ -165,10 +170,10 @@ parser, which misses words the model glues together (“efendimevet”). And cli
 model returned nothing were dropped before any of this, so the real share of hard audio is higher
 than what I measured.</p>
 <p>I set out to measure speech recognisers, and the first thing I measured was my own labels. The 3&nbsp;of
-30 will move as the set grows. The reason behind it will not. Two Whisper models share much of their
-training data and the same kind of decoder, so on a bad line they can make the same guess. When they
-agree on a number, check it with a person listening or with a model from another family, not with a
-third Whisper.</p>
+30 will move as the set grows. My explanation, which I have not tested, is that two Whisper models share
+much of their training data and the same kind of decoder. So on a bad line they can make the same guess.
+When they agree on a number, check it with a person listening or with a model from another family, not
+with a third Whisper.</p>
 </article>
 </div>
 </div>

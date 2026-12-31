@@ -39,7 +39,7 @@
 <div class="ax">
 <p class="side"><b>2&nbsp;of&nbsp;3</b><span>stopped, written by Claude Haiku 5.5</span></p>
 <div class="m9" role="img" aria-label="2 of 3 stopped, written by Claude Haiku 5.5"><i></i><i></i><i class="x"></i></div></div>
-<p class="note">One mark for each reading with a wrong number in it. White: the check stopped it. Pink: it went through to the voice.</p>
+<p class="note">One mark for each reading with a wrong number in it. White: the check stopped it. Pink: the check let it through.</p>
 </figure>
 <div class="body ax">
 <nav class="toc side" aria-label="In this post"><div><p>In this post</p><ol>
@@ -245,7 +245,8 @@ accepts what the fallback gets wrong, a pass tells you nothing about the fallbac
 <p><strong>Count what would be spoken.</strong> My check stopped two of Haiku’s three wrong numbers, and one more wrong number would have
 been spoken.</p>
 <p>In my own check, the dot before a capital letter comes next. The rest of the sentence often settles it: Haiku got 49&nbsp;of
-the 50&nbsp;lines right where the rules missed an ordinal.</p>
+the 50&nbsp;lines right where the rules missed an ordinal. Version 0.1.19, released on 28&nbsp;December 2026, already handles some
+phrases, such as “5. Asliye Hukuk Mahkemesi” (<em>“5th Civil Court of First Instance”</em>).</p>
 <h2 id="limits">Limits</h2>
 <p>The rules’ 57 is not a rate for normal text. 55&nbsp;of them are in the half collected around ordinals, and many of those
 lines share a template, such as footballers in the “2.&nbsp;Lig”. I had also run an earlier version of the check on that half
@@ -253,9 +254,11 @@ while I wrote its ordinal test. The customer-service lines are new to the check 
 <p>One model did both labelling runs. It gave the same label to 894&nbsp;of&nbsp;900 readings, which shows that it is consistent, not
 that it is correct. I labelled 30 readings myself without seeing its labels, 15 it had called right and 15 wrong. I left
 one blank and agreed on the other 29.</p>
-<p>The labels, the customer-service lines and the Haiku readings all come from Claude models, which may share mistakes. The
-Haiku differences are only one or two lines, and two labels there were unsure. I added Haiku after I had seen the other
-two results, because Qwen got so few lines right.</p>
+<p>The labels, the customer-&#8288;service lines and the Haiku readings all come from Claude models, which may share mistakes. The
+Haiku differences are only one or two lines, and a few labels there were unsure. One is the range “527-&#8288;1204”, which
+Haiku read with no word between the two years, so it can also be heard as 527,204. If that counts as wrong, Haiku alone
+has four wrong numbers too, the same as with the check and the rules. I added Haiku after I had seen the other two
+results, because Qwen got so few lines right.</p>
 <p>This is about text only. I made no audio.</p>
 <h2 id="reproduce">Reproduce</h2>
 <p>The lines, the readings, the labels and the scripts are in one

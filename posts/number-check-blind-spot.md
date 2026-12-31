@@ -16,6 +16,7 @@ notes:
   - 32 of the 114 wrong Qwen readings hold a digit. On the other 82 the check stopped 79 and Qwen objected to 63.
   - Labels by claude-opus-5-6, two runs, 894 of 900 the same. The six others were settled before the check's decisions on them were opened. No label was changed after that.
   - Two unsure labels, haiku on wiki-023 and rules on the chess line. If both were wrong, Haiku alone has 294 right, with check and rules 295.
+  - Haiku on service-015, service-069, wiki-016 and wiki-134 also has a "?" note. If all six were wrong, Haiku alone has 291 right, with check and rules 294.
   - My 30 labels, 2026-12-27, 29 of 29 agree (Wilson 88 to 100%), one left blank.
   - Haiku is claude-haiku-5-5. Qwen is qwen2.5:7b-instruct, Q4_K_M, median 1.10 s per line. Intervals are Wilson 95%.
   - The dot rule in normalize() is the maintainer's (d9b3157, 0.1.0). The ordinal test in dogrula() is mine (d5e7fa8).
@@ -137,7 +138,8 @@ accepts what the fallback gets wrong, a pass tells you nothing about the fallbac
 been spoken.
 
 In my own check, the dot before a capital letter comes next. The rest of the sentence often settles it: Haiku got 49 of
-the 50 lines right where the rules missed an ordinal.
+the 50 lines right where the rules missed an ordinal. Version 0.1.19, released on 28 December 2026, already handles some
+phrases, such as "5. Asliye Hukuk Mahkemesi" (*"5th Civil Court of First Instance"*).
 
 ## Limits
 
@@ -150,8 +152,10 @@ that it is correct. I labelled 30 readings myself without seeing its labels, 15 
 one blank and agreed on the other 29.
 
 The labels, the customer-service lines and the Haiku readings all come from Claude models, which may share mistakes. The
-Haiku differences are only one or two lines, and two labels there were unsure. I added Haiku after I had seen the other
-two results, because Qwen got so few lines right.
+Haiku differences are only one or two lines, and a few labels there were unsure. One is the range "527-1204", which
+Haiku read with no word between the two years, so it can also be heard as 527,204. If that counts as wrong, Haiku alone
+has four wrong numbers too, the same as with the check and the rules. I added Haiku after I had seen the other two
+results, because Qwen got so few lines right.
 
 This is about text only. I made no audio.
 

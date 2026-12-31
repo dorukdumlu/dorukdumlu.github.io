@@ -7,7 +7,7 @@ part: Telephony
 went_in: Ğ | one letter
 came_out: C4 9E | two bytes
 caption: One letter, two bytes: C4&nbsp;9E
-summary: FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call's next event, on every call sharing the connection. It never showed up, because nothing in the engine's own data was Turkish. Here is how it fails, why the tests could not see it, and the fix.
+summary: FreeSWITCH's event socket counts Content-Length in bytes. A Node client that sliced by characters would lose the event carrying a Turkish name, the events after it up to the next command reply, and then again at that call's next event, on every call sharing the connection. I found no sign of it in the logs I still have, and everything the engine itself put on a call was ASCII. Here is how it fails, why the tests could not see it, and the fix.
 description: FreeSWITCH counts Content-Length in bytes. A client counting characters would lose the event with a Turkish name, then the events after it, on every call.
 related_prs:
 blocked:
@@ -44,7 +44,7 @@ UTF-8, and so do `api` responses. In JSON events the values arrive as they are, 
 So the question is what goes into an event. Channel events carry the caller profile, including the
 caller and callee names. Some event types
 [also carry every variable on the channel](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/switch_channel.c#L2759-L2799): answer, hangup,
-playback and a few dozen others, but not DTMF or background jobs.
+playback and about two dozen others, but not DTMF or background jobs.
 
 Everything the engine set itself was ASCII: the call UUID, the numbers, the direction, a survey ID.
 The one value it did not control was a display name from the carrier. I do not know how often the
@@ -58,7 +58,7 @@ in the name, the parser reads three characters past the end of the body. They be
 message.
 
 Which characters, depends on FreeSWITCH's header order. [Command replies](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L2750) start with
-`Content-Type`. [Events](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1452) start with `Content-Length`. So after a Turkish event, the parser eats the start of the next
+`Content-Type`. [Events](https://github.com/signalwire/freeswitch/blob/fb5399c99555dcaf145e67702714cf87bb227070/src/mod/event_handlers/mod_event_socket/mod_event_socket.c#L1449) start with `Content-Length`. So after a Turkish event, the parser eats the start of the next
 event's length line:
 
 - The Turkish event's body now ends in "Con", so `JSON.parse` fails and the event is dropped.
@@ -97,8 +97,8 @@ set up. The person who picked up would hear silence until then, then a dropped c
 
 The inbound client matched replies to commands in order: each reply went to the oldest command still
 waiting. The reply at the end of the chain never reached its command. The client had no timeout, so
-that caller waited for ever. Every later reply went to the command before its own, until the
-connection dropped.
+that caller waited until the next command's reply came and took it as its own. Every later reply went to
+the command before its own, until the connection dropped.
 
 ## One more way it could fail
 
@@ -232,6 +232,6 @@ console.log('as bytes:', parse(wire, false));
 
 What stays with me is how ordinary the bug is. There is no race in it and no load. The word `length`
 meant bytes on one side of a socket and characters on the other, and the test double agreed with the
-client. The engine got away with it because its own data happened to be ASCII. If your agent hears
-names with ç, ñ, ü or ø, the check takes five minutes. Send your client an event with one of those
-letters in a name, then another call's hangup, and see whether the hangup arrives.
+client. Nothing the engine itself put on a call could set it off, because its own data happened to be
+ASCII. If your agent hears names with ç, ñ, ü or ø, the check takes five minutes. Send your client an
+event with one of those letters in a name, then another call's hangup, and see whether the hangup arrives.

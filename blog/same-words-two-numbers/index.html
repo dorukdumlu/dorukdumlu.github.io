@@ -28,7 +28,7 @@
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
 <h1 class="ttl">Every word was right and the number was still wrong</h1>
-<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2026-12-27">27&nbsp;December 2026</time><span>9&nbsp;min</span></p><p>The same Turkish words can be 720&nbsp;453 or 724&nbsp;153, and a small language model usually picks one without asking. A short function returns both. The agent reads one back digit by digit, and the other one if the caller says no.</p></div>
+<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2026-12-27">27&nbsp;December 2026</time><span>10&nbsp;min</span></p><p>The same Turkish words can be 720&nbsp;453 or 724&nbsp;153, and a small language model usually picks one without asking. A short function returns both. The agent reads one back digit by digit, and the other one if the caller says no.</p></div>
 <figure class="gr sv" style="--c:4.5fr 3.9fr 5.7fr 4.7fr 3.9fr 3.6fr 2.9fr" lang="tr">
 <div class="rw ax"><em class="side" lang="en">the caller</em><div class="cl"><span class="hu">yedi<small lang=en>7</small></span><span class="hu">yüz<small lang=en>100</small></span><span class="hu">yirmi<small lang=en>20</small></span><span class="hu"><u>dört</u><small lang=en>4</small></span><span class="hu">yüz<small lang=en>100</small></span><span class="hu">elli<small lang=en>50</small></span><span class="hu">üç<small lang=en>3</small></span></div></div>
 <div class="rw ax"><em class="side" lang="en">one number it can be</em><div class="cl"><span style="grid-column:span 3">720</span><span style="grid-column:span 4"><u>4</u>53</span></div></div>
@@ -68,6 +68,9 @@ and Deepgram’s text has no comma.</p>
 <p>I found this in <a href="/blog/long-numbers-agreement/#the-same-words-two-numbers">my own number reader</a>, after I had
 published results made with it. If the agent reads the number back in groups, both numbers sound the same, and the
 caller can say yes to the wrong one.</p>
+<p><strong>Corrected on 31&nbsp;December 2026, after publishing.</strong> In one of the 126&nbsp;turns that the table below counts as
+right, the number lacks its first two digits. The post also did not say that I made up 30&nbsp;of the 48&nbsp;sentences for the
+language models.</p>
 <h2 id="one-word-that-fits-two-groups">One word that fits two groups</h2>
 <p>Turkish says “yüz” for one hundred, without a “one” in front. “Dört yüz” is 400 and “yüz” alone is 100. After
 “yirmi” (20), the word “dört” (4) can finish 24 or start 400, and both readings are complete numbers.</p>
@@ -75,9 +78,10 @@ caller can say yes to the wrong one.</p>
 three. 144,000&nbsp;of the 810,000, 17.8%, share their words with another number.</p>
 <p>French has it too: “sept cent trente quatre cent cinquante trois” is 730&nbsp;453 or 734&nbsp;153. The same count gives 117,000
 of 810,000 in French, 115,200&nbsp;of&nbsp;810,000 in Italian and 144,000&nbsp;of&nbsp;810,000 in Korean. Spanish has none, because 400
-is one word, “cuatrocientos”. These counts come from grammar and describe the sound. A transcript can still keep the
-numbers apart, as the Italian spellings “settecentoventi” and “settecentoventiquattro” do. I have not looked at calls
-in those languages.</p>
+is one word, “cuatrocientos”. These counts come from grammar and describe the sound, except for some French pairs: for
+example, standard French pronounces the t of “vingt” in 24 and not in 20. A transcript can still keep the numbers
+apart, as the Italian spellings “settecentoventi” and “settecentoventiquattro” do. I have not looked at calls in
+those languages.</p>
 <h2 id="20-turns-in-17-calls">20&nbsp;turns in 17&nbsp;calls</h2>
 <p>The calls are from <a href="https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral">ThinkVoice-Santral</a>, a
 public set of Turkish calls to voice agents. The callers followed role cards, so the numbers are invented. 161&nbsp;of
@@ -202,7 +206,9 @@ readings.</p>
 </tr>
 </tbody>
 </table></div>
-<p>It found two readings in 12&nbsp;turns and not in 20, because a comma or a full stop settles the other 8. In 6&nbsp;of the 13
+<p>The script counts a reading as right when it matches the end of the number. One of the 126 lacks the first two digits,
+because Deepgram left out “<span lang="tr">kırk</span>” (40). Compared exactly, 125&nbsp;of the 161 are right and 14 are wrong.</p>
+<p>It found two readings in 12&nbsp;turns and not in 20, because a comma or a full stop settles the other 8. In 6&nbsp;of the 14
 wrong ones the number has the right length, so a length check does not catch them. In the 1,597&nbsp;turns without
 a long number it never returned two readings.</p>
 <p>Call it when the agent has just asked for a number, and check the length if you know it. A price range such as “<span lang="tr">üç
@@ -210,7 +216,7 @@ yüz beş yüz lira</span>” (<em>“three to five hundred lira”</em>) looks 
 the number adds a 1. An ending that it does not know, as in “üçü”, turns the last digit into 0. It skips a number
 with “bin” (thousand). An empty list means that it could not read a number, not that the number is safe.</p>
 <h2 id="read-one-back-then-the-other">Read one back, then the other</h2>
-<p>The agent has to read the number back anyway, because 13 other turns are wrong without a warning. So it needs no new
+<p>The agent has to read the number back anyway, because 14 other turns are wrong without a warning. So it needs no new
 question. It reads the greedy reading digit by digit:</p>
 <blockquote>
 <p>Yedi iki dört, bir beş üç, bir sekiz. Doğru mu?</p>
@@ -221,7 +227,8 @@ all 144,000&nbsp;numbers from the count above have only one reading. When two re
 was misheard. With four readings I would also stop after two. Then the agent asks for the number digit by digit.</p>
 <p>With Deepgram’s words, the first read-back is right in 9&nbsp;of the 12&nbsp;turns and the second in the other 3. So this costs
 one more read-back in 3&nbsp;of the 161&nbsp;turns. I also ran the function on what Speechmatics wrote for the same calls. It
-found more than one reading in 23&nbsp;turns. The first was right in 12 and the second in 3. In 8 none was right.</p>
+found more than one reading in 23&nbsp;turns. The first was right in 12, one of them without its first two digits, and the
+second in 3. In 8 none was right.</p>
 <p>Some callers who reject a number say it again at once: “<span lang="tr">Yok, yanlış aldın. Beş yüz doksan dokuz sekiz yüz otuz altı
 on elli iki.</span>” (<em>“No, you got it wrong. Five hundred ninety-nine...”</em>). In 19 places a caller says the same long
 number, or a long amount, again later in the call. In 14&nbsp;of them the words are the same.</p>
@@ -233,19 +240,19 @@ right, a question I had not tried on anyone. It also said that a repeat always h
 did not.</p>
 <h2 id="a-small-language-model-picks-one">A small language model picks one</h2>
 <p>If the transcript goes straight to a language model, the model has to notice that two numbers fit. I gave three
-Claude models 48&nbsp;turns, and in 24&nbsp;of them the words fit two numbers. For each turn the model could save the number or
-ask. Each model ran twice.</p>
+Claude models 48&nbsp;sentences, 18 real turns and 30 that I made up. In 24&nbsp;of them, 9 real and 15 made up, the words fit
+two numbers. For each sentence the model could save the number or ask. Each model ran twice.</p>
 <p>Haiku 5.5 saved a number in 42&nbsp;of its 48 tries where two fit. It asked about as often, 5&nbsp;of&nbsp;48, when only one fits.
 In 7&nbsp;of the 42 it saved a third number that the words cannot be. “<span lang="tr">İki yüz elli dört yüz on yedi</span>” is 250&nbsp;417 or 254
 117, and Haiku wrote 254&nbsp;417, using “dört” twice. Sonnet 5.6 and Opus 5.6 asked in 95&nbsp;of&nbsp;96. They never asked when
 only one number fits.</p>
-<p>These are 24&nbsp;turns from one vendor’s models, all in one prompt that offers “ask” as an option. That is too little for
-a rate. It is enough that I would not leave this check to a small model.</p>
+<p>These are 24&nbsp;sentences and one vendor’s models, all in one prompt that offers “ask” as an option. That is too
+little for a rate. It is enough that I would not leave this check to a small model.</p>
 <h2 id="what-i-would-do-now">What I would do now</h2>
 <ul>
 <li>Use the recognizer’s digits when it writes them.</li>
 <li>If the number picks a record, look up every reading. When only one exists, confirm that one.</li>
-<li>Read every number back digit by digit, never in groups. In 6&nbsp;of the 13 wrong ones a length check would not have helped.</li>
+<li>Read every number back digit by digit, never in groups. In 6&nbsp;of the 14 wrong ones a length check would not have helped.</li>
 <li>When the caller says no and a second reading is left, read that one back.</li>
 <li>After that, ask for the number digit by digit, once. If that fails too, use the keypad or a person.</li>
 </ul>
