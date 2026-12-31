@@ -15,6 +15,8 @@ notes:
   - 67-line table: tr-tts-norm-bench asr/score_tts.py results/tts_input/asr (pivot table at the end of its output), run 2026-12-21. Brackets are its lenient column.
   - Hand-accepted as right, not by the scorer: Google's IBAN and 2024-118734 in pairs of digits (id-02, id-03, each Google voice); ElevenLabs "on" IBAN grouped as thousands (id-02). Values checked digit by digit.
   - Period rate: asr/probe_period.py --score results/tts_input/period/*.json, balbal-v2 and Whisper large-v3-turbo, 77 of 80 each, 80 of 80 by either, 74 by both. dot-02 ("3480."): balbal "seksen iki" on 3 voices, Whisper "sekseninci" on all 4.
+  - Doruk listened to 20 Gemini 3.1 readings on 2026-12-31: listening.json in that folder, 20 of 20 match both recognisers on number and currency. Currency figure: dot-06, runs 0 to 2, 8 kHz as measured.
+  - Google 2026-12-31: asr/classify_period.py results/tts_input/period_2026-12-31/*.json (four voices, SSML, Gemini 3.1). Gemini 2.5 Flash row: audio of 2026-12-22, results/tts_input/period_alt/, balbal-v2 transcripts made 2026-12-31. Streaming has no SSML: Google's Chirp 3 HD page, read 2026-12-31.
   - ElevenLabs docs read 2026-12-21: api-reference/text-to-speech/convert (apply_text_normalization, default auto) and best-practices/prompting/normalization, which now redirects to overview/capabilities/text-to-speech/best-practices#text-normalization ("Normalization is enabled by default for all TTS models"). Both re-read 2026-12-21 before publishing; quote unchanged. The convert page also lists optimize_streaming_latency 4 as "text normalizer turned off for even more latency savings" (deprecated).
   - ElevenLabs models page (docs/overview/models) read 2026-12-22: "By default, normalization is disabled for Flash v2.5 to maintain low latency", and it recommends Multilingual v2 for numbers. Missed in the first version; added 2026-12-23.
   - Doruk listened to el-flash-v2-5-daniel zero-02 (0718) and money-02 (1.000 TL) on 2026-12-21; both garbled.
@@ -142,7 +144,25 @@ There, a sentence splitter took the dot in "3." for the end of a sentence. Here,
 as "3.".
 
 I reported it to Google as [issue 599361209](https://issuetracker.google.com/issues/599361209). Google asked whether I
-had tried Gemini-TTS or SSML, and closed the issue a week later because I had not answered.
+had tried Gemini-TTS or SSML, and closed the issue a week later because I had not answered. I had tried both on 22
+December. On 31 December I ran the four voices again, and SSML and a newer Gemini model.
+
+| 20 sentences ending in a full stop | Date | Heard as an ordinal: Whisper, balbal-v2 |
+|---|---|---|
+| The same four voices, plain text | 31 December | 76, 78 of 80 |
+| Gemini 2.5 Flash TTS, three runs | 22 December | 60, 58 of 60 |
+| Gemini 3.1 Flash TTS preview, three runs | 31 December | 41, 41 of 60 |
+| SSML `say-as` with `cardinal`, three voices | 31 December | 0, 0 of 60 |
+
+SSML fixes it, but you have to find each number that ends a sentence and tag it before you send the text. Google's streaming call for Chirp 3 HD does not accept SSML.
+
+Gemini 3.1 looks better in that table than it is. Only 5 of its 60 readings were right. In 11 it added a currency
+that I had not written. "Hesabınızdaki bakiye 26310." (*Your account balance is 26310.*) ended in dollars, lira and
+euros in three runs of the same request. "Hasar dosyanızdaki ödeme 18750." (*The payment on your claim is 18750.*)
+gained a second "bin" (*thousand*) in two of three, and became 18755 in the other. Without the full stop it still
+added a currency in 10 of 60.
+
+<!-- figure: tts-numbers-currency -->
 
 ## Cartesia and Piper
 
@@ -216,8 +236,11 @@ directly, not through either framework.
 
 - 67 lines from banking and insurance, all written by me. One line is worth 1.5 points. There are no
   addresses, units, plates or names.
-- One run per line, with no `seed`. I did not repeat any run, so I do not know how far the scores move between
-  runs. Two voices for ElevenLabs Flash, one for the other ElevenLabs models and for Cartesia, four for Google.
+- The 67 lines ran once per voice, with no `seed`, so I do not know how far those scores move between runs.
+  Two voices for ElevenLabs Flash, one for the other ElevenLabs models and for Cartesia, four for Google.
+- The three Gemini runs repeat the same 20 sentences with one voice, Kore, so they are not 60 separate tests. I
+  listened to 20 of the 120 Gemini 3.1 readings, shuffled and without labels, 10 of them with an added currency. In
+  all 20 I heard the number and the currency that both recognisers wrote. I have not listened to the other 100.
 - I measured latency on ten lines with one voice, from one machine on one evening, and only for ElevenLabs Flash.
   Your totals will differ with your network.
 - "Right" means what two recognisers wrote down. Both score 67 of 67 on the spelled-out readings, but they can
@@ -244,9 +267,12 @@ python asr/probe_period.py --voice tr-TR-Standard-A --out audio/period/google-st
 python asr/transcribe.py balbal --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__balbal-v2.json
 python asr/transcribe.py whisper --model large-v3-turbo --compute-type float32 --audio audio/period/google-standard-a --out results/tts_input/period/google-standard-a__whisper-large-v3-turbo.json
 python asr/probe_period.py --score results/tts_input/period/*.json
+python asr/probe_period_alt.py --engine ssml --voice tr-TR-Wavenet-E --out audio/period_alt/ssml-wavenet-e
+python asr/probe_period_alt.py --engine gemini --model gemini-3.1-flash-tts-preview --runs 3 --out audio/period_alt/gemini-3.1-flash-tts-preview-kore
+python asr/classify_period.py results/tts_input/period_2026-12-31/*.json
 python asr/latency_elevenlabs.py --api http --out results/latency/elevenlabs-http.json   # and --api ws --rounds 8
 ```
 
-Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), commit [`93eaa31`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/93eaa31c2cbdef676aa778167fe297d8f6f258da). ElevenLabs
+Repository: [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench), commit [`b38471f`](https://github.com/dorukdumlu/tr-tts-norm-bench/commit/b38471fa9c1cd7751910421c41d8dceb686a8afd). ElevenLabs
 and Cartesia keys come from the environment or a dotenv file (`--keys`). Google uses Application Default
 Credentials.
