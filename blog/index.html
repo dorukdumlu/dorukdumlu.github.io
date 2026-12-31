@@ -6,6 +6,9 @@
 <title>Writing · Doruk Dumlu</title>
 <meta name="description" content="Write-ups of Turkish voice-agent bugs I found and fixed, with the measurements behind them.">
 <link rel="canonical" href="https://dorukdumlu.com/blog/">
+<link rel="alternate" hreflang="en" href="https://dorukdumlu.com/blog/">
+<link rel="alternate" hreflang="tr" href="https://dorukdumlu.com/yazilar/">
+<link rel="alternate" hreflang="x-default" href="https://dorukdumlu.com/blog/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="Writing · Doruk Dumlu">
@@ -24,6 +27,7 @@
 <body>
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="page">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
+<p class="lng"><span lang="en" aria-current="true">English</span><a href="/yazilar/" lang="tr" hreflang="tr">Türkçe</a></p>
 <h1 class="ttl">What goes wrong when a phone agent speaks Turkish, measured</h1>
 <ol class="tb">
 <li class="ax hd"><b class="side">Start here</b><span class="p3"><span></span><span>What went in, what came out</span></span></li>
@@ -38,10 +42,10 @@
 </ol>
 <ol class="tb">
 <li class="ax hd"><b class="side">The other ten</b><span class="p3"><span></span><span></span></span></li>
-<li><a class="ax" href="/blog/turkce-tts-karsilastirma/" lang="tr" hreflang="tr"><span class="side"><span>Metinden sese</span><span lang="en">31&nbsp;December, 4&nbsp;min</span></span>
-<span class="p3"><span class="w"><b>Türkçe TTS karşılaştırması: sayıları hangisi doğru okuyor?</b><small>ElevenLabs, Google, Cartesia ve Piper aynı 67 Türkçe cümleyi okudu. Hangisi tarihi, tutarı, telefon numarasını yanlış okuyor ve nasıl düzelir?</small></span><span class="io"><span><b lang="tr">0718</b><small>doğrulama kodu</small></span><span class="x"><b lang="tr">sinks</b><small>ses tanımanın duyduğu</small></span></span></span></a></li>
-<li><a class="ax" href="/blog/turkce-stt-karsilastirma/" lang="tr" hreflang="tr"><span class="side"><span>Sesten yazıya</span><span lang="en">31&nbsp;December, 4&nbsp;min</span></span>
-<span class="p3"><span class="w"><b>Türkçe STT karşılaştırması: telefonda numarayı hangi model doğru yazıyor?</b><small>Soniox, Deepgram, Google, ElevenLabs, OpenAI, AssemblyAI, Speechmatics ve Whisper aynı 1.759 Türkçe telefon kaydında. Hata oranı, numaralar, canlı fiyat.</small></span><span class="io"><span class="hu"><b lang="tr">altı bir iki sekiz…</b><small>arayanın söylediği numara</small></span><span class="x"><b lang="tr">6&nbsp;1&nbsp;2&nbsp;3&nbsp;4&nbsp;5&nbsp;6&nbsp;7&nbsp;8…</b><small>Whisper’ın yazdığı</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/turkish-text-to-speech-comparison/"><span class="side"><span>Text to speech</span><span>31&nbsp;December, 6&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>Turkish text to speech compared: which voices read numbers right</b><small>ElevenLabs, Google, Cartesia and Piper read the same 67 Turkish lines. Which ones get dates, amounts and phone numbers wrong, and how to fix each one.</small></span><span class="io"><span><b lang="tr">0718</b><small>a verification code</small></span><span class="x"><b lang="tr">sinks</b><small>what a recognizer heard</small></span></span></span></a></li>
+<li><a class="ax" href="/blog/turkish-speech-to-text-comparison/"><span class="side"><span>Speech to text</span><span>31&nbsp;December, 5&nbsp;min</span></span>
+<span class="p3"><span class="w"><b>Turkish speech to text compared: which models get numbers right on a phone call</b><small>Soniox, Deepgram, Google, ElevenLabs, OpenAI, AssemblyAI, Speechmatics and Whisper on 1,759 Turkish phone recordings. Word errors, numbers, live prices.</small></span><span class="io"><span class="hu"><b lang="tr">altı bir iki sekiz…</b><small>six one two eight…</small></span><span class="x"><b lang="tr">6&nbsp;1&nbsp;2&nbsp;3&nbsp;4&nbsp;5&nbsp;6&nbsp;7&nbsp;8…</b><small>what Whisper wrote</small></span></span></span></a></li>
 <li><a class="ax" href="/blog/same-words-two-numbers/"><span class="side"><span>Speech to text</span><span>27&nbsp;December, 9&nbsp;min</span></span>
 <span class="p3"><span class="w"><b>Every word was right and the number was still wrong</b><small>The same Turkish words can be two different customer numbers, and French, Italian and Korean have it too. How often it happens on phone calls, a function that returns both numbers, and how to read them back.</small></span><span class="io"><span class="hu"><b lang="tr">yedi yüz yirmi dört yüz elli üç</b></span><span><b lang="en">720&nbsp;453 or 724&nbsp;153</b><small>both are possible</small></span></span></span></a></li>
 <li><a class="ax" href="/blog/number-check-blind-spot/"><span class="side"><span>Text to speech</span><span>27&nbsp;December, 6&nbsp;min</span></span>

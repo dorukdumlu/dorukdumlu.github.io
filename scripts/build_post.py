@@ -90,35 +90,60 @@ def mark_turkish(body_html: str) -> str:
     return "".join(out)
 
 
-# The words of templates/post.html on a post with `lang: tr`. Each must be in the template, or render() stops.
-IN_TURKISH = {
+def alternates(pages: dict[str, str]) -> str:
+    """Tell search engines which address holds which language. `pages` is language -> path; English is the fallback."""
+    links = [*sorted(pages.items()), ("x-default", pages["en"])]
+    return "".join(f'\n<link rel="alternate" hreflang="{code}" href="{SITE}{path}">' for code, path in links)
+
+
+def language_switch(lang: str, pages: dict[str, str]) -> str:
+    """The line above the title that leads to the same page in the other language."""
+    names = {"en": "English", "tr": "Türkçe"}
+    items = [
+        f'<span lang="{code}" aria-current="true">{name}</span>'
+        if code == lang
+        else f'<a href="{pages[code]}" lang="{code}" hreflang="{code}">{name}</a>'
+        for code, name in names.items()
+    ]
+    return f'<p class="lng">{"".join(items)}</p>\n'
+
+
+# The words around the text on a Turkish page: first the ones the list of posts has too, then the post's own.
+SHARED_IN_TURKISH = {
     '<html lang="en">': '<html lang="tr">',
-    '<meta property="og:type" content="article">': '<meta property="og:type" content="article">\n<meta property="og:locale" content="tr_TR">',
+    'href="/blog/"': 'href="/yazilar/"',
     ">Work</a>": ">Çalışmalar</a>",
     ">Writing</a>": ">Yazılar</a>",
     ">Email</a>": ">E-posta</a>",
+    ">Talk to an agent</a>": ">Asistanla konuşun</a>",
+    ">All posts</a>": ">Bütün yazılar</a>",
+    "If yours reads Turkish wrong, <a href=\"mailto:dorukdumlu@gmail.com\">send me the sentence</a>.":
+        "Sizinki Türkçeyi yanlış okuyorsa <a href=\"mailto:dorukdumlu@gmail.com\">cümleyi bana gönderin</a>.",
+}
+IN_TURKISH = {
+    '<meta property="og:type" content="article">': '<meta property="og:type" content="article">\n<meta property="og:locale" content="tr_TR">',
     "{{minutes}} min": "{{minutes}} dk",
     'aria-label="In this post"': 'aria-label="Bu yazıda"',
     "<p>In this post</p>": "<p>Bu yazıda</p>",
     "<summary>In this post</summary>": "<summary>Bu yazıda</summary>",
     "I build voice agents that speak Turkish. You can <a href=\"/work/voice-demo/\">talk to one</a>.":
         "Türkçe konuşan sesli asistanlar geliştiriyorum. <a href=\"/work/voice-demo/\">Biriyle konuşabilirsiniz</a>.",
-    ">Talk to an agent</a>": ">Asistanla konuşun</a>",
-    ">All posts</a>": ">Bütün yazılar</a>",
-    "If yours reads Turkish wrong, <a href=\"mailto:dorukdumlu@gmail.com\">send me the sentence</a>.":
-        "Sizinki Türkçeyi yanlış okuyorsa <a href=\"mailto:dorukdumlu@gmail.com\">cümleyi bana gönderin</a>.",
 }
 MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 
 
+def in_turkish(page: str, words: dict[str, str]) -> str:
+    """The page with its words in Turkish. A word that is no longer on the page stops the build."""
+    for english, turkish in words.items():
+        if english not in page:
+            raise ValueError(f"the page no longer has {english!r}; change its Turkish too")
+        page = page.replace(english, turkish)
+    return page
+
+
 def template(lang: str) -> str:
     page = TEMPLATE.read_text(encoding="utf-8")
-    if lang == "tr":
-        for english, turkish in IN_TURKISH.items():
-            if english not in page:
-                raise ValueError(f"{TEMPLATE.name} no longer has {english!r}; change IN_TURKISH too")
-            page = page.replace(english, turkish)
-    return page
+    return in_turkish(page, SHARED_IN_TURKISH | IN_TURKISH) if lang == "tr" else page
 
 
 def long_date(date: str, lang: str = "en") -> str:
@@ -141,6 +166,9 @@ def render(post) -> str:
     body = render_body(post.body).strip()
     if lang == "en":
         body = mark_turkish(body)
+    pages = {}
+    if other := meta.get("translation"):
+        pages = {lang: f"/blog/{meta['slug']}/", "tr" if lang == "en" else "en": f"/blog/{other}/"}
     has_opening = (FIGURES / f"{meta['slug']}.html").is_file()
     values = {
         "title": html.escape(meta["title"], quote=True),
@@ -149,6 +177,8 @@ def render(post) -> str:
         "description": html.escape(meta.get("description") or meta["summary"], quote=True),
         "summary": html.escape(meta["summary"], quote=True),
         "url": url,
+        "alternates": alternates(pages) if pages else "",
+        "switch": language_switch(lang, pages) if pages else "",
         # drawn by build_og.py; a post without its own picture shares the general one
         "image": f"{SITE}/assets/og/{meta['slug']}.png"
         if (ROOT / "assets" / "og" / f"{meta['slug']}.png").is_file()

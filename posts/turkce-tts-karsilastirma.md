@@ -3,6 +3,7 @@ title: Türkçe TTS karşılaştırması: sayıları hangisi doğru okuyor?
 date: 2026-12-31
 slug: turkce-tts-karsilastirma
 lang: tr
+translation: turkish-text-to-speech-comparison
 status: published
 part: Metinden sese
 went_in: 0718 | doğrulama kodu
@@ -20,15 +21,14 @@ related:
   - cartesia-turkish-prices
   - one-dot-three-bugs
 ---
-
 ElevenLabs Flash v2.5'e "Doğrulama kodunuz 0718." cümlesini verin, dili de Türkçe seçin. Sayı duymazsınız. Bu sesi
 yazıya döken iki modelden biri "sinks" yazdı, öbürü "SYNX".
 
 Kodu "sıfır yedi bir sekiz" diye yazınca aynı ses tertemiz okuyor. Yani sesin Türkçesi iyi, takıldığı yer rakamı
 kelimeye çevirmek.
 
-Sesli asistan bütün gün tarih, tutar, telefon numarası ve kod okur. Ben de Türkçe sesleri
-kulağa ne kadar hoş geldiklerine göre değil, sayıları doğru okuyup okumadıklarına göre karşılaştırdım.
+Sesli asistan bütün gün tarih, tutar, telefon numarası ve kod okur. Ben de Türkçe sesleri kulağa ne kadar hoş
+geldiklerine göre değil, sayıları doğru okuyup okumadıklarına göre karşılaştırdım.
 
 ## 67 cümlenin kaçı doğru okundu
 
@@ -49,8 +49,8 @@ indirdim ve iki ses tanıma modeline yazdırdım. İkisinden biri sayıları do�
 | ElevenLabs Multilingual v2 | 24 (27) |
 | ElevenLabs Flash v2.5, ilk hâli | 23 (25) |
 
-Parantezdeki sayı, "virgül" demeden okunan ondalıkları da doğru sayınca çıkan sonuç. `34,75` için "otuz dört yetmiş
-beş" gibi. Fiyatı böyle söyleyen çok, ama kabul ettiğim okunuşlar arasında yoktu.
+Parantezdeki sayı, "virgül" demeden okunan ondalıkları da doğru sayınca çıkan sonuç. `34,75` için "otuz dört yetmiş beş"
+gibi. Fiyatı böyle söyleyen çok, ama kabul ettiğim okunuşlar arasında yoktu.
 
 Aynı cümleleri rakamsız, okunuşuyla yazıp verdiğimde denediğim yedi sesin yedisi de 67'de 67 yaptı. Farkı yaratan,
 rakamı kelimeye çeviren adım.
@@ -75,13 +75,13 @@ bakın.
 ## ElevenLabs: tek ayar, 23'ten 64'e
 
 Flash v2.5'in ilk hâlinde kaçan cümlelerin çoğunda sayı ya hiç yok ya da başka bir sese dönmüş. Kaçan 44 cümleden
-rastgele 15'ini kendim dinledim, hiçbirinde doğru sayıyı duymadım. Üçünde yanlış bir sayı vardı: "1.250 kişi", "bir birki
-yüz elli kişi" olmuştu. Kalan 12'sinde sayı hiç seçilmiyordu.
+rastgele 15'ini kendim dinledim, hiçbirinde doğru sayıyı duymadım. Üçünde yanlış bir sayı vardı: "1.250 kişi", "bir
+birki yüz elli kişi" olmuştu. Kalan 12'sinde sayı hiç seçilmiyordu.
 
-Ayarın adı `apply_text_normalization`. Varsayılanı `auto`, ve ElevenLabs'in
-[model sayfası](https://elevenlabs.io/docs/overview/models) Flash v2.5'te normalizasyonun gecikmeyi düşük tutmak için kapalı
-geldiğini yazıyor. `"on"` yapınca aynı ses 67'de 64'e çıktı. Kaçan üçü, sıfırları da söylediği
-saatler: 09:00 için "sıfır dokuz sıfır sıfır" gibi.
+Ayarın adı `apply_text_normalization`. Varsayılanı `auto`, ve ElevenLabs'in [model
+sayfası](https://elevenlabs.io/docs/overview/models) Flash v2.5'te normalizasyonun gecikmeyi düşük tutmak için kapalı
+geldiğini yazıyor. `"on"` yapınca aynı ses 67'de 64'e çıktı. Kaçan üçü, sıfırları da söylediği saatler: 09:00 için
+"sıfır dokuz sıfır sıfır" gibi.
 
 Bedeli küçük. Sayı geçen cümlelerde ilk ses HTTP'de 59 ms, WebSocket'te 42 ms geç geldi.
 
@@ -116,11 +116,13 @@ ElevenLabs sayılar için Multilingual v2'yi öneriyor. Türkçede o da 67'de 24
 
 <!-- figure: turkce-tts-nokta -->
 
-"Kalan borcunuz 1250." cümlesi "bin iki yüz ellinci" diye bitiyor. Sayıyla biten 20 cümleyi dört Google sesine noktalı ve
-noktasız okuttum. Noktalı 80 okumanın hepsinde iki modelden en az biri sıra sayısı duydu, noktasızlarda hiçbiri duymadı.
+"Kalan borcunuz 1250." cümlesi "bin iki yüz ellinci" diye bitiyor. Sayıyla biten 20 cümleyi dört Google sesine noktalı
+ve noktasız okuttum. Noktalı 80 okumanın hepsinde iki modelden en az biri sıra sayısı duydu, noktasızlarda hiçbiri
+duymadı.
 
-Dil modeli cümlesini noktayla bitirir, tutar da çoğu zaman en sona gelir. Cümleyi sayıyla değil kelimeyle bitirin: "Kalan borcunuz 1250 lira." Saati `14.45` değil `14:45` yazın, yoksa "on dördüncü kırk
-beşte" diyor. `₺` yerine de "lira" yazın, çünkü Google "₺250"yi yalnızca "iki yüz elli" diye okuyor.
+Dil modeli cümlesini noktayla bitirir, tutar da çoğu zaman en sona gelir. Cümleyi sayıyla değil kelimeyle bitirin:
+"Kalan borcunuz 1250 lira." Saati `14.45` değil `14:45` yazın, yoksa "on dördüncü kırk beşte" diyor. `₺` yerine de
+"lira" yazın, çünkü Google "₺250"yi yalnızca "iki yüz elli" diye okuyor.
 
 ## Cartesia: kuruşlar ve uzun numaralar
 
@@ -138,7 +140,7 @@ Piper kendi bilgisayarınızda çalışır ve ücretsizdir, ama sayıları espea
 okudu: "on dört nokta sıfır üç nokta bin dokuz yüz seksen sekiz". "3. taksiti" de "üç taksiti" oldu. Müşteri bunu üç
 taksiti gecikmiş diye anlar.
 
-## Araya normalizer koyunca hepsi en az 65
+## Araya normalizer koyunca Google, Cartesia ve Piper en az 65
 
 Normalizer, metin sese gitmeden önce rakamları kelimeye çeviren küçük bir programdır. Türkçe için üç açık kaynak
 normalizer denedim: turkce-normalize, normalizer-tr ve trnorm-js. Dört Google sesinin ve Piper'ın önüne üçünü de koydum,
@@ -165,9 +167,8 @@ turkce-normalize'a benim de katkım var; bu cümlelerde çıkan bazı hataları 
 
 ## Kendiniz deneyin
 
-Cümleler, kayıtlı sonuçlar ve puanlama kodu
-[tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench) deposunda. Kayıtlı sonuçları yeniden puanlamak için
-anahtar gerekmez:
+Cümleler, kayıtlı sonuçlar ve puanlama kodu [tr-tts-norm-bench](https://github.com/dorukdumlu/tr-tts-norm-bench)
+deposunda. Kayıtlı sonuçları yeniden puanlamak için anahtar gerekmez:
 
 ```bash
 python asr/score_tts.py results/tts_input/asr
@@ -176,5 +177,4 @@ python asr/score_tts.py results/tts_input/asr
 Komut Google seslerinde iki, normalizasyonu açık Flash'ta bir cümle az sayar. O IBAN ve poliçe numaraları doğru okundu,
 ama kodun tanımadığı bir gruplamayla. Rakam rakam kontrol edip elle ekledim.
 
-Ölçümün bütün ayrıntıları, güven aralıkları ve öbür komutlar
-[İngilizce yazıda](../tts-numbers/index.html).
+Ölçümün bütün ayrıntıları, güven aralıkları ve öbür komutlar [İngilizce yazıda](../tts-numbers/index.html).

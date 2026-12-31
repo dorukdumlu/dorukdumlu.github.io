@@ -770,6 +770,13 @@ footer ul a { color: var(--mid) }
 article li { font: 400 20px/1.56 var(--r); color: var(--mid); text-wrap: pretty; margin: .4em 0; word-spacing: .035em
   }
 article i, article em { font-style: italic }
+/* English / Türkçe, above the title of a page that has both */
+.lng { display: flex; align-items: center; gap: 20px; margin: 20px var(--m) 0; font: 400 16px/1.5 var(--f); color: var(--dim) }
+.lng span { color: var(--ink) }
+.lng a { color: inherit }
+.lng a:hover { color: var(--ink) }
+.lng+.ttl { margin-top: 10px }
+.more { margin: 40px var(--m) 0; font-size: 18px; color: var(--mid) }
 .ttl { font-size: clamp(36px,3.62vw,54px); line-height: 1.06; letter-spacing: -.03em; margin: 28px var(--m) 0;
   max-width: 23em }
 

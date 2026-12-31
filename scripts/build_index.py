@@ -4,7 +4,8 @@
 
 Reads every blog/<slug>/index.html (title from og:title, summary from the meta description, date from
 article:published_time), and posts/<slug>.md for the part of the pipeline and for what went in and what came out.
-Writes blog/index.html, feed.xml and sitemap.xml, and the list between the two "writing" comments in index.html.
+Writes blog/index.html (the English posts), yazilar/index.html (the Turkish ones), feed.xml and sitemap.xml, and the
+list between the two "writing" comments in index.html.
 Run it after build_post.py.
 """
 
@@ -18,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_post import alternates, language_switch, MONTHS, SHARED_IN_TURKISH, in_turkish  # noqa: E402
 from postlib import read_post  # noqa: E402
 from typeset import typeset  # noqa: E402
 
@@ -28,7 +30,7 @@ ANALYTICS = (
     '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
     "data-cf-beacon='{\"token\": \"3a0946388c7f445d8ddcd58e72b1080e\"}'></script>"
 )
-PAGES = ["/", "/work/phone-survey-agent/", "/work/voice-demo/", "/cv/", "/blog/"]  # non-post pages for the sitemap
+PAGES = ["/", "/work/phone-survey-agent/", "/work/voice-demo/", "/cv/", "/blog/", "/yazilar/"]  # non-post pages for the sitemap
 # The posts a newcomer should open first, above the others. The first three are also on the home page.
 START = ["asr-nonspeech-streaming", "esl-content-length-bytes", "tts-numbers", "one-dot-three-bugs"]
 ON_HOME = 3
@@ -50,6 +52,7 @@ class Entry:
     hear: str = ""  # home page: "file | seconds | from to | label | small label"
     caption: str = ""  # home page: a line under the summary, when there is nothing to hear
     lang: str = "en"  # "tr" for a post written in Turkish
+    translation: str = ""  # slug of the same post in the other language
 
     @property
     def url(self) -> str:
@@ -84,6 +87,7 @@ def read_entries(root: Path = ROOT) -> list[Entry]:
                 hear=meta.get("hear", ""),
                 caption=meta.get("caption", ""),
                 lang=meta.get("lang", "en"),
+                translation=meta.get("translation", ""),
             )
         )
     return sorted(entries, key=lambda e: (e.date, e.slug), reverse=True)
@@ -109,8 +113,10 @@ def pair(e: Entry) -> str:
     return _said(e.went_in) + _said(e.came_out) if e.went_in else ""
 
 
-def _when(e: Entry) -> str:
+def _when(e: Entry, page_lang: str = "en") -> str:
     day = datetime.strptime(e.date, "%Y-%m-%d")
+    if page_lang == "tr":
+        return f"{day.day} {MONTHS[day.month - 1]}" + (f", {e.minutes} dk" if e.minutes else "")
     return f"{day.day} {day:%B}" + (f", {e.minutes} min" if e.minutes else "")
 
 
@@ -139,19 +145,18 @@ def _scene(e: Entry) -> str:
     )
 
 
-def _row(e: Entry) -> str:
-    when = _when(e)
+def _row(e: Entry, page_lang: str = "en") -> str:
+    when = _when(e, page_lang)
     sides = f'<span class="io">{pair(e)}</span>' if e.went_in else ""
-    mark, day = (f' lang="{e.lang}" hreflang="{e.lang}"', ' lang="en"') if e.lang != "en" else ("", "")
     return (
-        f'<li><a class="ax" href="/blog/{e.slug}/"{mark}><span class="side"><span>{html.escape(e.part)}</span><span{day}>{when}</span></span>\n'
+        f'<li><a class="ax" href="/blog/{e.slug}/"><span class="side"><span>{html.escape(e.part)}</span><span>{when}</span></span>\n'
         f'<span class="p3"><span class="w"><b>{e.title}</b><small>{e.summary}</small></span>{sides}</span></a></li>'
     )
 
 
-def listing(entries: list[Entry], name: str = "", columns: str = "") -> str:
+def listing(entries: list[Entry], name: str = "", columns: str = "", page_lang: str = "en") -> str:
     head = f'<li class="ax hd"><b class="side">{name}</b><span class="p3"><span></span><span>{columns}</span></span></li>'
-    return "\n".join(['<ol class="tb">', head, *map(_row, entries), "</ol>"])
+    return "\n".join(['<ol class="tb">', head, *(_row(e, page_lang) for e in entries), "</ol>"])
 
 
 def _start(entries: list[Entry]) -> list[Entry]:
@@ -162,16 +167,23 @@ def _start(entries: list[Entry]) -> list[Entry]:
 def home(page: str, entries: list[Entry]) -> str:
     """The home page with its list of posts written again."""
     scenes = "\n".join(map(_scene, _start(entries)[:ON_HOME]))
-    new = f'<ol>\n{scenes}\n<li class="end"><a href="/blog/">All {word(len(entries))} posts</a></li>\n</ol>\n'
+    english = sum(e.lang == "en" for e in entries)
+    new = f'<ol>\n{scenes}\n<li class="end"><a href="/blog/">All {word(english)} posts</a></li>\n</ol>\n'
     return HOME_LIST.sub(lambda m: m.group(1) + typeset(new), page)
 
 
+LISTS = {"en": "/blog/", "tr": "/yazilar/"}  # the list of posts in each language
+
+
 def blog_index(entries: list[Entry]) -> str:
+    """The list of the English posts."""
+    entries = [e for e in entries if e.lang == "en"]
     start = _start(entries)
     others = [e for e in entries if e not in start]
     lists = listing(start, "Start here", "What went in, what came out")
     lists += "\n" + listing(others, f"The other {word(len(others))}")
-    body = typeset(f'<h1 class="ttl">What goes wrong when a phone agent speaks Turkish, measured</h1>\n{lists}')
+    switch = language_switch("en", LISTS)
+    body = typeset(f'{switch}<h1 class="ttl">What goes wrong when a phone agent speaks Turkish, measured</h1>\n{lists}')
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -179,7 +191,7 @@ def blog_index(entries: list[Entry]) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Writing · Doruk Dumlu</title>
 <meta name="description" content="Write-ups of Turkish voice-agent bugs I found and fixed, with the measurements behind them.">
-<link rel="canonical" href="{SITE}/blog/">
+<link rel="canonical" href="{SITE}/blog/">{alternates(LISTS)}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="Writing · Doruk Dumlu">
@@ -205,6 +217,31 @@ def blog_index(entries: list[Entry]) -> str:
 </body>
 </html>
 """
+
+
+# The words of the English list on the Turkish one, beside SHARED_IN_TURKISH.
+LIST_IN_TURKISH = {
+    "Writing · Doruk Dumlu": "Yazılar · Doruk Dumlu",
+    "Write-ups of Turkish voice-agent bugs I found and fixed, with the measurements behind them.":
+        "Türkçe konuşan sesli asistanlar üzerine ölçümler: hangi model neyi yanlış yapıyor, nasıl düzelir?",
+    f'<link rel="canonical" href="{SITE}/blog/">': f'<link rel="canonical" href="{SITE}/yazilar/">',
+    f'<meta property="og:url" content="{SITE}/blog/">': f'<meta property="og:url" content="{SITE}/yazilar/">\n<meta property="og:locale" content="tr_TR">',
+    f"{SITE}/assets/og/blog.png": f"{SITE}/assets/og/yazilar.png",
+}
+TURKISH_TITLE = "Türkçe konuşan telefon asistanlarında neyin ters gittiğini ölçüyorum"
+
+
+def turkish_index(entries: list[Entry]) -> str:
+    """The list of the Turkish posts, on a page like blog/index.html."""
+    turkish = [e for e in entries if e.lang == "tr"]
+    only_english = sum(e.lang == "en" and not e.translation for e in entries)
+    rows = listing(turkish, "Türkçe yazılar", "Giren ve çıkan", "tr")
+    more = f'<p class="more">{only_english} yazı daha var, <a href="/blog/" hreflang="en">İngilizce</a>.</p>'
+    body = typeset(f'{language_switch("tr", LISTS)}<h1 class="ttl">{TURKISH_TITLE}</h1>\n{rows}\n{more}')
+    page = blog_index(entries)
+    start, end = page.index("<main>\n") + len("<main>\n"), page.index("\n</main>")
+    around = in_turkish(page[:start] + page[end:], SHARED_IN_TURKISH | LIST_IN_TURKISH)
+    return around.replace("<main>\n", f"<main>\n{body}")
 
 
 def _rfc822(date: str) -> str:
@@ -264,11 +301,12 @@ def write(path: Path, text: str) -> None:
 def main() -> int:
     entries = read_entries()
     write(ROOT / "blog" / "index.html", blog_index(entries))
+    write(ROOT / "yazilar" / "index.html", turkish_index(entries))
     front = ROOT / "index.html"
     write(front, home(front.read_text(encoding="utf-8"), entries))
     write(ROOT / "feed.xml", feed(entries))
     write(ROOT / "sitemap.xml", sitemap(entries))
-    print(f"wrote blog/index.html, index.html, feed.xml, sitemap.xml ({len(entries)} posts)")
+    print(f"wrote blog/index.html, yazilar/index.html, index.html, feed.xml, sitemap.xml ({len(entries)} posts)")
     return 0
 
 

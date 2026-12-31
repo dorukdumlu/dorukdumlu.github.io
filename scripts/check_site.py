@@ -7,8 +7,9 @@ Exits 1 and prints one line per problem:
 - a link, image, script, font or sound that points at a file this repo does not have,
 - a #section link with no such id on the page,
 - a page of posts/<slug>.md that differs from what build_post.py would write now,
-- blog/index.html, the list on the home page, feed.xml or sitemap.xml that differ from what build_index.py would
-  write now,
+- blog/index.html, yazilar/index.html, the list on the home page, feed.xml or sitemap.xml that differ from what
+  build_index.py would write now,
+- a post whose `translation:` is not there, is in the same language, or does not name it back,
 - with --external, an outside link that does not open.
 """
 
@@ -111,12 +112,18 @@ def check_built(root: Path) -> list[str]:
     entries = build_index.read_entries(root)
     for name, text in [
         ("blog/index.html", build_index.blog_index(entries)),
+        ("yazilar/index.html", build_index.turkish_index(entries)),
         ("index.html", build_index.home((root / "index.html").read_text(encoding="utf-8"), entries)),
         ("feed.xml", build_index.feed(entries)),
         ("sitemap.xml", build_index.sitemap(entries)),
     ]:
         if differs(root / name, text):
             problems.append(f"{name}: run build_index.py")
+    by_slug = {e.slug: e for e in entries}
+    for e in entries:
+        other = by_slug.get(e.translation)
+        if e.translation and (other is None or other.lang == e.lang or other.translation != e.slug):
+            problems.append(f"posts/{e.slug}.md: translation: {e.translation} must exist, in the other language, and name it back")
     for slug in build_index.START:
         if not (root / "blog" / slug / "index.html").is_file():
             problems.append(f"build_index.py START: no post at blog/{slug}/")

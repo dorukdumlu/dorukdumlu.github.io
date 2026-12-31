@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_index import Entry, pair, read_entries  # noqa: E402
+from build_index import TURKISH_TITLE, Entry, pair, read_entries  # noqa: E402
 from typeset import typeset  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +36,10 @@ PAGES = {
     "blog": (
         "Writing", "What goes wrong when a phone agent speaks Turkish, measured",
         "2450.75 TL", "[wrong] iki yüz kırk beş bin yetmiş beş | 245,075",
+    ),
+    "yazilar": (
+        "Yazılar", TURKISH_TITLE,
+        "2450.75 TL", "[wrong] iki yüz kırk beş bin yetmiş beş | 245.075",
     ),
     "phone-survey-agent": ("Ipsos", "A phone-survey voice agent, from the SIP trunk to production", "", ""),
 }

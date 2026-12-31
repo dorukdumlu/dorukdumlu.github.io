@@ -81,10 +81,22 @@ class BuildIndexTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_index.read_entries(Path(self.tmp.name))
 
-    def test_a_turkish_post_is_marked_in_the_list_and_the_feed(self):
-        e = build_index.Entry("x", "T", "Sum", "2026-12-31", minutes="4", lang="tr")
-        self.assertIn('href="/blog/x/" lang="tr" hreflang="tr"', build_index._row(e))
-        self.assertIn("<dc:language>tr</dc:language>", build_index.feed([e]))
+    def test_each_language_has_its_own_list(self):
+        tr = build_index.Entry("bir", "T", "Sum", "2026-12-31", minutes="4", lang="tr", translation="one")
+        en = build_index.Entry("one", "T", "Sum", "2026-12-31", minutes="4", translation="bir")
+        alone = build_index.Entry("two", "T", "Sum", "2026-12-30")
+        english, turkish = build_index.blog_index([tr, en, alone]), build_index.turkish_index([tr, en, alone])
+        self.assertIn('href="/blog/one/"', english)
+        self.assertNotIn('href="/blog/bir/"', english)
+        self.assertIn('href="/blog/bir/"', turkish)
+        self.assertNotIn('href="/blog/one/"', turkish)
+        self.assertIn("31 Aralık, 4 dk", turkish.replace("&nbsp;", " "))
+        self.assertIn("1 yazı daha var", turkish.replace("&nbsp;", " "))
+        self.assertIn('<html lang="tr">', turkish)
+        for page in (english, turkish):
+            self.assertIn('hreflang="tr" href="https://dorukdumlu.com/yazilar/"', page)
+            self.assertIn('hreflang="x-default" href="https://dorukdumlu.com/blog/"', page)
+        self.assertIn("<dc:language>tr</dc:language>", build_index.feed([tr]))
 
 
 if __name__ == "__main__":

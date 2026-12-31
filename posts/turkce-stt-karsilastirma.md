@@ -3,11 +3,12 @@ title: Türkçe STT karşılaştırması: telefonda numarayı hangi model doğru
 date: 2026-12-31
 slug: turkce-stt-karsilastirma
 lang: tr
+translation: turkish-speech-to-text-comparison
 status: published
 part: Sesten yazıya
 went_in: [person] altı bir iki sekiz… | arayanın söylediği numara
 came_out: [wrong] 6 1 2 3 4 5 6 7 8… | Whisper'ın yazdığı
-summary: Sekiz modeli gerçek telefon hattından geçmiş 1.759 Türkçe kayıtta karşılaştırdım. Soniox, Deepgram ve Google uzun numaraların %88'ini doğru yazdı. Zor aramalarda fark açılıyor, canlı görüşmede ise Deepgram'ın hangi modelini seçtiğiniz her şeyi değiştiriyor.
+summary: Sekiz modeli gerçek telefon hattından geçmiş 1.759 Türkçe kayıtta karşılaştırdım. Soniox, Deepgram ve Google 167 uzun numaranın 147 ya da 148'ini doğru yazdı. Zor aramalarda fark açılıyor, canlı görüşmede ise Deepgram'ın hangi modelini seçtiğiniz her şeyi değiştiriyor.
 description: Soniox, Deepgram, Google, ElevenLabs, OpenAI, AssemblyAI, Speechmatics ve Whisper aynı 1.759 Türkçe telefon kaydında. Hata oranı, numaralar, canlı fiyat.
 notes:
   - WER and long numbers from santral-numbers out/tables_corrected.txt (681 numbers, 167 long, 104 calls). Model outputs are the ones published with ThinkVoice-Santral, run 16 and 17 December 2026.
@@ -21,17 +22,17 @@ related:
   - long-numbers-agreement
   - short-answers-stt
 ---
-
 Arayan, numarasını tek tek söylüyor: altı, bir, iki, sekiz, beş, dokuz, üç, sıfır. Beş model doğru yazdı. OpenAI son
-sıfırı atladı. Whisper ise "6, 1, 2" dedikten sonra 3, 4, 5 diye 30'a kadar saydı.
+sıfırı atladı. Speechmatics de atladı, üstelik bir haneyi yanlış yazdı. Whisper ise "6, 1, 2" dedikten sonra 3, 4, 5
+diye 30'a kadar saydı.
 
-Asistan bu numarayla müşterinin kaydını bulamaz. Bu yüzden modelleri telefon kayıtlarında karşılaştırdım ve
-kelimelerin yanında numaralara ayrıca baktım.
+Asistan bu numarayla müşterinin kaydını bulamaz. Bu yüzden modelleri telefon kayıtlarında karşılaştırdım ve kelimelerin
+yanında numaralara ayrıca baktım.
 
 ## Sekiz model, aynı 1.759 kayıt
 
-Kayıtlar [ThinkVoice-Santral](https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral) setinden. İnsanlar 104 kez
-bir yapay zeka asistanını aramış, ellerindeki rol kartına göre konuşmuş. Ses 8 kHz telefon hattından geçmiş. Seti
+Kayıtlar [ThinkVoice-Santral](https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral) setinden. İnsanlar 104
+kez bir yapay zeka asistanını aramış, ellerindeki rol kartına göre konuşmuş. Ses 8 kHz telefon hattından geçmiş. Seti
 hazırlayanlar sekiz modelin yazdıklarını da yayınlamış. Kelime hatası onların ölçümü, numaraları ben puanladım.
 
 Uzun numara, beş ya da daha çok haneli numara demek: müşteri, sipariş ya da telefon numarası gibi. Tek hanesi bile
@@ -55,8 +56,8 @@ En iyi model bile sekiz dokuz numaradan birini yanlış yazıyor. Numarayı mü�
 
 ## Zor aramada fark açılıyor
 
-Setteki 104 aramanın 25'i bilerek zorlaştırılmış. Arayan gürültülü bir yerden, günlük dille konuşuyor. Asistan da
-adını harf harf söyletmek gibi zor şeyler istiyor. Aynı numaraları buna göre ayırınca tablo değişiyor.
+Setteki 104 aramanın 25'i bilerek zorlaştırılmış. Arayan gürültülü bir yerden, günlük dille konuşuyor. Asistan da adını
+harf harf söyletmek gibi zor şeyler istiyor. Aynı numaraları buna göre ayırınca tablo değişiyor.
 
 | Model | Normal arama, 124'te | Zor arama, 43'te |
 |---|---|---|
@@ -94,9 +95,9 @@ Pipecat ya da LiveKit ile Deepgram kullanıyorsanız model adına bakın. Türk�
 
 ## Kısa cevaplar: "on iki" deyince
 
-Asistan "Kaç bardak içersiniz?" diye sorunca müşteri tek kelimeyle cevap verir. Bunun için 120 kısa ve zor cevabı dizüstü
-bilgisayarın mikrofonuna okudum: "on iki", "hayır", "on puan" gibi. Tabloda, yazılan metinden doğru cevabın çıkarılabildiği kayıtlar
-var.
+Asistan "Kaç bardak içersiniz?" diye sorunca müşteri tek kelimeyle cevap verir. Bunun için 120 kısa ve zor cevabı
+dizüstü bilgisayarın mikrofonuna okudum: "on iki", "hayır", "on puan" gibi. Tabloda, yazılan metinden doğru cevabın
+çıkarılabildiği kayıtlar var.
 
 | Model | Doğru cevap, 120'de |
 |---|---|
@@ -121,9 +122,9 @@ Whisper kısa cevaplarda video altyazısı uyduruyor. "On puan" dedim, "İzledi�
 | Speechmatics | 0,54 $ |
 | OpenAI | 1,02 $ |
 
-Fiyatları 31 Aralık 2026'da şirketlerin kendi sayfalarından aldım. Deepgram'ınki kampanya fiyatı, normali 0,46 $. Whisper
-large-v3 açık kaynak, kendi sunucunuzda çalışır. Şirketlerin çoğunda canlı model, yukarıda dosyayla denenen modelden
-ayrı.
+Fiyatları 31 Aralık 2026'da şirketlerin kendi sayfalarından aldım. Deepgram'ınki kampanya fiyatı, normali 0,46 $.
+Whisper large-v3 açık kaynak, kendi sunucunuzda çalışır. Şirketlerin çoğunda canlı model, yukarıda dosyayla denenen
+modelden ayrı.
 
 ## Hangisini seçmeli
 
@@ -155,6 +156,5 @@ puanlamak için API anahtarı gerekmez, kurulum README'de:
 python -X utf8 scripts/score.py
 ```
 
-İki modelin aynı numarayı yazması ne kadar güvenilir, onu
-[ayrı bir yazıda](../long-numbers-agreement/index.html) anlattım. Kısa cevapların ayrıntıları da
-[burada](../short-answers-stt/index.html). İkisi de İngilizce.
+İki modelin aynı numarayı yazması ne kadar güvenilir, onu [ayrı bir yazıda](../long-numbers-agreement/index.html)
+anlattım. Kısa cevapların ayrıntıları da [burada](../short-answers-stt/index.html). İkisi de İngilizce.

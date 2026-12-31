@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkish text to speech compared: which voices read numbers right · Doruk Dumlu</title>
+<meta name="description" content="ElevenLabs, Google, Cartesia and Piper read the same 67 Turkish lines. Which ones get dates, amounts and phone numbers wrong, and how to fix each one.">
+<meta name="author" content="Doruk Dumlu">
+<link rel="canonical" href="https://dorukdumlu.com/blog/turkish-text-to-speech-comparison/">
+<link rel="alternate" hreflang="en" href="https://dorukdumlu.com/blog/turkish-text-to-speech-comparison/">
+<link rel="alternate" hreflang="tr" href="https://dorukdumlu.com/blog/turkce-tts-karsilastirma/">
+<link rel="alternate" hreflang="x-default" href="https://dorukdumlu.com/blog/turkish-text-to-speech-comparison/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="Turkish text to speech compared: which voices read numbers right">
+<meta property="og:description" content="ElevenLabs, Google, Cartesia and Piper read the same 67 Turkish lines. Which ones get dates, amounts and phone numbers wrong, and how to fix each one.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/turkish-text-to-speech-comparison/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og/turkish-text-to-speech-comparison.png">
+<meta property="article:published_time" content="2026-12-31">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<script src="/assets/site.js?v=2" defer></script>
+</head>
+<body>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
+<main>
+<p class="lng"><span lang="en" aria-current="true">English</span><a href="/blog/turkce-tts-karsilastirma/" lang="tr" hreflang="tr">Türkçe</a></p>
+<h1 class="ttl">Turkish text to speech compared: which voices read numbers right</h1>
+<div class="ax open1"><p class="side"><span>Text to speech</span><time datetime="2026-12-31">31&nbsp;December 2026</time><span>6&nbsp;min</span></p><p>I had ElevenLabs, Google, Cartesia and Piper read 67&nbsp;lines a bank’s voice agent would say. ElevenLabs Flash came last out of the box and first with one setting changed. Google trips on the full stop, Cartesia on kuruş (Turkish cents) and Piper on dates.</p></div>
+<div class="ax"><span></span><div class="wv">
+<div class="ln" data-src="/assets/audio/tts-numbers/el-0718-default.wav" data-t0="0" data-d="1.950">
+<button type="button" class="pl" aria-pressed="false"><span>Play: Default</span></button><div>
+<div class="pc" style="--w:79.2%"><img src="/assets/sound/el-0718-default-small.webp" alt="" loading="lazy"><i style="--a:0.5127;--b:0.9433"></i><span class="ph"></span></div>
+<p class="txt"><b>Default</b><span>sent <b>Doğrulama kodunuz 0718.</b></span><span>heard <b class="yes">Doğrulama kodunuz sinks.</b></span></p></div></div>
+<div class="ln" data-src="/assets/audio/tts-numbers/el-0718-on.wav" data-t0="0" data-d="2.461">
+<button type="button" class="pl" aria-pressed="false"><span>Play: Normalization on</span></button><div>
+<div class="pc" style="--w:100.0%"><img src="/assets/sound/el-0718-on-small.webp" alt="" loading="lazy"><span class="ph"></span></div>
+<p class="txt"><b>Normalization on</b><span>sent <b>Doğrulama kodunuz 0718.</b></span><span>heard <b>Doğrulama kodunuz sıfır yedi bir sekiz.</b></span></p></div></div></div></div>
+<div class="body ax">
+<nav class="toc side" aria-label="In this post"><div><p>In this post</p><ol>
+<li><a href="#how-many-of-67-lines-each-voice-got-right">How many of 67&nbsp;lines each voice got right</a></li>
+<li><a href="#what-each-voice-gets-wrong">What each voice gets wrong</a></li>
+<li><a href="#elevenlabs-one-setting-from-23-to-64">ElevenLabs: one setting, from 23 to 64</a></li>
+<li><a href="#google-a-number-at-the-end-of-a-sentence-becomes-an-ordinal">Google: a number at the end of a sentence becomes an ordinal</a></li>
+<li><a href="#cartesia-kurus-and-long-numbers">Cartesia: kuruş and long numbers</a></li>
+<li><a href="#piper-dates-and-ordinals">Piper: dates and ordinals</a></li>
+<li><a href="#with-a-normalizer-in-front-google-cartesia-and-piper-reach-at-least-65">With a normalizer in front, Google, Cartesia and Piper reach at least 65</a></li>
+<li><a href="#before-you-put-a-voice-into-production">Before you put a voice into production</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></div></nav>
+<div class="col">
+<details class="tocm"><summary>In this post</summary><ol>
+<li><a href="#how-many-of-67-lines-each-voice-got-right">How many of 67&nbsp;lines each voice got right</a></li>
+<li><a href="#what-each-voice-gets-wrong">What each voice gets wrong</a></li>
+<li><a href="#elevenlabs-one-setting-from-23-to-64">ElevenLabs: one setting, from 23 to 64</a></li>
+<li><a href="#google-a-number-at-the-end-of-a-sentence-becomes-an-ordinal">Google: a number at the end of a sentence becomes an ordinal</a></li>
+<li><a href="#cartesia-kurus-and-long-numbers">Cartesia: kuruş and long numbers</a></li>
+<li><a href="#piper-dates-and-ordinals">Piper: dates and ordinals</a></li>
+<li><a href="#with-a-normalizer-in-front-google-cartesia-and-piper-reach-at-least-65">With a normalizer in front, Google, Cartesia and Piper reach at least 65</a></li>
+<li><a href="#before-you-put-a-voice-into-production">Before you put a voice into production</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
+<article>
+<p>Give ElevenLabs Flash v2.5 the line “<span lang="tr">Doğrulama kodunuz 0718.</span>” (<em>Your verification code is 0718.</em>) and set the language
+to Turkish. You will not hear a number. I had two speech recognition models transcribe it. One wrote “sinks”, the other
+“SYNX”.</p>
+<p>Write the code out as “<span lang="tr">sıfır yedi bir sekiz</span>” (<em>zero seven one eight</em>) and the same voice reads it perfectly. Its Turkish
+is fine. It trips on turning the digits into words.</p>
+<p>A voice agent spends its day reading out dates, amounts, phone numbers and codes. So I compared Turkish voices on
+whether they read numbers right, not on how pleasant they sound.</p>
+<h2 id="how-many-of-67-lines-each-voice-got-right">How many of 67&nbsp;lines each voice got right</h2>
+<p>I wrote the lines a bank’s or an insurer’s agent would say: dates, verification codes, phone numbers, IBANs, times,
+interest rates, amounts, installment numbers. I left the digits in, the way a language model writes them. I downsampled
+the audio to 8&nbsp;kHz, as on a phone line, and had two speech recognition models transcribe it. If either one heard the
+numbers right, the line counts as right.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Voice</th>
+<th class="n">Lines right, of 67</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ElevenLabs Flash v2.5, normalization on</td>
+<td class="n">64</td>
+</tr>
+<tr>
+<td>Google WaveNet E</td>
+<td class="n">60</td>
+</tr>
+<tr>
+<td>Google Standard A</td>
+<td class="n">60</td>
+</tr>
+<tr>
+<td>Google Chirp 3 HD, Charon</td>
+<td class="n">54 (59)</td>
+</tr>
+<tr>
+<td>Google Chirp 3 HD, Kore</td>
+<td class="n">53 (58)</td>
+</tr>
+<tr>
+<td>Cartesia Sonic 3, Kerem</td>
+<td class="n">47 (49)</td>
+</tr>
+<tr>
+<td>Piper, dfki-medium</td>
+<td class="n">42</td>
+</tr>
+<tr>
+<td>ElevenLabs v3</td>
+<td class="n">33 (34)</td>
+</tr>
+<tr>
+<td>ElevenLabs Multilingual v2</td>
+<td class="n">24 (27)</td>
+</tr>
+<tr>
+<td>ElevenLabs Flash v2.5, default</td>
+<td class="n">23 (25)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The count in brackets also accepts decimals read without “virgül” (<em>comma</em>, the Turkish decimal point). An example is
+“<span lang="tr">otuz dört yetmiş beş</span>” (<em>thirty-four seventy-five</em>) for <code class="k">34,75</code>. Many people say prices that way, but it was not on my
+list of accepted readings.</p>
+<p>I also sent the same lines with every number already written out in words. All seven voices I tried this with got 67&nbsp;of
+67. What separates them is the step that turns digits into words.</p>
+<h2 id="what-each-voice-gets-wrong">What each voice gets wrong</h2>
+<div class="table st"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Lines right</th>
+<th role="columnheader" class="n">Flash, default</th>
+<th role="columnheader" class="n">Flash, setting on</th>
+<th role="columnheader" class="n">Google WaveNet E</th>
+<th role="columnheader" class="n">Google Chirp 3 HD Kore</th>
+<th role="columnheader" class="n">Cartesia</th>
+<th role="columnheader" class="n">Piper</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-l="Lines right">Dates (8)</td>
+<td role="cell" data-l="Flash, default" class="n">0</td>
+<td role="cell" data-l="Flash, setting on" class="n">8</td>
+<td role="cell" data-l="Google WaveNet E" class="n">8</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">8</td>
+<td role="cell" data-l="Cartesia" class="n">6</td>
+<td role="cell" data-l="Piper" class="n">0</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right">Codes starting with zero (6)</td>
+<td role="cell" data-l="Flash, default" class="n">3</td>
+<td role="cell" data-l="Flash, setting on" class="n">6</td>
+<td role="cell" data-l="Google WaveNet E" class="n">6</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">6</td>
+<td role="cell" data-l="Cartesia" class="n">5</td>
+<td role="cell" data-l="Piper" class="n">6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right">Phone numbers (6)</td>
+<td role="cell" data-l="Flash, default" class="n">0</td>
+<td role="cell" data-l="Flash, setting on" class="n">6</td>
+<td role="cell" data-l="Google WaveNet E" class="n">5</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">4</td>
+<td role="cell" data-l="Cartesia" class="n">3</td>
+<td role="cell" data-l="Piper" class="n">6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right">IBAN, policy and tracking numbers (5)</td>
+<td role="cell" data-l="Flash, default" class="n">0</td>
+<td role="cell" data-l="Flash, setting on" class="n">5</td>
+<td role="cell" data-l="Google WaveNet E" class="n">4</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">4</td>
+<td role="cell" data-l="Cartesia" class="n">5</td>
+<td role="cell" data-l="Piper" class="n">1</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right">Times (8)</td>
+<td role="cell" data-l="Flash, default" class="n">4</td>
+<td role="cell" data-l="Flash, setting on" class="n">5</td>
+<td role="cell" data-l="Google WaveNet E" class="n">7</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">7</td>
+<td role="cell" data-l="Cartesia" class="n">5</td>
+<td role="cell" data-l="Piper" class="n">4</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right">Percentages and decimals (7)</td>
+<td role="cell" data-l="Flash, default" class="n">2</td>
+<td role="cell" data-l="Flash, setting on" class="n">7</td>
+<td role="cell" data-l="Google WaveNet E" class="n">7</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">4</td>
+<td role="cell" data-l="Cartesia" class="n">4</td>
+<td role="cell" data-l="Piper" class="n">6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right">Amounts (8)</td>
+<td role="cell" data-l="Flash, default" class="n">1</td>
+<td role="cell" data-l="Flash, setting on" class="n">8</td>
+<td role="cell" data-l="Google WaveNet E" class="n">7</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">4</td>
+<td role="cell" data-l="Cartesia" class="n">1</td>
+<td role="cell" data-l="Piper" class="n">6</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right"><span>Ordinals, such as “3.” for <em>third</em> (5)</span></td>
+<td role="cell" data-l="Flash, default" class="n">5</td>
+<td role="cell" data-l="Flash, setting on" class="n">5</td>
+<td role="cell" data-l="Google WaveNet E" class="n">5</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">5</td>
+<td role="cell" data-l="Cartesia" class="n">5</td>
+<td role="cell" data-l="Piper" class="n">1</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Lines right">Other (14)</td>
+<td role="cell" data-l="Flash, default" class="n">8</td>
+<td role="cell" data-l="Flash, setting on" class="n">14</td>
+<td role="cell" data-l="Google WaveNet E" class="n">11</td>
+<td role="cell" data-l="Google Chirp 3 HD Kore" class="n">11</td>
+<td role="cell" data-l="Cartesia" class="n">13</td>
+<td role="cell" data-l="Piper" class="n">12</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not choose by the total. If your agent books appointments, look at the rows for dates and times. If it collects
+payments, look at amounts.</p>
+<h2 id="elevenlabs-one-setting-from-23-to-64">ElevenLabs: one setting, from 23 to 64</h2>
+<p>In most of the lines that Flash v2.5 gets wrong by default, the number is missing or has turned into some other sound. I
+listened to 15&nbsp;of the 44 misses, picked at random, and did not hear the right number in any of them. Three had a wrong
+number. In one, “<span lang="tr">1.250 kişi</span>” (<em>1,250&nbsp;people</em>) came out as “<span lang="tr">bir birki yüz elli kişi</span>”, and “birki” is not a word. In the
+other 12 I could not make out a number at all.</p>
+<p>The setting is <code>apply_text_normalization</code>, and its default is <code class="k">auto</code>. ElevenLabs’ <a href="https://elevenlabs.io/docs/overview/models">models
+page</a> says normalization is off by default for Flash v2.5 to keep latency
+low. With <code class="k">"on"</code>, the same voice went to 64&nbsp;of&nbsp;67. The three it still missed are times where it reads the zeros too,
+such as “<span lang="tr">sıfır dokuz sıfır sıfır</span>” (<em>zero nine zero zero</em>) for 09:00, instead of “dokuz” (<em>nine</em>).</p>
+<p>It costs little. On lines with numbers, the first audio came 59&nbsp;ms later over HTTP and 42&nbsp;ms later over WebSocket.</p>
+<p>Pipecat does not send this setting unless you set it, and the LiveKit plugin sends <code class="k">auto</code>. In both, turning it on takes
+one line:</p>
+<pre class="s"><code class="language-python"># Pipecat
+tts = ElevenLabsTTSService(
+    api_key=key,
+    settings=ElevenLabsTTSService.Settings(
+        model=&quot;eleven_flash_v2_5&quot;,
+        voice=voice_id,
+        language=Language.TR,
+        apply_text_normalization=&quot;on&quot;,
+    ),
+)
+
+# LiveKit Agents
+tts = elevenlabs.TTS(
+    model=&quot;eleven_flash_v2_5&quot;,
+    voice_id=voice_id,
+    language=&quot;tr&quot;,
+    apply_text_normalization=&quot;on&quot;,
+)
+</code></pre>
+<p>For numbers, ElevenLabs recommends Multilingual v2. In Turkish it got only 24&nbsp;of&nbsp;67.</p>
+<h2 id="google-a-number-at-the-end-of-a-sentence-becomes-an-ordinal">Google: a number at the end of a sentence becomes an ordinal</h2>
+<p>In Turkish, a dot after a number makes it an ordinal: “3.&nbsp;taksit” is “üçüncü taksit”, the third installment. Google
+applies the same rule to the full stop at the end of a sentence.</p>
+<div class="wv">
+<div class="ln" data-src="/assets/audio/tts-numbers/google-1250-dot.wav" data-t0="0" data-d="2.722">
+<button type="button" class="pl" aria-pressed="false"><span>Play: With the full stop</span></button><div>
+<div class="pc" style="--w:100.0%"><img src="/assets/sound/google-1250-dot-small.webp" alt="" loading="lazy"><i style="--a:0.7532;--b:0.8708"></i><span class="ph"></span></div>
+<p class="txt"><b>With the full stop</b><span>sent <b>Kalan borcunuz 1250.</b></span><span>heard <b class="yes">Kalan borcunuz bin iki yüz ellinci.</b></span></p></div></div>
+<div class="ln" data-src="/assets/audio/tts-numbers/google-1250-nodot.wav" data-t0="0" data-d="2.475">
+<button type="button" class="pl" aria-pressed="false"><span>Play: Without it</span></button><div>
+<div class="pc" style="--w:90.9%"><img src="/assets/sound/google-1250-nodot-small.webp" alt="" loading="lazy"><span class="ph"></span></div>
+<p class="txt"><b>Without it</b><span>sent <b>Kalan borcunuz 1250</b></span><span>heard <b>Kalan borcunuz bin iki yüz elli.</b></span></p></div></div></div>
+
+<p>Google reads “Kalan borcunuz 1250.” (<em>Your remaining debt is 1250.</em>) with “bin iki yüz ellinci” at the end, <em>the
+1250th</em>. I sent 20&nbsp;sentences that end in a number to four Google voices, with the full stop and without it. In all 80
+readings with the full stop, at least one of the two models heard an ordinal. Without it, neither heard any.</p>
+<p>Language models end their sentences with a full stop, and the amount often comes last. So end the sentence on a word:
+“Kalan borcunuz 1250&nbsp;lira.” Write times as <code class="k">14:45</code>. For “14.45’te” (<em>at 14:45</em>) Google says “<span lang="tr">on dördüncü kırk beşte</span>”,
+<em>at the fourteenth forty-five</em>. Also write “lira” instead of <code class="k">₺</code>, because Google reads “₺250” as just “iki yüz elli”
+(<em>two hundred fifty</em>).</p>
+<h2 id="cartesia-kurus-and-long-numbers">Cartesia: kuruş and long numbers</h2>
+<p>Cartesia Sonic 3 read one of eight amounts right. For “349,90&nbsp;TL”, 349&nbsp;lira and 90&nbsp;kuruş (Turkish cents), it said “<span lang="tr">üç
+yüz kırk dokuz virgül dokuz</span>” (<em>three hundred forty-nine point nine</em>). For “1250TL” it said “<span lang="tr">bir iki beş sıfır</span>” (<em>one two
+five zero</em>). It also swallowed the last digit of the phone number <code class="k">0850 222 23 35</code>.</p>
+<div class="wv">
+<div class="ln" data-src="/assets/audio/cartesia-prices/249-90-virgul.wav" data-t0="0" data-d="2.972">
+<button type="button" class="pl" aria-pressed="false"><span>Play: First reading</span></button><div>
+<div class="pc" style="--w:81.0%"><img src="/assets/sound/249-90-virgul-small.webp" alt="" loading="lazy"><i style="--a:0.7066;--b:0.9051"></i><span class="ph"></span></div>
+<p class="txt"><b>First reading</b><span>sent <b>Siparişinizin tutarı 249,90&nbsp;lira.</b></span><span>heard <b class="yes">… iki yüz kırk dokuz virgül dokuz lira</b></span></p></div></div>
+<div class="ln" data-src="/assets/audio/cartesia-prices/249-90-pause.wav" data-t0="0" data-d="3.669">
+<button type="button" class="pl" aria-pressed="false"><span>Play: Second reading</span></button><div>
+<div class="pc" style="--w:100.0%"><img src="/assets/sound/249-90-pause-small.webp" alt="" loading="lazy"><i style="--a:0.6024;--b:0.9158"></i><span class="ph"></span></div>
+<p class="txt"><b>Second reading</b><span>sent <b>Siparişinizin tutarı 249,90&nbsp;lira.</b></span><span>heard <b class="yes">… iki yüz kırk, dokuz virgül dokuz …</b></span></p></div></div>
+<div class="ln" data-src="/assets/audio/cartesia-prices/249-lira-90-kurus.wav" data-t0="0" data-d="2.833">
+<button type="button" class="pl" aria-pressed="false"><span>Play: Spelled out</span></button><div>
+<div class="pc" style="--w:77.2%"><img src="/assets/sound/249-lira-90-kurus-small.webp" alt="" loading="lazy"><span class="ph"></span></div>
+<p class="txt"><b>Spelled out</b><span>sent <b>Toplam tutar 249&nbsp;lira 90&nbsp;kuruş.</b></span><span>heard <b>… iki yüz kırk dokuz lira doksan kuruş</b></span></p></div></div></div>
+
+<p>These three recordings are from a separate test with another Cartesia voice. With the price written as “<span lang="tr">249&nbsp;lira 90
+kuruş</span>”, it was read right in both tries.</p>
+<h2 id="piper-dates-and-ordinals">Piper: dates and ordinals</h2>
+<p>Piper is free and runs on your own computer, but it leaves numbers to espeak-ng. It got all eight dates wrong.
+“14.03.1988” came out as “<span lang="tr">on dört nokta sıfır üç nokta bin dokuz yüz seksen sekiz</span>” (<em>fourteen point zero three point
+nineteen eighty-eight</em>). “<span lang="tr">3.&nbsp;taksiti gecikmiş</span>” (<em>the third installment is overdue</em>) became “<span lang="tr">üç taksiti gecikmiş</span>” (<em>three
+installments are overdue</em>).</p>
+<h2 id="with-a-normalizer-in-front-google-cartesia-and-piper-reach-at-least-65">With a normalizer in front, Google, Cartesia and Piper reach at least 65</h2>
+<p>A normalizer is a small program that turns digits into words before the text goes to the voice. I tried three
+open-source ones for Turkish: turkce-normalize, normalizer-tr and trnorm-js. I ran each of the three in front of the
+four Google voices and Piper, and every run scored between 65 and 67. I tried Cartesia only with turkce-normalize, and
+it went from 47 to 67.</p>
+<p>I contribute to turkce-normalize, and I fixed some of the errors that these lines exposed in it.</p>
+<h2 id="before-you-put-a-voice-into-production">Before you put a voice into production</h2>
+<ul>
+<li><strong>If you use ElevenLabs Flash v2.5:</strong> set <code>apply_text_normalization</code> to <code class="k">"on"</code>, and listen to the times yourself.</li>
+<li><strong>If you use Google:</strong> do not let a sentence end in a number. Use a colon in times and “lira” for money.</li>
+<li><strong>If you use Cartesia or Piper:</strong> put a normalizer in front.</li>
+<li><strong>Whichever you use:</strong> have your agent read a date, a phone number, an amount with kuruş and a code that starts with
+  zero. That is four sentences and takes a minute.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>I wrote all 67&nbsp;lines, and all of them are about banking or insurance. There are no addresses, license plates, units
+  of measure or names.</li>
+<li>Each voice read each line once. The rows in the table by type hold 5 to 14&nbsp;lines, so read nothing into a difference
+  of one or two.</li>
+<li>Two speech recognition models decided what was read right. I listened to 15&nbsp;of the lines ElevenLabs missed.</li>
+<li>I did not measure how natural the voices sound.</li>
+<li>The measurements are from December 2026. ElevenLabs’ v4 model is not in this test.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>The lines, the saved results and the scoring code are in
+<a href="https://github.com/dorukdumlu/tr-tts-norm-bench">tr-tts-norm-bench</a>. Scoring the saved results again takes no API key:</p>
+<pre class="s"><code class="language-bash">python asr/score_tts.py results/tts_input/asr
+</code></pre>
+<p>The command counts two lines fewer for each Google voice and one fewer for Flash with normalization on. Those are the
+IBAN and, for Google, a policy number, read right in groupings the code does not know. I checked them digit by digit and
+added them by hand.</p>
+<p>The method, the intervals and the other commands are in <a href="../tts-numbers/index.html">the full measurement</a>.</p>
+</article>
+</div>
+</div>
+<div class="tx end"><p>I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>.</p></div>
+<nav class="ax next"><b class="side">Read next</b><ul>
+<li><a href="/blog/tts-numbers/">ElevenLabs Flash read 23&nbsp;of&nbsp;67 Turkish banking lines right. With one setting, 64</a></li>
+<li><a href="/blog/cartesia-turkish-prices/">Cartesia read a two-decimal Turkish price like a price once in 14 tries</a></li>
+<li><a href="/blog/one-dot-three-bugs/">One dot, three bugs: how a Turkish voice agent says “3.”</a></li>
+</ul></nav>
+</main>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
+</body>
+</html>

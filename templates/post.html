@@ -6,7 +6,7 @@
 <title>{{title}} · Doruk Dumlu</title>
 <meta name="description" content="{{description}}">
 <meta name="author" content="Doruk Dumlu">
-<link rel="canonical" href="{{url}}">
+<link rel="canonical" href="{{url}}">{{alternates}}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Doruk Dumlu">
 <meta property="og:title" content="{{title}}">
@@ -27,7 +27,7 @@
 <body>
 <header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
 <main>
-<h1 class="ttl">{{title}}</h1>
+{{switch}}<h1 class="ttl">{{title}}</h1>
 <div class="ax open1"><p class="side"><span>{{part}}</span><time datetime="{{date}}">{{long_date}}</time><span>{{minutes}} min</span></p><p>{{summary}}</p></div>
 {{opening}}
 <div class="body ax">

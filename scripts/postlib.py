@@ -8,6 +8,7 @@ Front matter is a small subset of YAML, parsed here so the scripts need no YAML 
     slug: phone-asr-agreement
     status: draft            # draft | published
     lang: tr                 # optional: a post in Turkish, on a page in Turkish. Without it the post is English.
+    translation: phone-asr   # optional: slug of the same post in the other language. Each names the other.
     summary: One or two plain sentences, shown under the title.
     description: Optional, at most 160 characters, for search results. Defaults to summary.
     related_prs:
@@ -81,6 +82,8 @@ def parse_front_matter(text: str):
                 errors.append(f"front matter: lang must be one of {LANGS}")
             if meta.get("slug") and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", meta["slug"]):
                 errors.append("front matter: slug must be lower-case words joined by '-'")
+            if meta.get("translation") and meta["translation"] == meta.get("slug"):
+                errors.append("front matter: translation must be another post")
             if meta.get("date") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["date"]):
                 errors.append("front matter: date must be YYYY-MM-DD")
             return meta, body, i + 2, errors

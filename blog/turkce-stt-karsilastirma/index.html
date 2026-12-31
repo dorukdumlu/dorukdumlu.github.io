@@ -7,6 +7,9 @@
 <meta name="description" content="Soniox, Deepgram, Google, ElevenLabs, OpenAI, AssemblyAI, Speechmatics ve Whisper aynı 1.759 Türkçe telefon kaydında. Hata oranı, numaralar, canlı fiyat.">
 <meta name="author" content="Doruk Dumlu">
 <link rel="canonical" href="https://dorukdumlu.com/blog/turkce-stt-karsilastirma/">
+<link rel="alternate" hreflang="en" href="https://dorukdumlu.com/blog/turkish-speech-to-text-comparison/">
+<link rel="alternate" hreflang="tr" href="https://dorukdumlu.com/blog/turkce-stt-karsilastirma/">
+<link rel="alternate" hreflang="x-default" href="https://dorukdumlu.com/blog/turkish-speech-to-text-comparison/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="Doruk Dumlu">
@@ -26,10 +29,11 @@
 <script src="/assets/site.js?v=2" defer></script>
 </head>
 <body>
-<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Çalışmalar</a><a href="/blog/" aria-current="true">Yazılar</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">E-posta</a></nav></header>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Çalışmalar</a><a href="/yazilar/" aria-current="true">Yazılar</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">E-posta</a></nav></header>
 <main>
+<p class="lng"><a href="/blog/turkish-speech-to-text-comparison/" lang="en" hreflang="en">English</a><span lang="tr" aria-current="true">Türkçe</span></p>
 <h1 class="ttl">Türkçe STT karşılaştırması: telefonda numarayı hangi model doğru yazıyor?</h1>
-<div class="ax open1"><p class="side"><span>Sesten yazıya</span><time datetime="2026-12-31">31&nbsp;Aralık 2026</time><span>4 dk</span></p><p>Sekiz modeli gerçek telefon hattından geçmiş 1.759 Türkçe kayıtta karşılaştırdım. Soniox, Deepgram ve Google uzun numaraların %88’ini doğru yazdı. Zor aramalarda fark açılıyor, canlı görüşmede ise Deepgram’ın hangi modelini seçtiğiniz her şeyi değiştiriyor.</p></div>
+<div class="ax open1"><p class="side"><span>Sesten yazıya</span><time datetime="2026-12-31">31&nbsp;Aralık 2026</time><span>4 dk</span></p><p>Sekiz modeli gerçek telefon hattından geçmiş 1.759 Türkçe kayıtta karşılaştırdım. Soniox, Deepgram ve Google 167 uzun numaranın 147 ya da 148’ini doğru yazdı. Zor aramalarda fark açılıyor, canlı görüşmede ise Deepgram’ın hangi modelini seçtiğiniz her şeyi değiştiriyor.</p></div>
 <figure class="tg ax fit" style="--z:1" data-at="0.0">
 <div class="sc"><div class="ar" style="--w:1">
 <div class="tk" data-take="0" data-t0="0.0" data-d="9.65" style="--d:9.65">
@@ -71,12 +75,13 @@
 </ol></details>
 <article>
 <p>Arayan, numarasını tek tek söylüyor: altı, bir, iki, sekiz, beş, dokuz, üç, sıfır. Beş model doğru yazdı. OpenAI son
-sıfırı atladı. Whisper ise “6, 1, 2” dedikten sonra 3, 4, 5 diye 30’a kadar saydı.</p>
-<p>Asistan bu numarayla müşterinin kaydını bulamaz. Bu yüzden modelleri telefon kayıtlarında karşılaştırdım ve
-kelimelerin yanında numaralara ayrıca baktım.</p>
+sıfırı atladı. Speechmatics de atladı, üstelik bir haneyi yanlış yazdı. Whisper ise “6, 1, 2” dedikten sonra 3, 4, 5
+diye 30’a kadar saydı.</p>
+<p>Asistan bu numarayla müşterinin kaydını bulamaz. Bu yüzden modelleri telefon kayıtlarında karşılaştırdım ve kelimelerin
+yanında numaralara ayrıca baktım.</p>
 <h2 id="sekiz-model-ayn-1759-kayt">Sekiz model, aynı 1.759 kayıt</h2>
-<p>Kayıtlar <a href="https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral">ThinkVoice-Santral</a> setinden. İnsanlar 104 kez
-bir yapay zeka asistanını aramış, ellerindeki rol kartına göre konuşmuş. Ses 8&nbsp;kHz telefon hattından geçmiş. Seti
+<p>Kayıtlar <a href="https://huggingface.co/datasets/ThinkVoiceAI/ThinkVoice-Santral">ThinkVoice-Santral</a> setinden. İnsanlar 104
+kez bir yapay zeka asistanını aramış, ellerindeki rol kartına göre konuşmuş. Ses 8&nbsp;kHz telefon hattından geçmiş. Seti
 hazırlayanlar sekiz modelin yazdıklarını da yayınlamış. Kelime hatası onların ölçümü, numaraları ben puanladım.</p>
 <p>Uzun numara, beş ya da daha çok haneli numara demek: müşteri, sipariş ya da telefon numarası gibi. Tek hanesi bile
 yanlışsa yanlış saydım.</p>
@@ -135,8 +140,8 @@ yanlışsa yanlış saydım.</p>
 için %83&#8288;–&#8288;94, Google için %82&#8288;–&#8288;93.</p>
 <p>En iyi model bile sekiz dokuz numaradan birini yanlış yazıyor. Numarayı müşteriye geri okumadan işlem yapmayın.</p>
 <h2 id="zor-aramada-fark-aclyor">Zor aramada fark açılıyor</h2>
-<p>Setteki 104 aramanın 25’i bilerek zorlaştırılmış. Arayan gürültülü bir yerden, günlük dille konuşuyor. Asistan da
-adını harf harf söyletmek gibi zor şeyler istiyor. Aynı numaraları buna göre ayırınca tablo değişiyor.</p>
+<p>Setteki 104 aramanın 25’i bilerek zorlaştırılmış. Arayan gürültülü bir yerden, günlük dille konuşuyor. Asistan da adını
+harf harf söyletmek gibi zor şeyler istiyor. Aynı numaraları buna göre ayırınca tablo değişiyor.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -225,9 +230,9 @@ Türkçe diye belirttim, yine de 1.759 kaydın 596’sında başka dillerden kel
 <p>Pipecat ya da LiveKit ile Deepgram kullanıyorsanız model adına bakın. Türkçe için <code class="k">nova-3</code> ve <code class="k">language="tr"</code> seçin.</p>
 <p>Öbür yedi modelin canlı sürümünü denemedim.</p>
 <h2 id="ksa-cevaplar-on-iki-deyince">Kısa cevaplar: “on iki” deyince</h2>
-<p>Asistan “Kaç bardak içersiniz?” diye sorunca müşteri tek kelimeyle cevap verir. Bunun için 120 kısa ve zor cevabı dizüstü
-bilgisayarın mikrofonuna okudum: “on iki”, “hayır”, “on puan” gibi. Tabloda, yazılan metinden doğru cevabın çıkarılabildiği kayıtlar
-var.</p>
+<p>Asistan “Kaç bardak içersiniz?” diye sorunca müşteri tek kelimeyle cevap verir. Bunun için 120 kısa ve zor cevabı
+dizüstü bilgisayarın mikrofonuna okudum: “on iki”, “hayır”, “on puan” gibi. Tabloda, yazılan metinden doğru cevabın
+çıkarılabildiği kayıtlar var.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -295,9 +300,9 @@ var.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Fiyatları 31&nbsp;Aralık 2026’da şirketlerin kendi sayfalarından aldım. Deepgram’ınki kampanya fiyatı, normali 0,46 $. Whisper
-large-v3 açık kaynak, kendi sunucunuzda çalışır. Şirketlerin çoğunda canlı model, yukarıda dosyayla denenen modelden
-ayrı.</p>
+<p>Fiyatları 31&nbsp;Aralık 2026’da şirketlerin kendi sayfalarından aldım. Deepgram’ınki kampanya fiyatı, normali 0,46 $.
+Whisper large-v3 açık kaynak, kendi sunucunuzda çalışır. Şirketlerin çoğunda canlı model, yukarıda dosyayla denenen
+modelden ayrı.</p>
 <h2 id="hangisini-secmeli">Hangisini seçmeli</h2>
 <ul>
 <li><strong>Canlı telefon asistanı:</strong> Deepgram nova-3. Canlıda ölçtüğüm ve sonucu iyi çıkan model bu. Soniox’un canlı modelini de
@@ -323,9 +328,8 @@ beş sekiz yüz otuz altı” aynı numara.</p>
 puanlamak için API anahtarı gerekmez, kurulum README’de:</p>
 <pre class="s"><code class="language-bash">python -X utf8 scripts/score.py
 </code></pre>
-<p>İki modelin aynı numarayı yazması ne kadar güvenilir, onu
-<a href="../long-numbers-agreement/index.html">ayrı bir yazıda</a> anlattım. Kısa cevapların ayrıntıları da
-<a href="../short-answers-stt/index.html">burada</a>. İkisi de İngilizce.</p>
+<p>İki modelin aynı numarayı yazması ne kadar güvenilir, onu <a href="../long-numbers-agreement/index.html">ayrı bir yazıda</a>
+anlattım. Kısa cevapların ayrıntıları da <a href="../short-answers-stt/index.html">burada</a>. İkisi de İngilizce.</p>
 </article>
 </div>
 </div>
@@ -336,7 +340,7 @@ puanlamak için API anahtarı gerekmez, kurulum README’de:</p>
 <li><a href="/blog/short-answers-stt/" lang="en" hreflang="en">I said twelve. The recognizer wrote 2.</a></li>
 </ul></nav>
 </main>
-<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Asistanla konuşun</a></li><li><a href="/blog/">Bütün yazılar</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>Sizinki Türkçeyi yanlış okuyorsa <a href="mailto:dorukdumlu@gmail.com">cümleyi bana gönderin</a>.</p></footer>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Asistanla konuşun</a></li><li><a href="/yazilar/">Bütün yazılar</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>Sizinki Türkçeyi yanlış okuyorsa <a href="mailto:dorukdumlu@gmail.com">cümleyi bana gönderin</a>.</p></footer>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>

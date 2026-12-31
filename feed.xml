@@ -8,6 +8,20 @@
 <language>en</language>
 <lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0000</lastBuildDate>
 <item>
+<title>Turkish text to speech compared: which voices read numbers right</title>
+<link>https://dorukdumlu.com/blog/turkish-text-to-speech-comparison/</link>
+<guid>https://dorukdumlu.com/blog/turkish-text-to-speech-comparison/</guid>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+<description>ElevenLabs, Google, Cartesia and Piper read the same 67 Turkish lines. Which ones get dates, amounts and phone numbers wrong, and how to fix each one.</description>
+</item>
+<item>
+<title>Turkish speech to text compared: which models get numbers right on a phone call</title>
+<link>https://dorukdumlu.com/blog/turkish-speech-to-text-comparison/</link>
+<guid>https://dorukdumlu.com/blog/turkish-speech-to-text-comparison/</guid>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+<description>Soniox, Deepgram, Google, ElevenLabs, OpenAI, AssemblyAI, Speechmatics and Whisper on 1,759 Turkish phone recordings. Word errors, numbers, live prices.</description>
+</item>
+<item>
 <title>Türkçe TTS karşılaştırması: sayıları hangisi doğru okuyor?</title>
 <link>https://dorukdumlu.com/blog/turkce-tts-karsilastirma/</link>
 <guid>https://dorukdumlu.com/blog/turkce-tts-karsilastirma/</guid>
