@@ -230,7 +230,9 @@ English in the <a href="/work/phone-survey-agent/#listen">case study</a>.</p></d
           <li>Pipecat Cloud runs the agent, in Frankfurt.</li>
           <li>Google Speech-to-Text turns your words into text, at its EU endpoint.</li>
           <li>Cloudflare checks that you are not a bot and limits the calls each visitor can make in a day.
-          For that limit I store a salted hash of your network address, not the address. Each day starts a new list.</li>
+          For that limit I store a salted hash of your network address, not the address. Each day starts a new list.
+          Cloudflare also counts visits to this page and measures how fast it loads. That uses no cookies, and Cloudflare
+          does not store your network address for it.</li>
           <li>esm.sh serves the call software this page loads.</li>
         </ul>
         <p>I run this demo and I am responsible for it. The counts carry no name and no address, so I cannot tell
@@ -243,7 +245,9 @@ English in the <a href="/work/phone-survey-agent/#listen">case study</a>.</p></d
           <li>Pipecat Cloud, asistanı Frankfurt’ta çalıştırır.</li>
           <li>Google Speech-to-Text, söylediklerinizi AB’deki uç noktasında yazıya çevirir.</li>
           <li>Cloudflare, bot olmadığınızı denetler ve bir ziyaretçinin günde yapabileceği arama sayısını sınırlar.
-          Bu sınır için ağ adresinizi değil, tuzlanmış özetini (hash) saklarım. Liste her gün yeniden başlar.</li>
+          Bu sınır için ağ adresinizi değil, tuzlanmış özetini (hash) saklarım. Liste her gün yeniden başlar.
+          Cloudflare bu sayfanın ziyaretlerini de sayar ve açılış hızını ölçer. Bunun için çerez kullanmaz, ağ adresinizi
+          saklamaz.</li>
           <li>esm.sh, sayfanın kullandığı arama yazılımını sunar.</li>
         </ul>
         <p>Sesiniz ve sözleriniz kaydedilmez, saklanmaz. Her arama için birkaç sayı tutarım: ne kadar ilerlediği, sorunun kaç
@@ -561,5 +565,6 @@ status().then(({ open, reason }) => {
   if (!local) for (const load of [loadClient, loadDaily, loadTurnstile]) load().catch(() => {});  // the click tries again
 });
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
 </body>
 </html>
