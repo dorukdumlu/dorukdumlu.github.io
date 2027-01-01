@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After a dropped connection, send the missed audio in one batch request · Doruk Dumlu</title>
+<meta name="description" content="Three ways to recover the audio of a dropped Deepgram connection, measured on 33 calls. Replay makes live speech late. One batch request returned the missed words in 2.6 to 6.6 seconds and did not hold up live speech.">
+<meta name="author" content="Doruk Dumlu">
+<link rel="canonical" href="https://dorukdumlu.com/blog/missed-audio-batch-request/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Doruk Dumlu">
+<meta property="og:title" content="After a dropped connection, send the missed audio in one batch request">
+<meta property="og:description" content="Three ways to recover the audio of a dropped Deepgram connection, measured on 33 calls. Replay makes live speech late. One batch request returned the missed words in 2.6 to 6.6 seconds and did not hold up live speech.">
+<meta property="og:url" content="https://dorukdumlu.com/blog/missed-audio-batch-request/">
+<meta property="og:image" content="https://dorukdumlu.com/assets/og/missed-audio-batch-request.png">
+<meta property="article:published_time" content="2027-01-01">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Doruk Dumlu" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<script src="/assets/site.js?v=2" defer></script>
+</head>
+<body>
+<header class="top"><a href="/">Doruk Dumlu</a><nav><a href="/work/phone-survey-agent/">Work</a><a href="/blog/" aria-current="true">Writing</a><a href="/cv/">CV</a><a href="mailto:dorukdumlu@gmail.com">Email</a></nav></header>
+<main>
+<h1 class="ttl">After a dropped connection, send the missed audio in one batch request</h1>
+<div class="ax open1"><p class="side"><span>Speech to text</span><time datetime="2027-01-01">1&nbsp;January 2027</time><span>6&nbsp;min</span></p><p>When a voice agent loses its speech-to-text connection, it can keep the caller’s audio and replay it after reconnecting. On Deepgram that loses no words, but it left live speech 3 to 5&nbsp;seconds late after a 3&nbsp;second outage and 24 to 25 after 30. Sending the missed audio as one batch request was just as accurate in 11&nbsp;calls, and no live word came more than a second late.</p></div>
+<figure class="stp">
+<div class="ax">
+<p class="side"><b>42&nbsp;of&nbsp;42</b><span>live words came 22 to 25&nbsp;s late, missed audio sent first</span></p>
+<div class="m9" role="img" aria-label="42 of 42 live words came 22 to 25 s late, missed audio sent first"><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i></div></div>
+<div class="ax">
+<p class="side"><b>0&nbsp;of&nbsp;42</b><span>live words came late, missed audio sent as a batch request</span></p>
+<div class="m9" role="img" aria-label="0 of 42 live words came late, missed audio sent as a batch request"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<p class="note">One mark for each word spoken after the new connection opened, in three calls per method with a 30&nbsp;second outage. Pink: late. White: on time.</p>
+</figure>
+<div class="body ax">
+<nav class="toc side" aria-label="In this post"><div><p>In this post</p><ol>
+<li><a href="#why-replaying-is-slow">Why replaying is slow</a></li>
+<li><a href="#the-three-ways">The three ways</a></li>
+<li><a href="#phone-audio">Phone audio</a></li>
+<li><a href="#a-word-cut-in-half">A word cut in half</a></li>
+<li><a href="#what-i-would-build">What I would build</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></div></nav>
+<div class="col">
+<details class="tocm"><summary>In this post</summary><ol>
+<li><a href="#why-replaying-is-slow">Why replaying is slow</a></li>
+<li><a href="#the-three-ways">The three ways</a></li>
+<li><a href="#phone-audio">Phone audio</a></li>
+<li><a href="#a-word-cut-in-half">A word cut in half</a></li>
+<li><a href="#what-i-would-build">What I would build</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#reproduce">Reproduce</a></li>
+</ol></details>
+<article>
+<p>A voice agent’s connection to its speech-to-text service can drop in the middle of a call. The caller keeps talking.
+If the agent keeps that audio and sends it after reconnecting, no words are lost.</p>
+<p>On Deepgram, the order matters. A new connection works through recorded audio only a little faster than people talk.
+If the missed audio goes first, everything the caller says next waits behind it. After a 3&nbsp;second outage, my client
+heard the caller 3 to 5&nbsp;seconds late. After 30&nbsp;seconds, it was 24 to 25&nbsp;seconds late.</p>
+<p>So I sent the missed audio somewhere else: to Deepgram’s batch endpoint, the one for recorded files, in a single
+request. Live speech went straight to the new connection and stayed on time, apart from two words in one call. The
+missed words were back 3 to 7&nbsp;seconds after the reconnect.</p>
+<h2 id="why-replaying-is-slow">Why replaying is slow</h2>
+<p>Deepgram takes live audio at up to 1.25&nbsp;times real time. Its
+<a href="https://developers.deepgram.com/docs/recovering-from-connection-errors-and-timeouts-when-live-streaming-audio">recovery guide</a>
+says so. It also recommends replaying the missed audio on the new connection. At that speed the agent
+gains a quarter of a second every second. Each second of missed audio takes about four seconds to catch up.</p>
+<p>Missed audio is longer than the outage. Deepgram sends changing guesses while someone speaks, then a final
+transcript. Everything after the last final transcript has to be sent again. In my calls, a 3&nbsp;second outage left 4
+to 7&nbsp;seconds to send.</p>
+<p>Outages this short happen. On 16&nbsp;November 2026, new connections to Deepgram failed for
+<a href="https://status.deepgram.com/incidents/s5h5nk80k8s5">13&nbsp;seconds</a> and some open streams were cut.</p>
+<h2 id="the-three-ways">The three ways</h2>
+<ul>
+<li><strong>Replay.</strong> The missed audio goes first on the new connection, then live audio. This is the guide’s recipe.</li>
+<li><strong>Second connection.</strong> Live audio goes to the new connection right away. The missed audio goes to another live
+  connection, at 1.25&nbsp;times real time.</li>
+<li><strong>Batch request.</strong> Live audio goes to the new connection right away. The missed audio goes to the batch endpoint
+  as one file.</li>
+</ul>
+<p>I ran each of them three times on outages of 3, 10 and 30&nbsp;seconds. The speech was 75 different English words from a
+synthetic voice, one per second, at 16&nbsp;kHz. I compared each transcript with that of a call that was never cut. A
+missing, wrong or extra word counts as an error.</p>
+<div class="table st"><table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader">Outage</th>
+<th role="columnheader">Method</th>
+<th role="columnheader" class="n">Calls with an error</th>
+<th role="columnheader">Live speech late by</th>
+<th role="columnheader" class="n">Missed words complete after</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td role="cell" data-l="Outage">3&nbsp;s</td>
+<td role="cell" data-l="Method">Replay</td>
+<td role="cell" data-l="Calls with an error" class="n">0&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">2.9 to 3.4&nbsp;s</td>
+<td role="cell" data-l="Missed words complete after" class="n">4.1 to 4.9&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">3&nbsp;s</td>
+<td role="cell" data-l="Method">Second connection</td>
+<td role="cell" data-l="Calls with an error" class="n">1&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">on time</td>
+<td role="cell" data-l="Missed words complete after" class="n">4.8 to 5.5&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">3&nbsp;s</td>
+<td role="cell" data-l="Method"><span><strong>Batch request</strong></span></td>
+<td role="cell" data-l="Calls with an error" class="n">0&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">on time</td>
+<td role="cell" data-l="Missed words complete after" class="n">2.6 to 3.0&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">10&nbsp;s</td>
+<td role="cell" data-l="Method">Replay</td>
+<td role="cell" data-l="Calls with an error" class="n">0&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">8.6 to 9.1&nbsp;s</td>
+<td role="cell" data-l="Missed words complete after" class="n">9.7 to 10.6&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">10&nbsp;s</td>
+<td role="cell" data-l="Method">Second connection</td>
+<td role="cell" data-l="Calls with an error" class="n">2&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">on time</td>
+<td role="cell" data-l="Missed words complete after" class="n">10.4 to 11.2&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">10&nbsp;s</td>
+<td role="cell" data-l="Method"><span><strong>Batch request</strong></span></td>
+<td role="cell" data-l="Calls with an error" class="n">0&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">on time</td>
+<td role="cell" data-l="Missed words complete after" class="n">3.7 to 4.0&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">30&nbsp;s</td>
+<td role="cell" data-l="Method">Replay</td>
+<td role="cell" data-l="Calls with an error" class="n">0&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">24.2 to 24.9&nbsp;s</td>
+<td role="cell" data-l="Missed words complete after" class="n">25.7&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">30&nbsp;s</td>
+<td role="cell" data-l="Method">Second connection</td>
+<td role="cell" data-l="Calls with an error" class="n">0&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">on time</td>
+<td role="cell" data-l="Missed words complete after" class="n">26.4 to 36.0&nbsp;s</td>
+</tr>
+<tr role="row">
+<td role="cell" data-l="Outage">30&nbsp;s</td>
+<td role="cell" data-l="Method"><span><strong>Batch request</strong></span></td>
+<td role="cell" data-l="Calls with an error" class="n">0&nbsp;of&nbsp;3</td>
+<td role="cell" data-l="Live speech late by">on time</td>
+<td role="cell" data-l="Missed words complete after" class="n">4.0 to 6.6&nbsp;s</td>
+</tr>
+</tbody>
+</table></div>
+<p>No method lost a word, and replay made no errors either. What the batch request saves is time.</p>
+<p>“Late by” is the delay of the first live word, compared with the call that was never cut. “On time” means that no
+live word was more than 0.3&nbsp;seconds later than in that call. The last column counts from the reconnect.</p>
+<p>With replay, the agent catches up slowly. After about 13 more seconds of live speech, the delay was only about 2.5
+seconds shorter in every call. That is most of it after a 3&nbsp;second outage. After a 30&nbsp;second one, live speech was
+still 22&nbsp;seconds late.</p>
+<h2 id="phone-audio">Phone audio</h2>
+<p>I ran the same test on a customer describing an insurance claim, in full sentences at 8&nbsp;kHz. This voice is synthetic
+too. I made one call per method for a 3&nbsp;second outage and one for 10&nbsp;seconds. None of the six had an error.</p>
+<p>With replay, live speech was 5.3 and 10.8&nbsp;seconds late. With the other two methods it was on time, except for two
+words after the 10&nbsp;second outage. Those came 0.6 to 1.0&nbsp;seconds late with both. The batch request had the missed
+words complete after 2.6 and 3.0&nbsp;seconds.</p>
+<h2 id="a-word-cut-in-half">A word cut in half</h2>
+<p>Live audio on the new connection can start in the middle of a word. I made this happen in every call with the word
+list, by starting it 0.1 to 0.3&nbsp;seconds into a word. At 6&nbsp;of&nbsp;9 starting points, the first word came back wrong.
+“Jacket” became “kid”, and “feather” became “there”.</p>
+<p>I joined the two transcripts with two rules:</p>
+<ol>
+<li>Let the missed audio run one second into the live audio, so that it holds the whole word.</li>
+<li>Use the time Deepgram gives for each word. Keep the missed words that start before live audio does. Drop a live
+   word if its middle falls before the end of the last missed word.</li>
+</ol>
+<p>With the batch request, this removed all 6 wrong words. With the second connection it left 3&nbsp;of them in, because
+Deepgram put the end of the whole word slightly earlier there.</p>
+<p>The margin is thin. In two of the batch calls, the wrong word was dropped by only 0.03&nbsp;seconds. My words also have
+silence between them, and only two of the batch calls were continuous speech. Test the join on your own audio.</p>
+<h2 id="what-i-would-build">What I would build</h2>
+<ol>
+<li>Keep the audio since the last final transcript.</li>
+<li>After reconnecting, send live audio on the new connection right away.</li>
+<li>One second later, send the missed audio as one batch request.</li>
+<li>Join the two transcripts by time.</li>
+<li>Hold the agent’s reply until the missed words are back, with a time limit. Otherwise a caller who was reading out a
+   phone number gets an answer to half of it.</li>
+</ol>
+<p>I have not tested step 5. It needs a whole agent and real callers. The batch request is not my idea either. At least
+one other provider suggests it for its own API. I measured what it does on Deepgram.</p>
+<p>Holding the reply changes what the caller gains. The first answer then waits for the missed words, 2.6 to 6.6&nbsp;seconds
+after the reconnect. Against replay, that saves 1.5 to 4.4&nbsp;seconds after a 3&nbsp;second outage, and 19 to 22&nbsp;seconds after
+30&nbsp;seconds.</p>
+<p>None of this helps until the agent notices that the connection is dead. Until then, it hears nothing at all.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>One provider, one model (<code class="k">nova-3</code>), one day, one machine. The batch times include the upload from my home
+  connection, and the slowest 30&nbsp;second request took 5.4&nbsp;seconds.</li>
+<li>The counts are small. There are three calls per row in the table and one per cell for phone audio.</li>
+<li>Both voices are synthetic, without noise. Expect more errors from real callers with every method.</li>
+<li>The outage is simulated in my own client. After the cut, it ignores the first connection and opens a new
+  one later. I have not built this into an agent framework.</li>
+<li>I ran the three second-connection calls at 30&nbsp;seconds twice. The first time my script let the live connection go
+  quiet, and Deepgram closed it. The second runs have 6&nbsp;seconds of live speech instead of 15. In one of them the
+  missed words took 36&nbsp;seconds, and I do not know why.</li>
+<li>I measured through a small relay that held the key. The published script connects directly. I have tested that version
+  only against a fake server.</li>
+<li>If Deepgram itself is down, the batch endpoint may be down too.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>The <a href="https://gist.github.com/dorukdumlu/03321cd03017067e29051f4e693bd7ee">scripts</a> need a Deepgram key and Python
+with <code class="k">websockets</code>. One call at a 10&nbsp;second outage for each method:</p>
+<pre class="l"><code class="language-bash">DEEPGRAM_API_KEY=... python replay.py recipe:7.0:10:.3 second:7.0:10:.3 batch:7.0:10:.3 &gt; out.txt
+python summary.py out.txt
+</code></pre>
+<p>The numbers in each argument are the cut, the length of the outage, and how far into a one second slot live audio
+starts. Each word begins 0.06 to 0.09&nbsp;seconds into its slot. The whole measurement used about 27&nbsp;minutes of audio. I
+do not share the voice recordings. The scripts that make them with the voices in Windows are included.</p>
+</article>
+</div>
+</div>
+<div class="tx end"><p>I build voice agents that speak Turkish. You can <a href="/work/voice-demo/">talk to one</a>.</p></div>
+<nav class="ax next"><b class="side">Read next</b><ul>
+<li><a href="/blog/asr-nonspeech-streaming/">A cough should not confirm a payment</a></li>
+<li><a href="/blog/esl-content-length-bytes/">Ğ is two bytes: how one caller’s name could drop another call’s hangup</a></li>
+<li><a href="/blog/short-answers-stt/">I said twelve. The recognizer wrote 2.</a></li>
+</ul></nav>
+</main>
+<footer class="ax"><ul class="side"><li><a href="/work/voice-demo/">Talk to an agent</a></li><li><a href="/blog/">All posts</a></li><li><a href="/feed.xml">RSS</a></li><li><a href="https://github.com/dorukdumlu">GitHub</a></li><li><a href="https://www.linkedin.com/in/doruk-dumlu-2b61b31b5">LinkedIn</a></li><li><a href="mailto:dorukdumlu@gmail.com">dorukdumlu@gmail.com</a></li></ul><p>If yours reads Turkish wrong, <a href="mailto:dorukdumlu@gmail.com">send me the sentence</a>.</p></footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a0946388c7f445d8ddcd58e72b1080e"}'></script>
+</body>
+</html>

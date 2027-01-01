@@ -6,7 +6,14 @@
 <atom:link href="https://dorukdumlu.com/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Turkish voice agents: what breaks, what I measured, what I fixed.</description>
 <language>en</language>
-<lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0000</lastBuildDate>
+<item>
+<title>After a dropped connection, send the missed audio in one batch request</title>
+<link>https://dorukdumlu.com/blog/missed-audio-batch-request/</link>
+<guid>https://dorukdumlu.com/blog/missed-audio-batch-request/</guid>
+<pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+<description>Three ways to recover the audio of a dropped Deepgram connection, measured on 33 calls. Replay makes live speech late. One batch request returned the missed words in 2.6 to 6.6 seconds and did not hold up live speech.</description>
+</item>
 <item>
 <title>Turkish text to speech compared: which voices read numbers right</title>
 <link>https://dorukdumlu.com/blog/turkish-text-to-speech-comparison/</link>
